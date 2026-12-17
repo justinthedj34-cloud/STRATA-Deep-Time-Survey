@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix STRATA: Deep Time Survey",
+  "description": "Explore the badlands of Drumheller across deep time strata. Discover, scan, and study 45+ authentic prehistoric species with procedural PBR rigs, streaming terrain chunks, and field research tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

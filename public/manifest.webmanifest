@@ -1,0 +1,18 @@
+{
+  "name": "STRATA: Prehistoric Earth",
+  "short_name": "STRATA",
+  "description": "1:1 GPS Prehistoric Earth paleontology, survival, base-building, and dinosaur co-op expedition.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a0d",
+  "theme_color": "#070a0d",
+  "icons": [
+    {
+      "src": "/strata-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

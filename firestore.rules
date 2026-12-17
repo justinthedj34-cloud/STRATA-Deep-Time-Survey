@@ -1,0 +1,606 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Phase 4: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlotId(slotId) {
+      return slotId is string && slotId.size() <= 16 && slotId in ['autosave', 'slot_1', 'slot_2', 'slot_3'];
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function hasValidExplorerProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidCloudSaveSlot(data, userId, slotId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'version',
+          'slotId',
+          'savedAt',
+          'label',
+          'activeRegion',
+          'dayTimeLabel',
+          'xp',
+          'scannedCount',
+          'builtPiecesCount',
+          'costaRicaDinosCount',
+          'world',
+          'player',
+          'survival',
+          'craftingResources',
+          'weapons',
+          'buildingsByRegion',
+          'vehiclesByRegion',
+          'quests',
+          'fieldGuide',
+          'gateCaptured',
+          'sanctuaryAnimals',
+          'betaFeatures',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'version',
+          'slotId',
+          'savedAt',
+          'label',
+          'activeRegion',
+          'dayTimeLabel',
+          'xp',
+          'scannedCount',
+          'builtPiecesCount',
+          'costaRicaDinosCount',
+          'world',
+          'player',
+          'survival',
+          'craftingResources',
+          'craftedKits',
+          'weapons',
+          'buildingsByRegion',
+          'vehiclesByRegion',
+          'quests',
+          'fieldGuide',
+          'gateCaptured',
+          'sanctuaryAnimals',
+          'betaFeatures',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.slotId == slotId
+        && isValidSlotId(data.slotId)
+        && data.version is number
+        && data.version >= 1
+        && data.version <= 100
+        && data.savedAt is number
+        && data.savedAt >= 0
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 80
+        && data.activeRegion is string
+        && data.activeRegion.size() >= 1
+        && data.activeRegion.size() <= 64
+        && data.activeRegion.matches('^[a-z0-9_]+$')
+        && data.dayTimeLabel is string
+        && data.dayTimeLabel.size() <= 64
+        && data.xp is number
+        && data.xp >= 0
+        && data.scannedCount is number
+        && data.scannedCount >= 0
+        && data.builtPiecesCount is number
+        && data.builtPiecesCount >= 0
+        && data.costaRicaDinosCount is number
+        && data.costaRicaDinosCount >= 0
+        && data.world is map
+        && data.player is map
+        && data.survival is map
+        && data.craftingResources is map
+        && (!('craftedKits' in data) || data.craftedKits is map)
+        && data.weapons is map
+        && data.buildingsByRegion is map
+        && data.vehiclesByRegion is map
+        && data.quests is map
+        && data.fieldGuide is map
+        && data.betaFeatures is map
+        && data.gateCaptured is list
+        && data.gateCaptured.size() <= 250
+        && (data.gateCaptured.size() == 0 || data.gateCaptured[0] is map)
+        && data.sanctuaryAnimals is list
+        && data.sanctuaryAnimals.size() <= 250
+        && (data.sanctuaryAnimals.size() == 0 || data.sanctuaryAnimals[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidMpRoom(data, roomId) {
+      return data.keys().hasAll([
+          'roomId',
+          'roomCode',
+          'roomName',
+          'hostUid',
+          'hostName',
+          'regionId',
+          'mode',
+          'status',
+          'isPublic',
+          'hasPassword',
+          'passcodeHash',
+          'guestCanBuild',
+          'playerCount',
+          'maxPlayers',
+          'bannedUids',
+          'heartbeatAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId',
+          'roomCode',
+          'roomName',
+          'hostUid',
+          'hostName',
+          'regionId',
+          'mode',
+          'status',
+          'isPublic',
+          'hasPassword',
+          'passcodeHash',
+          'guestCanBuild',
+          'playerCount',
+          'maxPlayers',
+          'worldId',
+          'customWsUrl',
+          'bannedUids',
+          'heartbeatAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.roomId == roomId
+        && isValidId(data.roomId)
+        && data.roomCode is string
+        && data.roomCode.size() >= 4
+        && data.roomCode.size() <= 16
+        && data.roomCode.matches('^[A-Z0-9_\\-]+$')
+        && data.roomName is string
+        && data.roomName.size() >= 1
+        && data.roomName.size() <= 64
+        && isValidId(data.hostUid)
+        && data.hostName is string
+        && data.hostName.size() >= 1
+        && data.hostName.size() <= 80
+        && data.regionId is string
+        && data.regionId.size() >= 1
+        && data.regionId.size() <= 64
+        && data.regionId.matches('^[a-z0-9_]+$')
+        && data.mode in ['p2p', 'persistent_24_7', 'custom_ws']
+        && data.status in ['online', 'offline']
+        && data.isPublic is bool
+        && data.hasPassword is bool
+        && data.passcodeHash is string
+        && data.passcodeHash.size() <= 128
+        && data.guestCanBuild is bool
+        && data.playerCount is number
+        && data.playerCount >= 0
+        && data.playerCount <= 10
+        && data.maxPlayers is number
+        && data.maxPlayers >= 2
+        && data.maxPlayers <= 10
+        && (!('worldId' in data) || (isValidId(data.worldId) && data.worldId.size() <= 64))
+        && (!('customWsUrl' in data) || (data.customWsUrl is string && data.customWsUrl.size() <= 256))
+        && data.bannedUids is list
+        && data.bannedUids.size() <= 64
+        && (data.bannedUids.size() == 0 || data.bannedUids[0] is string)
+        && data.heartbeatAt is number
+        && data.heartbeatAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidMpRoomPeer(data, peerId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'role',
+          'isBanned',
+          'pos',
+          'yaw',
+          'regionId',
+          'mountKind',
+          'activeTool',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'role',
+          'isBanned',
+          'pos',
+          'yaw',
+          'regionId',
+          'mountKind',
+          'activeTool',
+          'signalData',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid == peerId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 64
+        && data.role in ['host', 'guest']
+        && data.isBanned is bool
+        && data.pos is map
+        && data.yaw is number
+        && data.regionId is string
+        && data.regionId.size() >= 1
+        && data.regionId.size() <= 64
+        && data.regionId.matches('^[a-z0-9_]+$')
+        && data.mountKind is string
+        && data.mountKind.size() <= 48
+        && data.activeTool is string
+        && data.activeTool.size() <= 48
+        && (!('signalData' in data) || data.signalData is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidMpPersistentWorld(data, worldId) {
+      return data.keys().hasAll([
+          'worldId',
+          'worldName',
+          'ownerUid',
+          'activeHostUid',
+          'regionId',
+          'epoch',
+          'structures',
+          'cleanSnapshot',
+          'bannedUids',
+          'securityLog',
+          'resetNonce',
+          'heartbeatAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'worldId',
+          'worldName',
+          'ownerUid',
+          'activeHostUid',
+          'regionId',
+          'epoch',
+          'structures',
+          'cleanSnapshot',
+          'bannedUids',
+          'securityLog',
+          'resetNonce',
+          'heartbeatAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.worldId == worldId
+        && isValidId(data.worldId)
+        && data.worldId.size() <= 64
+        && data.worldName is string
+        && data.worldName.size() >= 1
+        && data.worldName.size() <= 64
+        && isValidId(data.ownerUid)
+        && isValidId(data.activeHostUid)
+        && data.regionId is string
+        && data.regionId.size() >= 1
+        && data.regionId.size() <= 64
+        && data.regionId.matches('^[a-z0-9_]+$')
+        && data.epoch is number
+        && data.epoch >= 1
+        && data.epoch <= 10000
+        && data.resetNonce is number
+        && data.resetNonce >= 0
+        && data.resetNonce <= 100000
+        && data.structures is list
+        && data.structures.size() <= 500
+        && (data.structures.size() == 0 || data.structures[0] is map)
+        && data.cleanSnapshot is map
+        && data.bannedUids is list
+        && data.bannedUids.size() <= 64
+        && (data.bannedUids.size() == 0 || data.bannedUids[0] is string)
+        && data.securityLog is list
+        && data.securityLog.size() <= 30
+        && (data.securityLog.size() == 0 || data.securityLog[0] is map)
+        && data.heartbeatAt is number
+        && data.heartbeatAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && hasValidExplorerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && hasValidExplorerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+
+      match /cloudSaves/{slotId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidSlotId(slotId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidSlotId(slotId)
+          && hasValidCloudSaveSlot(incoming(), userId, slotId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidSlotId(slotId)
+          && hasValidCloudSaveSlot(incoming(), userId, slotId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().slotId == existing().slotId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'version',
+            'savedAt',
+            'label',
+            'activeRegion',
+            'dayTimeLabel',
+            'xp',
+            'scannedCount',
+            'builtPiecesCount',
+            'costaRicaDinosCount',
+            'world',
+            'player',
+            'survival',
+            'craftingResources',
+            'craftedKits',
+            'weapons',
+            'buildingsByRegion',
+            'vehiclesByRegion',
+            'quests',
+            'fieldGuide',
+            'gateCaptured',
+            'sanctuaryAnimals',
+            'betaFeatures',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidSlotId(slotId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+
+    match /mpRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn()
+        && resource.data.status in ['online', 'offline'];
+      allow create: if isVerifiedUser()
+        && isValidId(roomId)
+        && hasValidMpRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(roomId)
+        && hasValidMpRoom(incoming(), roomId)
+        && incoming().roomId == existing().roomId
+        && incoming().roomCode == existing().roomCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Active room host updates room configuration, status, bans, or hands off hostUid
+          (existing().hostUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'roomName',
+              'hostUid',
+              'hostName',
+              'regionId',
+              'status',
+              'isPublic',
+              'hasPassword',
+              'passcodeHash',
+              'guestCanBuild',
+              'playerCount',
+              'bannedUids',
+              'heartbeatAt',
+              'updatedAt'
+            ]))
+          ||
+          // Tier 2a: Verified non-banned guest updates playerCount/heartbeat when joining or leaving
+          (!(request.auth.uid in existing().bannedUids)
+            && incoming().hostUid == existing().hostUid
+            && incoming().bannedUids == existing().bannedUids
+            && incoming().diff(existing()).affectedKeys().hasOnly(['playerCount', 'heartbeatAt', 'updatedAt']))
+          ||
+          // Tier 2b: Clean Host Handoff on an offline 24/7 persistent room
+          (existing().mode == 'persistent_24_7'
+            && existing().status == 'offline'
+            && !(request.auth.uid in existing().bannedUids)
+            && incoming().hostUid == request.auth.uid
+            && incoming().bannedUids == existing().bannedUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'hostUid',
+              'hostName',
+              'status',
+              'playerCount',
+              'heartbeatAt',
+              'updatedAt'
+            ]))
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(roomId)
+        && existing().hostUid == request.auth.uid;
+
+      match /peers/{peerId} {
+        allow get: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(peerId)
+          && exists(/databases/$(database)/documents/mpRooms/$(roomId));
+        allow list: if isSignedIn()
+          && isValidId(roomId)
+          && resource.data.uid is string
+          && exists(/databases/$(database)/documents/mpRooms/$(roomId));
+        allow create: if isVerifiedUser()
+          && isValidId(roomId)
+          && isValidId(peerId)
+          && peerId == request.auth.uid
+          && hasValidMpRoomPeer(incoming(), peerId)
+          && incoming().isBanned == false
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/mpRooms/$(roomId))
+          && !(request.auth.uid in get(/databases/$(database)/documents/mpRooms/$(roomId)).data.bannedUids)
+          && (
+            incoming().role == 'guest'
+            || get(/databases/$(database)/documents/mpRooms/$(roomId)).data.hostUid == request.auth.uid
+          );
+        allow update: if isVerifiedUser()
+          && isValidId(roomId)
+          && isValidId(peerId)
+          && hasValidMpRoomPeer(incoming(), peerId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/mpRooms/$(roomId))
+          && (
+            // Peer self-state & WebRTC signaling update (cannot unban self)
+            (peerId == request.auth.uid
+              && incoming().isBanned == existing().isBanned
+              && !(request.auth.uid in get(/databases/$(database)/documents/mpRooms/$(roomId)).data.bannedUids)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'displayName',
+                'pos',
+                'yaw',
+                'regionId',
+                'mountKind',
+                'activeTool',
+                'signalData',
+                'updatedAt'
+              ]))
+            ||
+            // Room host anti-cheat kick/ban or role promotion
+            (get(/databases/$(database)/documents/mpRooms/$(roomId)).data.hostUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['isBanned', 'role', 'updatedAt']))
+          );
+        allow delete: if isVerifiedUser()
+          && isValidId(roomId)
+          && isValidId(peerId)
+          && exists(/databases/$(database)/documents/mpRooms/$(roomId))
+          && (
+            peerId == request.auth.uid
+            || get(/databases/$(database)/documents/mpRooms/$(roomId)).data.hostUid == request.auth.uid
+          );
+      }
+    }
+
+    match /mpWorlds/{worldId} {
+      allow get: if isSignedIn() && isValidId(worldId);
+      allow list: if isSignedIn()
+        && resource.data.epoch >= 1;
+      allow create: if isVerifiedUser()
+        && isValidId(worldId)
+        && hasValidMpPersistentWorld(incoming(), worldId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().activeHostUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(worldId)
+        && hasValidMpPersistentWorld(incoming(), worldId)
+        && incoming().worldId == existing().worldId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Owner or current Active Host manages structures, snapshots, bans, resets & handoff
+          ((existing().ownerUid == request.auth.uid || existing().activeHostUid == request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'worldName',
+              'activeHostUid',
+              'regionId',
+              'epoch',
+              'structures',
+              'cleanSnapshot',
+              'bannedUids',
+              'securityLog',
+              'resetNonce',
+              'heartbeatAt',
+              'updatedAt'
+            ]))
+          ||
+          // Tier 2: Non-banned verified player claiming activeHostUid on clean host handoff
+          (!(request.auth.uid in existing().bannedUids)
+            && incoming().activeHostUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['activeHostUid', 'heartbeatAt', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(worldId)
+        && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

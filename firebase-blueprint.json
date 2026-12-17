@@ -1,0 +1,529 @@
+{
+  "entities": {
+    "ExplorerProfile": {
+      "title": "ExplorerProfile",
+      "description": "Authenticated STRATA explorer account record anchoring per-user cloud saves.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the explorer.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Explorer display name from Google profile.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL.",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when explorer profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile sync."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudSaveSlot": {
+      "title": "CloudSaveSlot",
+      "description": "Native-map expedition snapshot persisted per save slot (autosave, slot_1, slot_2, slot_3) for an authenticated explorer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "number",
+          "description": "Save format schema version."
+        },
+        "slotId": {
+          "type": "string",
+          "enum": ["autosave", "slot_1", "slot_2", "slot_3"],
+          "description": "Slot identifier.",
+          "maxLength": 16
+        },
+        "savedAt": {
+          "type": "number",
+          "description": "Client epoch timestamp (ms) for display."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable slot label.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "activeRegion": {
+          "type": "string",
+          "description": "Active expedition site ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "dayTimeLabel": {
+          "type": "string",
+          "description": "Formatted in-world day and clock summary.",
+          "maxLength": 64
+        },
+        "xp": {
+          "type": "number",
+          "description": "Explorer XP total."
+        },
+        "scannedCount": {
+          "type": "number",
+          "description": "Count of scanned species."
+        },
+        "builtPiecesCount": {
+          "type": "number",
+          "description": "Count of placed structures across regions."
+        },
+        "costaRicaDinosCount": {
+          "type": "number",
+          "description": "Count of sanctuary animals."
+        },
+        "world": {
+          "type": "object",
+          "description": "World region, sector, time-slice, and calendar state map."
+        },
+        "player": {
+          "type": "object",
+          "description": "Player pose, health, stamina, XP, and active tool map."
+        },
+        "survival": {
+          "type": "object",
+          "description": "Survival meters, foods, trophies, storage chest, and vehicle trunk map."
+        },
+        "craftingResources": {
+          "type": "object",
+          "description": "Resource material counts map."
+        },
+        "craftedKits": {
+          "type": "object",
+          "description": "Crafted field kit counts map."
+        },
+        "weapons": {
+          "type": "object",
+          "description": "Primitive weapons & ammo inventory map."
+        },
+        "buildingsByRegion": {
+          "type": "object",
+          "description": "Base-building structures grouped by region ID."
+        },
+        "vehiclesByRegion": {
+          "type": "object",
+          "description": "Saved expedition vehicles grouped by region ID."
+        },
+        "quests": {
+          "type": "object",
+          "description": "Quest progress state and distinct tracking hits."
+        },
+        "fieldGuide": {
+          "type": "object",
+          "description": "Scanned species, strata discoveries, and Museum Specimen unlocks."
+        },
+        "gateCaptured": {
+          "type": "array",
+          "description": "Sedated Prehistoric Gate specimens awaiting release."
+        },
+        "sanctuaryAnimals": {
+          "type": "array",
+          "description": "Persistent Costa Rica Sanctuary residents."
+        },
+        "betaFeatures": {
+          "type": "object",
+          "description": "Beta Lab feature flags map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when cloud save slot was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest cloud save write."
+        }
+      },
+      "required": [
+        "ownerId",
+        "version",
+        "slotId",
+        "savedAt",
+        "label",
+        "activeRegion",
+        "dayTimeLabel",
+        "xp",
+        "scannedCount",
+        "builtPiecesCount",
+        "costaRicaDinosCount",
+        "world",
+        "player",
+        "survival",
+        "craftingResources",
+        "weapons",
+        "buildingsByRegion",
+        "vehiclesByRegion",
+        "quests",
+        "fieldGuide",
+        "gateCaptured",
+        "sanctuaryAnimals",
+        "betaFeatures",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MpRoom": {
+      "title": "MpRoom",
+      "description": "Live multiplayer expedition server registry entry (max 10 players) supporting Online P2P, 24/7 Persistent Cloud Worlds, and Custom WS links.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique room identifier."
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Short join code."
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Display name of the expedition server."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Current authoritative host UID."
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Current host display name."
+        },
+        "regionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Active expedition region ID."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["p2p", "persistent_24_7", "custom_ws"],
+          "description": "Transport / persistence mode."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["online", "offline"],
+          "description": "Host server status."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether listed publicly in server browser."
+        },
+        "hasPassword": {
+          "type": "boolean",
+          "description": "Whether joining requires a passcode."
+        },
+        "passcodeHash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Salted SHA-256 hash of optional room password."
+        },
+        "guestCanBuild": {
+          "type": "boolean",
+          "description": "Whether guests may place structures."
+        },
+        "playerCount": {
+          "type": "number",
+          "description": "Connected player count (0..10)."
+        },
+        "maxPlayers": {
+          "type": "number",
+          "description": "Maximum allowed players (up to 10)."
+        },
+        "worldId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Linked 24/7 persistent world document ID."
+        },
+        "customWsUrl": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Optional custom WebSocket relay URL."
+        },
+        "bannedUids": {
+          "type": "array",
+          "description": "Host-maintained persistent banned player UIDs (max 64)."
+        },
+        "heartbeatAt": {
+          "type": "number",
+          "description": "Epoch ms of latest host heartbeat."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest update timestamp."
+        }
+      },
+      "required": [
+        "roomId",
+        "roomCode",
+        "roomName",
+        "hostUid",
+        "hostName",
+        "regionId",
+        "mode",
+        "status",
+        "isPublic",
+        "hasPassword",
+        "passcodeHash",
+        "guestCanBuild",
+        "playerCount",
+        "maxPlayers",
+        "bannedUids",
+        "heartbeatAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MpRoomPeer": {
+      "title": "MpRoomPeer",
+      "description": "Connected peer signaling and throttled state fallback record inside an expedition room.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the peer."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Explorer display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["host", "guest"],
+          "description": "Peer role inside room."
+        },
+        "isBanned": {
+          "type": "boolean",
+          "description": "True if banned by host anti-cheat or manual kick."
+        },
+        "pos": {
+          "type": "object",
+          "description": "Latest 3D world position {x, y, z}."
+        },
+        "yaw": {
+          "type": "number",
+          "description": "Facing yaw angle in radians."
+        },
+        "regionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Peer active region."
+        },
+        "mountKind": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Current vehicle or dino mount state."
+        },
+        "activeTool": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Current held tool/weapon."
+        },
+        "signalData": {
+          "type": "object",
+          "description": "WebRTC SDP offer/answer/ICE signaling map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Peer join timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest peer heartbeat/state timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "role",
+        "isBanned",
+        "pos",
+        "yaw",
+        "regionId",
+        "mountKind",
+        "activeTool",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MpPersistentWorld": {
+      "title": "MpPersistentWorld",
+      "description": "24/7 Cloud persistent world document storing placed structures, clean rollback snapshots, host security log, and fresh reset epochs.",
+      "type": "object",
+      "properties": {
+        "worldId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Persistent world ID."
+        },
+        "worldName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Server world name."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Original world creator UID."
+        },
+        "activeHostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Active authoritative host UID (supports clean handoff)."
+        },
+        "regionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "World region ID."
+        },
+        "epoch": {
+          "type": "number",
+          "description": "Server world reset epoch counter."
+        },
+        "structures": {
+          "type": "array",
+          "description": "Placed base structures owned per player (max 500)."
+        },
+        "cleanSnapshot": {
+          "type": "object",
+          "description": "Pre-grief verified clean snapshot for host rollback."
+        },
+        "bannedUids": {
+          "type": "array",
+          "description": "Persistent banned UIDs across restarts (max 64)."
+        },
+        "securityLog": {
+          "type": "array",
+          "description": "Recent host anti-cheat alert records (max 30)."
+        },
+        "resetNonce": {
+          "type": "number",
+          "description": "Monotonic server reset/rollback counter."
+        },
+        "heartbeatAt": {
+          "type": "number",
+          "description": "Epoch ms of latest world sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "World creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest persistent world sync timestamp."
+        }
+      },
+      "required": [
+        "worldId",
+        "worldName",
+        "ownerUid",
+        "activeHostUid",
+        "regionId",
+        "epoch",
+        "structures",
+        "cleanSnapshot",
+        "bannedUids",
+        "securityLog",
+        "resetNonce",
+        "heartbeatAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ExplorerProfile"
+      },
+      "description": "Private explorer profile documents keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/cloudSaves/{slotId}": {
+      "schema": {
+        "$ref": "#/entities/CloudSaveSlot"
+      },
+      "description": "Private cross-device expedition cloud save slots (autosave, slot_1, slot_2, slot_3) owned by {userId}."
+    },
+    "/mpRooms/{roomId}": {
+      "schema": {
+        "$ref": "#/entities/MpRoom"
+      },
+      "description": "Live multiplayer expedition rooms (max 10 players) for Server Browser, Online P2P, and 24/7 Cloud hosting."
+    },
+    "/mpRooms/{roomId}/peers/{peerId}": {
+      "schema": {
+        "$ref": "#/entities/MpRoomPeer"
+      },
+      "description": "Per-peer WebRTC signaling and state-sync subcollection gated on parent /mpRooms/{roomId}."
+    },
+    "/mpWorlds/{worldId}": {
+      "schema": {
+        "$ref": "#/entities/MpPersistentWorld"
+      },
+      "description": "24/7 Persistent Cloud world state storing placed base pieces, clean anti-grief snapshots, and host security logs."
+    }
+  }
+}
