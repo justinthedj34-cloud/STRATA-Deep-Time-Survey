@@ -111,8 +111,14 @@ class WorldCollisionManager {
   // Dynamic parked vehicle colliders (skipped for whichever vehicle the player is driving/flying)
   private vehicleColliders: Map<string, CircleCollider> = new Map();
 
-  // Reusable scratch buffer to avoid GC churn per frame
+  // Reusable scratch buffers to avoid per-frame GC churn
   private queryScratch: CircleCollider[] = [];
+  private bodiesPool: DualCircleBody[] = [];
+  private hitIdsScratch: Set<string> = new Set();
+  private singleBodyScratch!: DualCircleBody;
+  private avoidSelfScratch!: DualCircleBody;
+  private avoidOtherScratch!: DualCircleBody;
+  private avoidResultScratch = { steerOffset: 0, speedScale: 1 };
 
   public registerChunkColliders(chunkKey: string, colliders: CircleCollider[]) {
     if (colliders.length === 0) {
@@ -514,39 +520,49 @@ class WorldCollisionManager {
     return THREE.MathUtils.clamp(Math.pow(L, 2.35) * 28.0 * mult, 35, 55000);
   }
 
-  public computeCreatureDualCircles(state: CreatureState): DualCircleBody {
+  private createEmptyBodyScratch(): DualCircleBody {
+    return {
+      id: '',
+      state: null as unknown as CreatureState,
+      frontX: 0,
+      frontZ: 0,
+      frontR: 0,
+      rearX: 0,
+      rearZ: 0,
+      rearR: 0,
+      mass: 100,
+    };
+  }
+
+  public fillCreatureDualCircles(state: CreatureState, out: DualCircleBody): DualCircleBody {
     const sp = state.species;
+    out.id = state.id;
+    out.state = state;
     if (sp.rigTemplate === 'cynodont_mammaliaform') {
       const fwdX = Math.sin(state.rotationY);
       const fwdZ = Math.cos(state.rotationY);
-      return {
-        id: state.id,
-        state,
-        frontX: state.position.x + fwdX * 0.055,
-        frontZ: state.position.z + fwdZ * 0.055,
-        frontR: 0.08,
-        rearX: state.position.x - fwdX * 0.055,
-        rearZ: state.position.z - fwdZ * 0.055,
-        rearR: 0.08,
-        mass: this.computeCreatureMass(sp, !!state.isJuvenile),
-      };
+      out.frontX = state.position.x + fwdX * 0.055;
+      out.frontZ = state.position.z + fwdZ * 0.055;
+      out.frontR = 0.08;
+      out.rearX = state.position.x - fwdX * 0.055;
+      out.rearZ = state.position.z - fwdZ * 0.055;
+      out.rearR = 0.08;
+      out.mass = this.computeCreatureMass(sp, !!state.isJuvenile);
+      return out;
     }
     if (sp.rigTemplate === 'arthropleurid') {
       const fwdX = Math.sin(state.rotationY);
       const fwdZ = Math.cos(state.rotationY);
       const scale = state.isJuvenile ? 0.55 : 1.0;
       const offset = 0.55 * scale;
-      return {
-        id: state.id,
-        state,
-        frontX: state.position.x + fwdX * offset,
-        frontZ: state.position.z + fwdZ * offset,
-        frontR: 0.34 * scale,
-        rearX: state.position.x - fwdX * offset,
-        rearZ: state.position.z - fwdZ * offset,
-        rearR: 0.34 * scale,
-        mass: this.computeCreatureMass(sp, !!state.isJuvenile),
-      };
+      out.frontX = state.position.x + fwdX * offset;
+      out.frontZ = state.position.z + fwdZ * offset;
+      out.frontR = 0.34 * scale;
+      out.rearX = state.position.x - fwdX * offset;
+      out.rearZ = state.position.z - fwdZ * offset;
+      out.rearR = 0.34 * scale;
+      out.mass = this.computeCreatureMass(sp, !!state.isJuvenile);
+      return out;
     }
     const scale = state.isJuvenile ? 0.48 : 1.0;
     const L = Math.max(1.2, sp.lengthMeters * scale);
@@ -570,45 +586,46 @@ class WorldCollisionManager {
     const fwdX = Math.sin(state.rotationY);
     const fwdZ = Math.cos(state.rotationY);
 
-    return {
-      id: state.id,
-      state,
-      frontX: state.position.x + fwdX * frontOffset,
-      frontZ: state.position.z + fwdZ * frontOffset,
-      frontR,
-      rearX: state.position.x - fwdX * rearOffset,
-      rearZ: state.position.z - fwdZ * rearOffset,
-      rearR,
-      mass: this.computeCreatureMass(sp, !!state.isJuvenile),
-    };
+    out.frontX = state.position.x + fwdX * frontOffset;
+    out.frontZ = state.position.z + fwdZ * frontOffset;
+    out.frontR = frontR;
+    out.rearX = state.position.x - fwdX * rearOffset;
+    out.rearZ = state.position.z - fwdZ * rearOffset;
+    out.rearR = rearR;
+    out.mass = this.computeCreatureMass(sp, !!state.isJuvenile);
+    return out;
+  }
+
+  public computeCreatureDualCircles(state: CreatureState): DualCircleBody {
+    return this.fillCreatureDualCircles(state, this.createEmptyBodyScratch());
   }
 
   /**
    * Resolves dual-circle mass-weighted separation between all terrestrial creatures
    * so long dinosaurs (Parasaurolophus, Gorgosaurus, Brachiosaurus, Chasmosaurus) never clip
    * noses, chests, hips, or tails through each other.
+   * Zero per-frame heap allocations via pooled DualCircleBody instances.
    */
   public resolveAllCreaturePairCollisions(creatures: { state: CreatureState }[], passes = 2) {
-    const bodies: DualCircleBody[] = [];
-    for (const c of creatures) {
-      if (c.state.species.habitat !== 'terrestrial' || c.state.isDead) continue;
-      bodies.push(this.computeCreatureDualCircles(c.state));
+    let bodyCount = 0;
+    for (let cIdx = 0; cIdx < creatures.length; cIdx++) {
+      const st = creatures[cIdx].state;
+      if (st.species.habitat !== 'terrestrial' || st.isDead) continue;
+      let slot = this.bodiesPool[bodyCount];
+      if (!slot) {
+        slot = this.createEmptyBodyScratch();
+        this.bodiesPool[bodyCount] = slot;
+      }
+      this.fillCreatureDualCircles(st, slot);
+      bodyCount++;
     }
-    if (bodies.length < 2) return;
-
-    const refreshBody = (b: DualCircleBody) => {
-      const updated = this.computeCreatureDualCircles(b.state);
-      b.frontX = updated.frontX;
-      b.frontZ = updated.frontZ;
-      b.rearX = updated.rearX;
-      b.rearZ = updated.rearZ;
-    };
+    if (bodyCount < 2) return;
 
     for (let pass = 0; pass < passes; pass++) {
-      for (let i = 0; i < bodies.length; i++) {
-        const a = bodies[i];
-        for (let j = i + 1; j < bodies.length; j++) {
-          const b = bodies[j];
+      for (let i = 0; i < bodyCount; i++) {
+        const a = this.bodiesPool[i];
+        for (let j = i + 1; j < bodyCount; j++) {
+          const b = this.bodiesPool[j];
 
           // Fast broadphase check
           const broadR = (a.frontR + b.frontR) * 4.2 + 2.0;
@@ -616,20 +633,19 @@ class WorldCollisionManager {
           const bdz = b.state.position.z - a.state.position.z;
           if (bdx * bdx + bdz * bdz > broadR * broadR) continue;
 
-          // Check all 4 dual-circle pairs (front/rear x front/rear)
-          const pairs: [number, number, number, number, number, number][] = [
-            [a.frontX, a.frontZ, a.frontR, b.frontX, b.frontZ, b.frontR],
-            [a.frontX, a.frontZ, a.frontR, b.rearX, b.rearZ, b.rearR],
-            [a.rearX, a.rearZ, a.rearR, b.frontX, b.frontZ, b.frontR],
-            [a.rearX, a.rearZ, a.rearR, b.rearX, b.rearZ, b.rearR],
-          ];
-
+          // Unrolled scalar check across all 4 dual-circle pairs (front/rear x front/rear)
           let maxPen = 0;
           let bestNx = 0;
           let bestNz = 0;
 
           for (let p = 0; p < 4; p++) {
-            const [ax, az, ar, bx, bz, br] = pairs[p];
+            const ax = p < 2 ? a.frontX : a.rearX;
+            const az = p < 2 ? a.frontZ : a.rearZ;
+            const ar = p < 2 ? a.frontR : a.rearR;
+            const bx = (p & 1) === 0 ? b.frontX : b.rearX;
+            const bz = (p & 1) === 0 ? b.frontZ : b.rearZ;
+            const br = (p & 1) === 0 ? b.frontR : b.rearR;
+
             const minD = ar + br;
             const dx = ax - bx;
             const dz = az - bz;
@@ -662,8 +678,8 @@ class WorldCollisionManager {
             b.state.position.x -= bestNx * maxPen * shareB;
             b.state.position.z -= bestNz * maxPen * shareB;
 
-            refreshBody(a);
-            refreshBody(b);
+            this.fillCreatureDualCircles(a.state, a);
+            this.fillCreatureDualCircles(b.state, b);
           }
         }
       }
@@ -686,7 +702,9 @@ class WorldCollisionManager {
   ): boolean {
     let collided = false;
     const invEntity = 1.0 / Math.max(10, entityMass);
-    const hitIds = hitCreaturesOut ? new Set<string>() : null;
+    if (!this.singleBodyScratch) this.singleBodyScratch = this.createEmptyBodyScratch();
+    const body = this.singleBodyScratch;
+    if (hitCreaturesOut) this.hitIdsScratch.clear();
 
     for (let pass = 0; pass < passes; pass++) {
       for (let i = 0; i < creatures.length; i++) {
@@ -694,12 +712,7 @@ class WorldCollisionManager {
         if (c.state.species.habitat !== 'terrestrial' || c.state.isDead) continue;
         // Micro-fauna (0.22m Adelobasileus) never impede explorer boots or vehicles
         if (c.state.species.rigTemplate === 'cynodont_mammaliaform') continue;
-        const body = this.computeCreatureDualCircles(c.state);
-
-        const circles: [number, number, number][] = [
-          [body.frontX, body.frontZ, body.frontR],
-          [body.rearX, body.rearZ, body.rearR],
-        ];
+        this.fillCreatureDualCircles(c.state, body);
 
         const invDino = 1.0 / body.mass;
         const invSum = invEntity + invDino;
@@ -707,7 +720,9 @@ class WorldCollisionManager {
         const dinoShare = invDino / invSum;
 
         for (let k = 0; k < 2; k++) {
-          const [cx, cz, cr] = circles[k];
+          const cx = k === 0 ? body.frontX : body.rearX;
+          const cz = k === 0 ? body.frontZ : body.rearZ;
+          const cr = k === 0 ? body.frontR : body.rearR;
           const minD = entityRadius + cr;
           const dx = entityPos.x - cx;
           const dz = entityPos.z - cz;
@@ -718,8 +733,8 @@ class WorldCollisionManager {
             const nz = d > 0.0001 ? dz / d : 0.0;
             const pen = minD - d + 0.002;
 
-            if (hitCreaturesOut && hitIds && !hitIds.has(c.state.id)) {
-              hitIds.add(c.state.id);
+            if (hitCreaturesOut && !this.hitIdsScratch.has(c.state.id)) {
+              this.hitIdsScratch.add(c.state.id);
               hitCreaturesOut.push({ creature: c.state, nx, nz });
             }
 
@@ -765,7 +780,9 @@ class WorldCollisionManager {
     playerPos: THREE.Vector3,
     ignorePlayer = false
   ): { steerOffset: number; speedScale: number } {
-    const selfBody = this.computeCreatureDualCircles(state);
+    if (!this.avoidSelfScratch) this.avoidSelfScratch = this.createEmptyBodyScratch();
+    if (!this.avoidOtherScratch) this.avoidOtherScratch = this.createEmptyBodyScratch();
+    const selfBody = this.fillCreatureDualCircles(state, this.avoidSelfScratch);
     const selfRadius = Math.max(selfBody.frontR, selfBody.rearR);
     const lookAhead = THREE.MathUtils.clamp(4.4 + selfRadius * 1.45, 4.5, 6.8);
 
@@ -814,10 +831,16 @@ class WorldCollisionManager {
     }
 
     // 2. Nearby dinosaurs (dual-circle bodies so herds naturally space out)
+    const ob = this.avoidOtherScratch;
     for (let i = 0; i < otherCreatures.length; i++) {
       const other = otherCreatures[i].state;
       if (other.id === state.id || other.species.habitat !== 'terrestrial' || other.isDead) continue;
-      const ob = this.computeCreatureDualCircles(other);
+      // Fast scalar broadphase reject before computing dual-circle body
+      const bdx = other.position.x - state.position.x;
+      const bdz = other.position.z - state.position.z;
+      const maxCheck = lookAhead + selfRadius + 6.5;
+      if (bdx * bdx + bdz * bdz > maxCheck * maxCheck) continue;
+      this.fillCreatureDualCircles(other, ob);
       considerObstacle(ob.frontX, ob.frontZ, ob.frontR, 1.35);
       considerObstacle(ob.rearX, ob.rearZ, ob.rearR, 1.25);
     }
@@ -827,9 +850,9 @@ class WorldCollisionManager {
       considerObstacle(playerPos.x, playerPos.z, 0.85, 1.25);
     }
 
-    const steerOffset = THREE.MathUtils.clamp(lateralForce * 0.82, -1.15, 1.15);
-    const speedScale = THREE.MathUtils.clamp(1.0 - maxUrgency * 0.35, 0.55, 1.0);
-    return { steerOffset, speedScale };
+    this.avoidResultScratch.steerOffset = THREE.MathUtils.clamp(lateralForce * 0.82, -1.15, 1.15);
+    this.avoidResultScratch.speedScale = THREE.MathUtils.clamp(1.0 - maxUrgency * 0.35, 0.55, 1.0);
+    return this.avoidResultScratch;
   }
 
   /**

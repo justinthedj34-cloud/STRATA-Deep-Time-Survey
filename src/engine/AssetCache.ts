@@ -1,13 +1,26 @@
 import * as THREE from 'three';
 import { Species, EraId, ExpeditionRegionId } from '../types/paleo';
 import { WeatherData } from './RealWeatherService';
-import { getEraWorldSpec, normalizeExpeditionRegionId } from './EraWorldRegistry';
+import {
+  getEraWorldSpec,
+  normalizeExpeditionRegionId,
+  kem_kemPalette,
+  dinosaur_parkPalette,
+  alberta_hcfPalette,
+  alberta_kpgPalette,
+  eromanga_wintonPalette,
+  cedar_mountainPalette,
+  coahuilaPalette,
+  zealandiaPalette,
+} from './EraWorldRegistry';
 import { getActiveRegion } from './PermianCutlerBiome';
+import { getLaramidiaSlice } from './LaramidiaBiome';
 import {
   getActiveAlbertaHorizon,
   getAlbertaHorizonWaterOffset,
   getKpgAshCoalEnabled,
 } from './AlbertaCanyonBiome';
+import { WorldCalendar } from './WorldCalendar';
 import {
   getGroundPBRSet,
   getWaterNormalTexture,
@@ -21,6 +34,7 @@ import {
   attachCreaturePBRGroundShader,
   updateCreatureShaderEnvironment,
 } from './RigOptimizationUtils';
+import { BlockbenchPrehistoricFlora } from './BlockbenchPrehistoricFlora';
 
 export const KPG_END_CRETACEOUS_REGIONS = new Set<ExpeditionRegionId>([
   'lost_basin',
@@ -73,6 +87,9 @@ class AssetCacheService {
   public customSkyEarthUniform: { value: THREE.Color } = { value: new THREE.Color(0x554738) };
   public kpgAshCoalUniform: { value: number } = { value: 0.0 };
   public kpgImpactEventUniform: { value: number } = { value: 0.0 };
+  public laramidiaSliceUniform: { value: number } = { value: 0.0 };
+  public seasonAutumnUniform: { value: number } = { value: 0.0 };
+  public seasonSpringUniform: { value: number } = { value: 0.0 };
   public fogColorUniform: { value: THREE.Color } = { value: new THREE.Color(0xc8dce8) };
   public waterOriginUniform: { value: THREE.Vector2 } = { value: new THREE.Vector2(0, 0) };
 
@@ -108,6 +125,16 @@ class AssetCacheService {
       ((isLostBasinRegion && getActiveAlbertaHorizon() === 'scollard_kpg') ||
         (activeReg !== 'lost_basin' && KPG_END_CRETACEOUS_REGIONS.has(activeReg)));
     this.kpgAshCoalUniform.value = kpgActiveHere ? 1.0 : 0.0;
+    this.laramidiaSliceUniform.value =
+      activeReg === 'laramidia_cedar_mountain' && getLaramidiaSlice() === 'coahuila_pen_84ma' ? 1.0 : 0.0;
+    const calMonth = WorldCalendar.getDate().month;
+    const calAutumn =
+      calMonth === 9 ? 0.55 : calMonth === 10 || calMonth === 11 ? 0.92 : calMonth === 12 || calMonth === 1 ? 0.72 : 0.0;
+    const weatherAutumn =
+      weather.seasonId === 'cool_wet' || weather.seasonId === 'monsoon' ? 0.70 : 0.12;
+    this.seasonAutumnUniform.value = Math.max(weatherAutumn, calAutumn);
+    this.seasonSpringUniform.value = weather.seasonId === 'spring' ? 1.0 : 0.0;
+    BlockbenchPrehistoricFlora.syncSeasonalTint(this.seasonAutumnUniform.value);
     this.waterClarityUniform.value = weather.waterClarity ?? 0.72;
     const rainBoost = (weather.rainIntensity ?? 0) * 0.22;
     if (weather.climateSource === 'live_modern') {
@@ -149,11 +176,16 @@ class AssetCacheService {
         mat.roughness = speciesRough;
       }
     }
+    const springBoost = 1.0 + Math.max(0, Math.min(1, this.seasonSpringUniform?.value ?? 0)) * 0.12;
     for (const mat of this.frillMaterials.values()) {
       const frillRough = THREE.MathUtils.lerp(0.92, 0.34, THREE.MathUtils.clamp(wetness, 0, 1));
       if (Math.abs(mat.roughness - frillRough) > 0.02) {
         mat.roughness = frillRough;
       }
+      mat.color.setRGB(springBoost, 1.0 + (springBoost - 1.0) * 0.5, 1.0);
+    }
+    for (const mat of this.plateCrestMaterials.values()) {
+      mat.color.setRGB(springBoost, 1.0 + (springBoost - 1.0) * 0.4, 1.0);
     }
     const activeSpec = getEraWorldSpec(activeReg);
     updateCreatureShaderEnvironment(
@@ -2005,6 +2037,10 @@ class AssetCacheService {
       shader.uniforms.uEromangaFlag = { value: cacheKey === 'eromanga_winton' ? 1.0 : 0.0 };
       shader.uniforms.uSolomonFlag = { value: cacheKey === 'solomon_islands' ? 1.0 : 0.0 };
       shader.uniforms.uEdiacaranFlag = { value: cacheKey === 'ediacaran_nilpena' ? 1.0 : 0.0 };
+      shader.uniforms.uLaramidiaFlag = { value: cacheKey === 'laramidia_cedar_mountain' ? 1.0 : 0.0 };
+      shader.uniforms.uZealandiaFlag = { value: cacheKey === 'zealandia' ? 1.0 : 0.0 };
+      shader.uniforms.uLaramidiaSlice = this.laramidiaSliceUniform;
+      shader.uniforms.uSeasonAutumn = this.seasonAutumnUniform;
       shader.uniforms.uKpgAshCoal = this.kpgAshCoalUniform;
 
       if (useGpuQuadtree && atlasUniforms) {
@@ -2121,6 +2157,10 @@ class AssetCacheService {
         uniform float uEromangaFlag;
         uniform float uSolomonFlag;
         uniform float uEdiacaranFlag;
+        uniform float uLaramidiaFlag;
+        uniform float uZealandiaFlag;
+        uniform float uLaramidiaSlice;
+        uniform float uSeasonAutumn;
         uniform float uKpgAshCoal;
         varying vec3 vWorldPos;
         varying vec3 vWorldNormal;
@@ -2286,27 +2326,29 @@ class AssetCacheService {
         ${isKemKem ? `
         // =========================================================================
         // REGION 7: KEM KEM ESCARPMENT (MOROCCO · 100-94 Ma) — 4000m x 4000m
-        // Crimson-ochre Hamada sandstone mesas, golden Sahara dune sand, lush green
-        // Weichselia/palm oasis floodplains, and smooth brackish Tethys delta flats
+        // Uses single-source kem_kemPalette: #C99B6B sandbars, #A85638 hematite cliffs,
+        // #8B6958 Douira mudflats, #DDD0B8 pale gypsum sabkha rims
         // =========================================================================
-        vec3 colHamadaCrimson = srgbToLin(vec3(0.675, 0.255, 0.165)); // towering crimson Hamada sandstone
-        vec3 colHamadaOchre   = srgbToLin(vec3(0.835, 0.515, 0.275)); // cross-bedded Kem Kem ochre beds
-        vec3 colHamadaCap     = srgbToLin(vec3(0.875, 0.755, 0.575)); // pale Cenomanian limestone caprock
-        vec3 colOasisSilt     = srgbToLin(vec3(0.790, 0.585, 0.355)); // warm oasis floodplain sand
-        vec3 colOasisLush     = srgbToLin(vec3(0.325, 0.495, 0.235)); // wet fern/palm oasis meadow
-        vec3 colTethysSilt    = srgbToLin(vec3(0.655, 0.565, 0.405)); // brackish tidal flat sandbar
+        vec3 colHamadaHematite = srgbToLin(vec3(0.659, 0.337, 0.220)); // #A85638 hematite cliff faces
+        vec3 colDouiraMudflat  = srgbToLin(vec3(0.545, 0.412, 0.345)); // #8B6958 Douira silty mudflat
+        vec3 colKemSandbar     = srgbToLin(vec3(0.788, 0.608, 0.420)); // #C99B6B channel sandbar flat
+        vec3 colSabkhaGypsum   = srgbToLin(vec3(0.867, 0.816, 0.722)); // #DDD0B8 pale gypsum sabkha rim
+        vec3 colOasisLitter    = srgbToLin(vec3(0.305, 0.435, 0.225)); // Weichselia / palm oasis floor (zero turf grass)
+        vec3 colTethysSilt     = srgbToLin(vec3(0.625, 0.545, 0.415)); // brackish tidal flat sandbar
 
         float tethysW = smoothstep(85.0, 560.0, (vWorldPos.x - 980.0) * 0.78 + (vWorldPos.z - 520.0) * 0.62 + (fbm(vWorldPos.xz * 0.0020) - 0.5) * 155.0);
-        float oasisWetMask = (1.0 - smoothstep(1.2, 16.0, max(0.0, waterDist))) * (1.0 - tethysW);
+        float oasisWetMask = (1.0 - smoothstep(0.9, 13.5, max(0.0, waterDist))) * (1.0 - tethysW);
         float kemBand = sin(strataStep * 1.35) * 0.5 + 0.5;
         float kemCapBand = smoothstep(38.0, 58.0, waterDist);
 
-        vec3 kemRock = mix(colHamadaCrimson, colHamadaOchre, smoothstep(0.20, 0.80, kemBand));
-        kemRock = mix(kemRock, colHamadaCap, kemCapBand * 0.72);
+        vec3 kemRock = mix(colHamadaHematite, colKemSandbar * 0.92, smoothstep(0.20, 0.80, kemBand));
+        kemRock = mix(kemRock, colSabkhaGypsum, kemCapBand * 0.68);
         kemRock *= mix(1.0, 0.74, beddingSeam * 0.62);
 
-        vec3 kemFlat = mix(colOasisSilt, colOasisLush, oasisWetMask * smoothstep(0.24, 0.78, macroPatch) * 0.85);
-        kemFlat = mix(kemFlat, colHamadaOchre * 0.92, smoothstep(14.0, 40.0, waterDist) * 0.62);
+        float sabkhaRimMask = smoothstep(0.4, 2.2, waterDist) * (1.0 - smoothstep(2.4, 6.2, waterDist)) * smoothstep(0.46, 0.80, macroPatch);
+        vec3 kemFlat = mix(colKemSandbar, colDouiraMudflat, smoothstep(0.32, 0.82, turfCell) * 0.62);
+        kemFlat = mix(kemFlat, colOasisLitter, oasisWetMask * smoothstep(0.35, 0.84, macroPatch) * 0.68);
+        kemFlat = mix(kemFlat, colSabkhaGypsum, sabkhaRimMask * (1.0 - uWetness * 0.55) * 0.72);
         kemFlat = mix(kemFlat, colTethysSilt, tethysW * 0.75);
 
         float screeMacroK = fbm(vWorldPos.xz * 0.055 + vec2(elev * 0.04, -elev * 0.03));
@@ -2323,7 +2365,7 @@ class AssetCacheService {
         mudMask = shoreWetK * 0.82;
         puddleMask = 0.0;
         totalWet = clamp(shoreWetK * 0.85 + uWetness * 0.35, 0.0, 1.0);
-        vec3 wetRimK = mix(colOasisSilt * 0.58, colTethysSilt * 0.60, tethysW);
+        vec3 wetRimK = mix(colDouiraMudflat * 0.66, colTethysSilt * 0.60, tethysW);
         terrainColor = mix(terrainColor, wetRimK, shoreWetK * 0.66);
         ` : isPaleoDem ? `
         // =========================================================================
@@ -2349,7 +2391,65 @@ class AssetCacheService {
         rockMask = smoothstep(0.24, 0.30, brokenSlopeP);
 
         terrainColor = mix(paleoBroken, paleoRock, rockMask);
+
+        // Laramidia & Cedar Mountain: Cedar Mountain (~104.5 Ma UT) <-> Coahuila Pen (~84 Ma MX)
+        if (uLaramidiaFlag > 0.5) {
+          vec3 colRubyMaroon  = srgbToLin(vec3(0.490, 0.278, 0.259)); // #7D4742 Ruby Ranch Maroon Paleosol
+          vec3 colCaliche     = srgbToLin(vec3(0.769, 0.725, 0.651)); // #C4B9A6 Caliche Carbonate Nodule
+          vec3 colYellowCat   = srgbToLin(vec3(0.494, 0.478, 0.431)); // #7E7A6E Yellow Cat Mudstone
+          vec3 colPoisonStrip = srgbToLin(vec3(0.722, 0.635, 0.478)); // #B8A27A Poison Strip Sandstone
+          vec3 colMussenAsh   = srgbToLin(vec3(0.384, 0.396, 0.376)); // #626560 Mussentuchit Wet Ash
+
+          float calicheNodule = smoothstep(0.72, 0.92, pebbleCell) * (1.0 - smoothstep(0.18, 0.34, slope));
+          float ashDipMask = 1.0 - smoothstep(0.5, 4.0, max(0.0, waterDist));
+          vec3 cedarFlat = mix(colRubyMaroon, colPoisonStrip, smoothstep(0.38, 0.84, macroPatch) * 0.65);
+          cedarFlat = mix(cedarFlat, colMussenAsh, ashDipMask * 0.72);
+          cedarFlat = mix(cedarFlat, colCaliche, calicheNodule * 0.68);
+          vec3 cedarRock = mix(colYellowCat, colPoisonStrip, smoothstep(0.25, 0.78, paleoStrataWave) * 0.65);
+          cedarRock = mix(cedarRock, colCaliche, smoothstep(0.80, 0.96, sin(strataStep * 2.1)) * 0.45);
+          vec3 cedarCol = mix(cedarFlat, cedarRock, rockMask);
+
+          vec3 colCoahFlat    = srgbToLin(vec3(0.369, 0.392, 0.337)); // #5E6456 Estuarine Grey-Green Mudflat
+          vec3 colCoahSand    = srgbToLin(vec3(0.761, 0.706, 0.588)); // #C2B496 Tidal Sandbar / Coquina Shell
+          vec3 colCoahPeat    = srgbToLin(vec3(0.204, 0.216, 0.180)); // #34372E Deltaic Peat / Olmos Coal
+          float coahBarMask = (1.0 - smoothstep(0.4, 3.6, max(0.0, waterDist))) * smoothstep(0.35, 0.75, macroPatch);
+          float olmosCoal = smoothstep(0.76, 0.94, sin(strataStep * 1.45 + 0.4)) * rockMask;
+          vec3 coahFlat = mix(colCoahFlat, colCoahPeat, smoothstep(0.58, 0.88, turfCell) * 0.55);
+          coahFlat = mix(coahFlat, colCoahSand, coahBarMask * 0.72);
+          vec3 coahRock = mix(colCoahSand * 0.82, colCoahFlat, smoothstep(0.2, 0.75, paleoStrataWave));
+          coahRock = mix(coahRock, colCoahPeat * 0.62, olmosCoal * 0.85);
+          vec3 coahCol = mix(coahFlat, coahRock, rockMask);
+
+          terrainColor = mix(cedarCol, coahCol, clamp(uLaramidiaSlice, 0.0, 1.0));
+        }
+
+        // Zealandia (85–66 Ma · 65–75°S): volcanic basalt/tuff ridges + Gondwanan mossy peat + estuarine greensand
+        if (uZealandiaFlag > 0.5) {
+          vec3 colZeaBasalt   = srgbToLin(vec3(0.306, 0.302, 0.294)); // #4E4D4B Volcanic Ridge Basalt/Tuff
+          vec3 colZeaPeat     = srgbToLin(vec3(0.227, 0.259, 0.176)); // #3A422D Gondwanan Mossy Peat Floor
+          vec3 colZeaSilt     = srgbToLin(vec3(0.341, 0.369, 0.314)); // #575E50 Estuarine Silt / Greensand
+          vec3 colZeaNotho    = srgbToLin(vec3(0.494, 0.420, 0.196)); // #7E6B32 Nothofagus Leaf Litter
+          float greensandBand = 1.0 - smoothstep(0.2, 4.5, max(0.0, waterDist));
+          vec3 zeaFlat = mix(colZeaPeat, colZeaNotho, smoothstep(0.52, 0.86, macroPatch) * (0.28 + uSeasonAutumn * 0.48));
+          zeaFlat = mix(zeaFlat, colZeaSilt, greensandBand * 0.78);
+          vec3 zeaRock = mix(colZeaBasalt, colZeaSilt * 0.88, smoothstep(0.30, 0.80, paleoStrataWave) * 0.42);
+          terrainColor = mix(zeaFlat, zeaRock, rockMask);
+        }
+
+        // Winton QLD Heartland (x in [-400..1760], z < 1600): STRICT volcaniclastic grey-olive & lithic sandstone (ZERO red Outback!)
         if (uEromangaFlag > 0.5) {
+          float wintonCoreW = smoothstep(-520.0, -80.0, vWorldPos.x) * (1.0 - smoothstep(1560.0, 1840.0, vWorldPos.x)) * (1.0 - smoothstep(1150.0, 1580.0, vWorldPos.z));
+          if (wintonCoreW > 0.01) {
+            vec3 colWinMud   = srgbToLin(vec3(0.412, 0.424, 0.384)); // #696C62 Volcaniclastic Mudstone
+            vec3 colWinRock  = srgbToLin(vec3(0.604, 0.557, 0.455)); // #9A8E74 Lithic Channel Sandstone
+            vec3 colWinWet   = srgbToLin(vec3(0.231, 0.239, 0.196)); // #3B3D32 Billabong Organic Silt
+            vec3 colWinFloor = srgbToLin(vec3(0.361, 0.459, 0.220)); // #5C7538 Ginkgo / Fern Understory Litter
+            float billabongWet = 1.0 - smoothstep(0.4, 3.8, max(0.0, waterDist));
+            vec3 winFlat = mix(colWinMud, colWinFloor, smoothstep(0.35, 0.82, macroPatch) * 0.46);
+            winFlat = mix(winFlat, colWinWet, billabongWet * 0.78);
+            vec3 winRock = mix(colWinRock, colWinMud * 0.88, smoothstep(0.22, 0.78, paleoStrataWave) * 0.48);
+            terrainColor = mix(terrainColor, mix(winFlat, winRock, rockMask), wintonCoreW * 0.92);
+          }
           // 0. FAR WEST — Western Australia (x < -2150):
           //    z < -300: Sunlit red Broome Sandstone tidal beaches & warm coastal sand
           //    -300 <= z < 850: Mid-West Carnarvon Basin · Birdrong rift sandstone & olive Winning/Miria marl
@@ -2936,13 +3036,17 @@ class AssetCacheService {
         // =========================================================================
         float strataH = waterDist + fbm(vWorldPos.xz * 0.014) * 1.8;
 
-        // Bold Horseshoe Canyon black coal seams & pale bentonite mudstone bands (738-808m -> 58-128m)
+        // Bold Horseshoe Canyon peat/coal seams, grey-green bentonitic shale, ironstone bands & Tolman alluvial loam (alberta_hcfPalette)
         float horseshoeBand = smoothstep(54.0, 62.0, strataH);
         float horseCoalBand = smoothstep(0.68, 0.90, sin(strataStep * 0.95 + 0.35)) +
                               smoothstep(0.76, 0.95, sin(strataStep * 2.15 - 0.8)) * 0.75;
-        vec3 colPaleMudstone = srgbToLin(vec3(0.745, 0.715, 0.655));
-        vec3 horseRock = mix(rockCol, colPaleMudstone, smoothstep(0.20, 0.72, b2) * 0.52);
-        horseRock = mix(horseRock, colCoalIron * 0.58, clamp(horseCoalBand, 0.0, 0.96));
+        vec3 colHcfShale     = srgbToLin(vec3(0.486, 0.506, 0.459)); // #7C8175 Bentonitic Grey-Green Shale
+        vec3 colHcfIron      = srgbToLin(vec3(0.482, 0.294, 0.204)); // #7B4B34 Ironstone Concretion Band
+        vec3 colHcfCoal      = srgbToLin(vec3(0.118, 0.118, 0.125)); // #1E1E20 Sub-Bituminous Coal Seam
+        vec3 colHcfPeat      = srgbToLin(vec3(0.173, 0.161, 0.141)); // #2C2924 Coal-Swamp Peat/Mire
+        vec3 colHcfTolman    = srgbToLin(vec3(0.561, 0.490, 0.384)); // #8F7D62 Tolman Dry Alluvial Loam
+        vec3 horseRock = mix(colHcfShale, colHcfIron, smoothstep(0.22, 0.78, b2) * 0.65);
+        horseRock = mix(horseRock, colHcfCoal, clamp(horseCoalBand, 0.0, 0.96));
         rockCol = mix(rockCol, horseRock, horseshoeBand);
 
         // Clearwater Tar-Sand Gorge (~115 Ma · Far North z < -1180, -460 < x < 780): Dark Bitumen Sandstone
@@ -2982,55 +3086,51 @@ class AssetCacheService {
         bearpawRock = mix(bearpawRock, colBentoniteCream, smoothstep(0.86, 0.96, sin(strataStep * 1.85)) * 0.55);
         rockCol = mix(rockCol, bearpawRock, bearpawMask);
 
-        // NW Scollard & 66 Ma K-Pg Rim + 64 Ma Paleocene Bench (ZERO circular fried-egg white/orange rings!)
-        //   - High plateau tops shaded with fractured pale-ash sandstone & olive-buff Paleocene recovery flats
-        //   - Fine dark-rust iridium strata line exposed STRICTLY along steep cliff breaks (slope > 0.25)!
+        // NW Scollard & 66 Ma K-Pg Rim + 64 Ma Paleocene Bench (alberta_kpgPalette)
         float nwKpgX = 1.0 - smoothstep(-680.0, -560.0, vWorldPos.x);
         float nwKpgZ = 1.0 - smoothstep(-620.0, -520.0, vWorldPos.z);
         float nwKpgRim = nwKpgX * nwKpgZ * smoothstep(126.0, 132.0, strataH);
         float steepCliffOnly = smoothstep(0.24, 0.36, slope);
 
-        // Lower cliff face (812-819.5m) subtle pale-ash mudstone; thin 66 Ma iridium line strictly on cliff breaks
         float kpgAshWall = nwKpgRim * smoothstep(132.0, 135.0, strataH) * (1.0 - smoothstep(139.2, 140.2, strataH));
         float iridiumCliffLine = nwKpgRim * steepCliffOnly * smoothstep(139.0, 139.6, strataH) * (1.0 - smoothstep(140.4, 141.1, strataH));
         float paleocenePlateau = nwKpgRim * smoothstep(139.5, 142.0, strataH);
 
-        vec3 colPaleAshStone  = srgbToLin(vec3(0.710, 0.682, 0.627)); // #b5aea0 natural fractured pale-ash sandstone
-        vec3 colIridiumSeam   = srgbToLin(vec3(0.431, 0.180, 0.086)); // #6e2e16 subtle fine dark-rust strata line on cliff
-        vec3 colIridiumSoot   = srgbToLin(vec3(0.220, 0.130, 0.095));
-        vec3 colPaleoceneFlat = srgbToLin(vec3(0.545, 0.561, 0.408)); // #8b8f68 olive-buff Paleocene recovery flat
-        vec3 colPaleoAshRock  = srgbToLin(vec3(0.612, 0.588, 0.494)); // #9c967e fractured recovery sandstone
+        vec3 colKpgEjecta    = srgbToLin(vec3(0.831, 0.608, 0.416)); // #D49B6A Ejecta Kaolinite Claystone
+        vec3 colIridiumSeam  = srgbToLin(vec3(0.137, 0.125, 0.118)); // #23201E Fireball Soot/Iridium Layer
+        vec3 colArdleyCoal   = srgbToLin(vec3(0.106, 0.106, 0.114)); // #1B1B1D Ardley/Nevis Coal Seam
+        vec3 colFernSpike    = srgbToLin(vec3(0.353, 0.451, 0.212)); // #5A7336 Post-Impact Fern Spike
 
-        vec3 kpgRustCliff = mix(colIridiumSeam, colIridiumSoot, smoothstep(0.35, 0.85, pebbleCell) * 0.52);
-        rockCol = mix(rockCol, colPaleAshStone, kpgAshWall * 0.82);
-        rockCol = mix(rockCol, colPaleoAshRock, paleocenePlateau * 0.85);
-        rockCol = mix(rockCol, kpgRustCliff, iridiumCliffLine * 0.92);
+        vec3 kpgRustCliff = mix(colIridiumSeam, colKpgEjecta, smoothstep(0.35, 0.85, pebbleCell) * 0.42);
+        rockCol = mix(rockCol, colKpgEjecta, kpgAshWall * 0.82);
+        rockCol = mix(rockCol, colArdleyCoal, paleocenePlateau * 0.72);
+        rockCol = mix(rockCol, kpgRustCliff, iridiumCliffLine * 0.94);
 
-        // Flat valley/rim soil: rich grainy dry prairie earth, prairie moss/lichen, dry fescue & fine gravel
-        vec3 colPrairieEarth = srgbToLin(vec3(0.535, 0.435, 0.285));
-        vec3 colDeepTurf     = srgbToLin(vec3(0.415, 0.348, 0.232));
-        vec3 colWarmGravel   = srgbToLin(vec3(0.585, 0.515, 0.395));
-        vec3 colPrairieMoss  = srgbToLin(vec3(0.355, 0.395, 0.215));
+        // Dinosaur Park muddy floodplains (#5E5644) & point-bar sandbars (#B6A17E) — ZERO turf lawn!
+        vec3 colDinosaurFlat = srgbToLin(vec3(0.369, 0.337, 0.267)); // #5E5644 muddy floodplain silt
+        vec3 colPrairieEarth = srgbToLin(vec3(0.541, 0.514, 0.455)); // #8A8374 weathered slope siltstone
+        vec3 colWarmGravel   = srgbToLin(vec3(0.714, 0.631, 0.494)); // #B6A17E point-bar sandbar
+        vec3 colPrairieMoss  = srgbToLin(vec3(0.325, 0.365, 0.195)); // mossy cushion / litter
         vec3 colDarkPebble   = srgbToLin(vec3(0.305, 0.265, 0.210));
 
         float mossPatch  = fbm(vWorldPos.xz * 0.095 + vec2(17.3, -11.4));
         float fineGravel = hash21(floor(vWorldPos.xz * 6.5) + 41.2);
 
-        vec3 uplandSoil = mix(colDeepTurf, colPrairieEarth, smoothstep(0.24, 0.74, macroPatch));
-        uplandSoil = mix(uplandSoil, colWarmGravel, smoothstep(0.52, 0.86, turfCell) * 0.48);
-        uplandSoil = mix(uplandSoil, colPrairieMoss, smoothstep(0.50, 0.78, mossPatch) * 0.56);
-        uplandSoil = mix(uplandSoil, colPrairieMoss * 1.12, smoothstep(0.68, 0.90, speckCell) * 0.34);
+        vec3 uplandSoil = mix(colDinosaurFlat, colHcfTolman, horseshoeBand * 0.65);
+        uplandSoil = mix(uplandSoil, colWarmGravel, smoothstep(0.52, 0.86, turfCell) * 0.45);
+        uplandSoil = mix(uplandSoil, colPrairieMoss, smoothstep(0.50, 0.78, mossPatch) * 0.48);
+        uplandSoil = mix(uplandSoil, colHcfPeat, horseshoeBand * smoothstep(0.45, 0.85, macroPatch) * 0.58);
         uplandSoil = mix(uplandSoil, colDarkPebble, smoothstep(0.84, 0.96, fineGravel) * 0.45);
         uplandSoil *= mix(0.82, 1.14, smoothstep(0.10, 0.90, pebbleCell));
 
-        // Lower Red Deer River valley meadows, lush riparian turf & cobble sandbars
-        vec3 valleyMeadow = mix(srgbToLin(vec3(0.26, 0.40, 0.19)), srgbToLin(vec3(0.42, 0.48, 0.23)), macroPatch);
-        valleyMeadow = mix(valleyMeadow, colPrairieMoss, smoothstep(0.58, 0.86, mossPatch) * 0.35);
+        // Lower Red Deer River valley silty fern/horsetail flats & point-bar sandbars
+        vec3 valleyMeadow = mix(colDinosaurFlat, colPrairieMoss, macroPatch * 0.68);
+        valleyMeadow = mix(valleyMeadow, colPrairieEarth, smoothstep(0.58, 0.86, mossPatch) * 0.30);
         valleyMeadow *= mix(0.84, 1.14, speckCell);
-        vec3 riverSandbar = mix(srgbToLin(vec3(0.50, 0.42, 0.31)), srgbToLin(vec3(0.36, 0.31, 0.24)), pebbleCell);
+        vec3 riverSandbar = mix(colWarmGravel, srgbToLin(vec3(0.36, 0.31, 0.24)), pebbleCell * 0.55);
 
         // Oldman Delta golden-ochre gravel bars & braided flats (< 684.6m ASL)
-        vec3 oldmanGravelBar = mix(srgbToLin(vec3(0.695, 0.530, 0.295)), srgbToLin(vec3(0.555, 0.415, 0.225)), pebbleCell);
+        vec3 oldmanGravelBar = mix(colWarmGravel, srgbToLin(vec3(0.555, 0.415, 0.225)), pebbleCell * 0.55);
         float oldmanBarMask = (1.0 - smoothstep(1.5, 4.8, max(0.0, waterDist))) * (1.0 - bearpawMask);
         riverSandbar = mix(riverSandbar, oldmanGravelBar, oldmanBarMask * 0.65);
 
@@ -3053,28 +3153,28 @@ class AssetCacheService {
 
         // Bearpaw coastal shale shingle beach + golden barrier spit sandbar
         vec3 bearpawShoreFlat = mix(colBearpawSlate * 1.15, colBearpawGrey * 0.92, smoothstep(0.25, 0.80, pebbleCell));
-        vec3 colSpitSand = srgbToLin(vec3(0.765, 0.675, 0.495));
+        vec3 colSpitSand = colWarmGravel;
         flatGround = mix(flatGround, bearpawShoreFlat, bearpawMask * 0.88);
         flatGround = mix(flatGround, colSpitSand * mix(0.86, 1.12, pebbleCell), bpSpitMask * 0.92);
 
-        // Natural fractured pale-ash sandstone & olive-buff Paleocene recovery flats on high K-Pg plateau (ZERO orange bullseyes!)
+        // Post-impact K-Pg recovery plateau: Ardley coal + kaolinite ejecta + fern-spike recovery (alberta_kpgPalette)
         float paleoFracture = smoothstep(0.74, 0.92, abs(screeMed - 0.5) * 2.0);
-        vec3 paleoRecoveryFlat = mix(colPaleoceneFlat, colPaleAshStone * 0.90, smoothstep(0.35, 0.78, macroPatch) * 0.62);
-        paleoRecoveryFlat = mix(paleoRecoveryFlat, colPaleoAshRock * 0.78, paleoFracture * 0.48);
+        vec3 paleoRecoveryFlat = mix(colFernSpike * 0.82, colKpgEjecta * 0.75, smoothstep(0.35, 0.78, macroPatch) * 0.55);
+        paleoRecoveryFlat = mix(paleoRecoveryFlat, colArdleyCoal * 1.25, paleoFracture * 0.52);
         flatGround = mix(flatGround, paleoRecoveryFlat, paleocenePlateau * 0.92);
 
         float brokenSlope = slope + screeNoise;
         screeZone = smoothstep(0.195, 0.255, brokenSlope) * (1.0 - smoothstep(0.295, 0.345, brokenSlope));
         float screeClump = smoothstep(0.36, 0.62, screeMed * 0.55 + screeBlock * 0.45);
         vec3 colTalusScree = mix(
-          srgbToLin(vec3(0.575, 0.448, 0.312)),
-          srgbToLin(vec3(0.382, 0.326, 0.258)),
+          colHcfIron * 0.92,
+          colDinosaurFlat * 0.90,
           smoothstep(0.32, 0.78, screeBlock)
         );
         colTalusScree = mix(colTalusScree, colBitumenSand, clearwaterMask * 0.78);
         colTalusScree = mix(colTalusScree, colMilkGold * 0.92, milkRiverMask * 0.72);
         colTalusScree = mix(colTalusScree, colBearpawSlate * 1.1, bearpawMask * 0.78);
-        colTalusScree = mix(colTalusScree, colPaleAshStone * 0.88, paleocenePlateau * 0.68);
+        colTalusScree = mix(colTalusScree, colKpgEjecta * 0.75, paleocenePlateau * 0.68);
         colTalusScree *= mix(0.82, 1.18, pebbleCell);
         vec3 screeBrokenGround = mix(flatGround, colTalusScree, screeZone * screeClump * 0.88);
 
@@ -3084,11 +3184,10 @@ class AssetCacheService {
         if (uKpgAshCoal > 0.5) {
           float kpgCoalBand = smoothstep(0.55, 0.88, sin(strataStep * 1.4 + 0.35));
           float kpgCoalCliff = smoothstep(0.68, 0.94, sin(strataStep * 0.78 - 0.5));
-          vec3 kpgDarkCoal = srgbToLin(vec3(0.085, 0.080, 0.075));
-          vec3 kpgAshMantle = srgbToLin(vec3(0.525, 0.505, 0.470));
           float ashBlanket = (1.0 - rockMask) * (0.34 + 0.38 * smoothstep(0.28, 0.82, macroPatch));
-          terrainColor = mix(terrainColor, kpgAshMantle, ashBlanket);
-          terrainColor = mix(terrainColor, kpgDarkCoal, rockMask * max(kpgCoalBand * 0.55, kpgCoalCliff * 0.82));
+          vec3 kpgSurface = mix(colKpgEjecta * 0.72, colFernSpike, smoothstep(0.42, 0.80, macroPatch));
+          terrainColor = mix(terrainColor, kpgSurface, ashBlanket);
+          terrainColor = mix(terrainColor, colArdleyCoal, rockMask * max(kpgCoalBand * 0.55, kpgCoalCliff * 0.82));
         }
 
         // Multiply crisp triplanar NearestFilter pixel-art detail texture
@@ -3680,36 +3779,40 @@ class AssetCacheService {
           vec3 effHorizon = mix(uSkyHorizon, stormSkyHor, uCloudCover * 0.68);
           vec3 skyRefl = mix(effHorizon, effZenith, pow(skyPitch, 0.65));
 
-          // Seasonal water clarity: clear mineral turquoise in dry sun -> turbid silt/red mud during flash floods
+          // Beer-Lambert exponential optical absorption (depth-integrated RGB extinction + sediment turbidity)
           vec3 shallowC = mix(uSiltColor * 1.14, uShallowColor * 1.16, uWaterClarity);
           vec3 midC = mix(uSiltColor * 0.85, uMidColor, uWaterClarity);
           vec3 deepC = mix(uSiltColor * 0.56, uDeepColor, uWaterClarity);
 
           float depthT = clamp(vDepth / 3.2, 0.0, 1.0);
-          vec3 waterBody = mix(shallowC, midC, smoothstep(0.0, 0.45, depthT));
-          waterBody = mix(waterBody, deepC, smoothstep(0.35, 1.0, depthT));
+          float turbidity = clamp(1.0 - uWaterClarity, 0.05, 0.95);
+          vec3 beerSigma = mix(vec3(0.85, 0.36, 0.24), vec3(1.45, 1.25, 1.65), turbidity);
+          vec3 beerTrans = exp(-beerSigma * max(vDepth, 0.02));
+          vec3 waterBody = mix(deepC, shallowC, beerTrans);
+          waterBody = mix(waterBody, midC, smoothstep(0.18, 0.55, depthT) * 0.32);
           ${cacheKey === 'eromanga_winton' ? `
           // Australia Continent Water Climate Contrast:
           // Far West WA (x < -2150): Radiant sunlit tropical turquoise-blue Broome ocean!
           float waOceanW = 1.0 - smoothstep(-2360.0, -1960.0, vWorldPosition.x);
           vec3 waShallow = vec3(0.09, 0.82, 0.79);
           vec3 waDeep    = vec3(0.02, 0.42, 0.62);
-          vec3 waCol     = mix(waShallow, waDeep, smoothstep(0.08, 1.0, depthT));
+          vec3 waCol     = mix(waDeep, waShallow, exp(-vec3(0.75, 0.22, 0.16) * max(vDepth, 0.02)));
           waterBody = mix(waterBody, waCol, waOceanW * 0.92);
           // South-Southeast Victoria & Tasmania (z > 2150): Chilly Antarctic-Circle polar slate-blue water!
           float polarWaterW = smoothstep(2000.0, 2380.0, vWorldPosition.z);
           vec3 polarShallow = vec3(0.10, 0.27, 0.36);
           vec3 polarDeep    = vec3(0.03, 0.10, 0.18);
-          vec3 polarCol     = mix(polarShallow, polarDeep, smoothstep(0.12, 1.0, depthT));
+          vec3 polarCol     = mix(polarDeep, polarShallow, exp(-vec3(1.10, 0.58, 0.44) * max(vDepth, 0.02)));
           waterBody = mix(waterBody, polarCol, polarWaterW * 0.85);
           ` : isKemKem ? `
-          // Kem Kem delta gradient: warm red-ochre river channels -> brackish emerald-teal Tethys sea mouth
+          // Kem Kem delta gradient: warm red-ochre #6B5B42 river channels -> brackish emerald-teal Tethys sea mouth
           float kemTethysW = smoothstep(420.0, 960.0, (vWorldPosition.x - 760.0) * 0.78 + (vWorldPosition.z - 420.0) * 0.62);
-          vec3 kemDeltaCol = mix(vec3(0.28, 0.34, 0.25), vec3(0.11, 0.21, 0.19), depthT);
-          vec3 kemSeaCol   = mix(vec3(0.06, 0.36, 0.39), vec3(0.02, 0.14, 0.22), depthT);
+          vec3 kemRiverBeer = exp(-vec3(1.25, 1.48, 2.05) * max(vDepth, 0.02));
+          vec3 kemDeltaCol = mix(vec3(0.14, 0.16, 0.12), vec3(0.420, 0.357, 0.259), kemRiverBeer);
+          vec3 kemSeaCol   = mix(vec3(0.02, 0.14, 0.22), vec3(0.06, 0.36, 0.39), exp(-vec3(0.92, 0.38, 0.30) * max(vDepth, 0.02)));
           waterBody = mix(kemDeltaCol, kemSeaCol, kemTethysW * 0.90);
           ` : mode === 'cretaceous' ? `
-          // Blend smoothly into deeper emerald-teal saltwater across the organic SE Bearpaw Marine Seaway
+          // Dinosaur Park (#4A594B) -> deeper emerald-teal saltwater across organic SE Bearpaw Marine Seaway
           vec2 bpSeaDelta = vWorldPosition.xz - vec2(1660.0, 1540.0);
           float bpSeaR = length(vec2(bpSeaDelta.x * 0.92, bpSeaDelta.y * 0.98));
           float bpSeaAng = atan(bpSeaDelta.y, bpSeaDelta.x);
@@ -3720,7 +3823,7 @@ class AssetCacheService {
           float bpSeaMask = smoothstep(-25.0, 145.0, bpSeaSigned);
           vec3 bpShallowSea = vec3(0.045, 0.285, 0.275);
           vec3 bpDeepSea    = vec3(0.014, 0.115, 0.155);
-          vec3 bpWaterCol   = mix(bpShallowSea, bpDeepSea, smoothstep(0.15, 1.0, depthT));
+          vec3 bpWaterCol   = mix(bpDeepSea, bpShallowSea, exp(-vec3(0.95, 0.42, 0.35) * max(vDepth, 0.02)));
           waterBody = mix(waterBody, bpWaterCol, bpSeaMask * 0.86);
           ` : ''}
           waterBody *= mix(0.92, 1.08, hC);

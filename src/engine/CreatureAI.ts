@@ -887,6 +887,17 @@ export interface CreatureMotionData {
   roamWaypointZ: number;
   hasRoamWaypoint: boolean;
   roamCommitTimer: number;
+  /** Staggered neighbor avoidance cache (recomputed every 3rd frame) */
+  avoidSteerOffset: number;
+  avoidSpeedScale: number;
+  avoidCheckCounter: number;
+  /** Cached DEM terrain ground height/pitch/roll (recomputed when moved >= 0.20m or yaw turns) */
+  lastGroundX: number;
+  lastGroundZ: number;
+  lastGroundRotY: number;
+  lastGroundY: number;
+  lastGroundPitch: number;
+  lastGroundRoll: number;
   documentaryState: DocumentaryBehaviorKind | null;
   isWindup: boolean;
 }
@@ -1566,6 +1577,15 @@ export class CreatureAI {
       roamWaypointZ: 0,
       hasRoamWaypoint: false,
       roamCommitTimer: 0,
+      avoidSteerOffset: 0,
+      avoidSpeedScale: 1.0,
+      avoidCheckCounter: Math.floor(Math.random() * 3),
+      lastGroundX: Number.NaN,
+      lastGroundZ: Number.NaN,
+      lastGroundRotY: Number.NaN,
+      lastGroundY: 0,
+      lastGroundPitch: 0,
+      lastGroundRoll: 0,
       documentaryState: null,
       isWindup: false,
     };
@@ -7044,21 +7064,25 @@ export class CreatureAI {
       steerHeading = motion.desiredHeading;
     }
 
-    // 2B. AI Obstacle Avoidance Steering (non-sauropod terrestrial creatures & aquatic boundary steering)
+    // 2B. AI Obstacle Avoidance Steering (staggered every 3rd frame per creature to eliminate O(N^2) spikes)
     if (!isSauropod && !isAirborneNow && !isAquatic && (!isSemiAquaticAmp || isSemiAmpLand) && targetSpeed > 0.05 && !motion.isBackingUp) {
-      const avoid = CollisionSystem.computeAvoidanceSteering(
-        state,
-        motion.desiredHeading,
-        allCreatures ?? [],
-        playerPos,
-        ignorePlayerObstacle ||
-          state.behavior === 'stalk' ||
-          state.behavior === 'ambush_sprint' ||
-          state.behavior === 'attack' ||
-          state.behavior === 'fight_back'
-      );
-      steerHeading = motion.desiredHeading + avoid.steerOffset;
-      targetSpeed *= avoid.speedScale;
+      if (motion.avoidCheckCounter++ % 3 === 0) {
+        const avoid = CollisionSystem.computeAvoidanceSteering(
+          state,
+          motion.desiredHeading,
+          allCreatures ?? [],
+          playerPos,
+          ignorePlayerObstacle ||
+            state.behavior === 'stalk' ||
+            state.behavior === 'ambush_sprint' ||
+            state.behavior === 'attack' ||
+            state.behavior === 'fight_back'
+        );
+        motion.avoidSteerOffset = avoid.steerOffset;
+        motion.avoidSpeedScale = avoid.speedScale;
+      }
+      steerHeading = motion.desiredHeading + motion.avoidSteerOffset;
+      targetSpeed *= motion.avoidSpeedScale;
     } else if (isAquatic || (isSemiAquaticAmp && motion.sunBaskTimer <= 0 && !isSemiAmpLand)) {
       const isMosa =
         state.species.id === 'mosasaurus' ||
@@ -7172,7 +7196,7 @@ export class CreatureAI {
       const stepSlope = Math.max(nextSample.slope, Math.abs(nextSample.y - currSample.y) / Math.max(0.2, commandedSpeed * dt));
       const minAllowY =
         isSpinosaurus
-          ? nextWaterY - 2.65
+          ? nextWaterY - 1.45
           : isSemiAquaticAmp
             ? nextWaterY - 2.0
             : isSauropod
@@ -7528,18 +7552,19 @@ export class CreatureAI {
     } else if (
       isSpinosaurus &&
       RealTerrainDEM.getRawHeight(state.position.x, state.position.z) <=
-        AquaticBoundaryAI.getEffectiveWaterLevelAt(state.position.x, state.position.z) - 0.52
+        AquaticBoundaryAI.getEffectiveWaterLevelAt(state.position.x, state.position.z) - 0.45
     ) {
-      // Amphibious Spinosaurus swims low with dorsal sail & paddle tail propelling through Kem Kem channels!
+      // Shallow-bar / shoreline / lagoon wading Spinosaurus keeps feet grounded on sandbars while tail/sail cleave surface
       const waterLevel = AquaticBoundaryAI.getEffectiveWaterLevelAt(state.position.x, state.position.z);
-      const swimPhase = state.animationTime * 1.45 + Number(state.id) * 1.3;
-      const targetY = Math.max(centerSample.y + 0.14, waterLevel - 0.72) + Math.sin(swimPhase) * 0.04;
-      state.position.y = THREE.MathUtils.damp(state.position.y, targetY, 5.0, dt);
+      const barFloorY = Math.max(centerSample.y, waterLevel - 1.45);
+      const targetY = barFloorY + 0.04;
+      state.position.y = THREE.MathUtils.damp(state.position.y, targetY, 6.0, dt);
       if ((state.attackAnimTimer ?? 0) <= 0) {
-        state.currentAnimation = 'swim';
+        state.currentAnimation =
+          state.velocity.x * state.velocity.x + state.velocity.z * state.velocity.z > 0.25 ? 'walk' : 'idle';
       }
       motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, -0.02, 5.2, dt);
-      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, -THREE.MathUtils.clamp(angleDiff * 0.18, -0.14, 0.14), 4.8, dt);
+      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, -THREE.MathUtils.clamp(angleDiff * 0.14, -0.10, 0.10), 4.8, dt);
     } else if (
       isAquatic ||
       (isSemiAquaticAmp &&
@@ -7819,75 +7844,97 @@ export class CreatureAI {
       motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, 0.0, 10.0, dt);
       motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, 0.0, 10.0, dt);
     } else if (isSauropod) {
-      // Exact 4-Foot Ground Contact (Front-Left, Front-Right, Rear-Left, Rear-Right) — ZERO floating front legs on slopes!
-      const shoulderHalfSpan = THREE.MathUtils.clamp(effLen * 0.19, 2.2, 4.8);
-      const halfWidth = THREE.MathUtils.clamp(shoulderHalfSpan * 0.38, 0.9, 1.9);
-      const fwdX = Math.sin(state.rotationY);
-      const fwdZ = Math.cos(state.rotationY);
-      const rightX = Math.cos(state.rotationY);
-      const rightZ = -Math.sin(state.rotationY);
+      const gDx = state.position.x - motion.lastGroundX;
+      const gDz = state.position.z - motion.lastGroundZ;
+      const needGroundSample =
+        !Number.isFinite(motion.lastGroundX) ||
+        gDx * gDx + gDz * gDz >= 0.04 ||
+        Math.abs(state.rotationY - motion.lastGroundRotY) > 0.08;
 
-      const frontCenterX = state.position.x + fwdX * shoulderHalfSpan;
-      const frontCenterZ = state.position.z + fwdZ * shoulderHalfSpan;
-      const rearCenterX = state.position.x - fwdX * shoulderHalfSpan;
-      const rearCenterZ = state.position.z - fwdZ * shoulderHalfSpan;
+      if (needGroundSample) {
+        // Exact 4-Foot Ground Contact (Front-Left, Front-Right, Rear-Left, Rear-Right) — ZERO floating front legs on slopes!
+        const shoulderHalfSpan = THREE.MathUtils.clamp(effLen * 0.19, 2.2, 4.8);
+        const halfWidth = THREE.MathUtils.clamp(shoulderHalfSpan * 0.38, 0.9, 1.9);
+        const fwdX = Math.sin(state.rotationY);
+        const fwdZ = Math.cos(state.rotationY);
+        const rightX = Math.cos(state.rotationY);
+        const rightZ = -Math.sin(state.rotationY);
 
-      const flY = RealTerrainDEM.getTerrainHeight(frontCenterX - rightX * halfWidth, frontCenterZ - rightZ * halfWidth);
-      const frY = RealTerrainDEM.getTerrainHeight(frontCenterX + rightX * halfWidth, frontCenterZ + rightZ * halfWidth);
-      const rlY = RealTerrainDEM.getTerrainHeight(rearCenterX - rightX * halfWidth, rearCenterZ - rightZ * halfWidth);
-      const rrY = RealTerrainDEM.getTerrainHeight(rearCenterX + rightX * halfWidth, rearCenterZ + rightZ * halfWidth);
+        const frontCenterX = state.position.x + fwdX * shoulderHalfSpan;
+        const frontCenterZ = state.position.z + fwdZ * shoulderHalfSpan;
+        const rearCenterX = state.position.x - fwdX * shoulderHalfSpan;
+        const rearCenterZ = state.position.z - fwdZ * shoulderHalfSpan;
 
-      const frontMinY = Math.min(flY, frY);
-      const backMinY = Math.min(rlY, rrY);
-      const frontY = frontMinY * 0.65 + (flY + frY) * 0.5 * 0.35;
-      const backY = backMinY * 0.65 + (rlY + rrY) * 0.5 * 0.35;
+        const flY = RealTerrainDEM.getTerrainHeight(frontCenterX - rightX * halfWidth, frontCenterZ - rightZ * halfWidth);
+        const frY = RealTerrainDEM.getTerrainHeight(frontCenterX + rightX * halfWidth, frontCenterZ + rightZ * halfWidth);
+        const rlY = RealTerrainDEM.getTerrainHeight(rearCenterX - rightX * halfWidth, rearCenterZ - rightZ * halfWidth);
+        const rrY = RealTerrainDEM.getTerrainHeight(rearCenterX + rightX * halfWidth, rearCenterZ + rightZ * halfWidth);
 
-      const rawPitch = -Math.atan2(frontY - backY, shoulderHalfSpan * 2.0);
-      // Smooth pitch between frontY and backY so front legs stay planted on sloping beaches (±18°)
-      const clampedPitch = THREE.MathUtils.clamp(rawPitch, -0.314, 0.314);
+        const frontMinY = Math.min(flY, frY);
+        const backMinY = Math.min(rlY, rrY);
+        const frontY = frontMinY * 0.65 + (flY + frY) * 0.5 * 0.35;
+        const backY = backMinY * 0.65 + (rlY + rrY) * 0.5 * 0.35;
 
-      const leftAvgY = (flY + rlY) * 0.5;
-      const rightAvgY = (frY + rrY) * 0.5;
-      const rawRoll = Math.atan2(rightAvgY - leftAvgY, halfWidth * 2.0);
-      const clampedRoll = THREE.MathUtils.clamp(rawRoll, -0.14, 0.14);
+        const rawPitch = -Math.atan2(frontY - backY, shoulderHalfSpan * 2.0);
+        motion.lastGroundPitch = THREE.MathUtils.clamp(rawPitch, -0.314, 0.314);
 
-      motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, clampedPitch, 6.2, dt);
-      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, clampedRoll, 5.5, dt);
+        const leftAvgY = (flY + rlY) * 0.5;
+        const rightAvgY = (frY + rrY) * 0.5;
+        const rawRoll = Math.atan2(rightAvgY - leftAvgY, halfWidth * 2.0);
+        motion.lastGroundRoll = THREE.MathUtils.clamp(rawRoll, -0.14, 0.14);
 
-      // Anchor body root height so the lowest planted front/rear foot rests flush on groundY (0.0m gap)
-      const sinP = Math.sin(motion.smoothedPitch);
-      const rootForFront = frontMinY + sinP * shoulderHalfSpan;
-      const rootForBack = backMinY - sinP * shoulderHalfSpan;
-      const avgFrontBackY = (frontY + backY) * 0.5;
-      const flushRootY = Math.min(rootForFront, rootForBack);
-      const groundedY = THREE.MathUtils.clamp(flushRootY, avgFrontBackY - 0.55, avgFrontBackY + 0.12);
-      state.position.y = THREE.MathUtils.damp(state.position.y, groundedY, 10.5, dt);
+        const sinP = Math.sin(motion.smoothedPitch);
+        const rootForFront = frontMinY + sinP * shoulderHalfSpan;
+        const rootForBack = backMinY - sinP * shoulderHalfSpan;
+        const avgFrontBackY = (frontY + backY) * 0.5;
+        const flushRootY = Math.min(rootForFront, rootForBack);
+        motion.lastGroundY = THREE.MathUtils.clamp(flushRootY, avgFrontBackY - 0.55, avgFrontBackY + 0.12);
+        motion.lastGroundX = state.position.x;
+        motion.lastGroundZ = state.position.z;
+        motion.lastGroundRotY = state.rotationY;
+      }
+
+      motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, motion.lastGroundPitch, 6.2, dt);
+      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, motion.lastGroundRoll, 5.5, dt);
+      state.position.y = THREE.MathUtils.damp(state.position.y, motion.lastGroundY, 10.5, dt);
     } else {
-      const halfSpan = isMicroBurrower ? (isBolosaurid ? 0.20 : 0.12) : THREE.MathUtils.clamp(effLen * 0.24, 0.45, 3.2);
-      const fwdX = Math.sin(state.rotationY);
-      const fwdZ = Math.cos(state.rotationY);
-      const rightX = Math.cos(state.rotationY);
-      const rightZ = -Math.sin(state.rotationY);
+      const gDx = state.position.x - motion.lastGroundX;
+      const gDz = state.position.z - motion.lastGroundZ;
+      const needGroundSample =
+        !Number.isFinite(motion.lastGroundX) ||
+        gDx * gDx + gDz * gDz >= 0.04 ||
+        Math.abs(state.rotationY - motion.lastGroundRotY) > 0.08;
 
-      const hFront = RealTerrainDEM.getTerrainHeight(state.position.x + fwdX * halfSpan, state.position.z + fwdZ * halfSpan);
-      const hBack = RealTerrainDEM.getTerrainHeight(state.position.x - fwdX * halfSpan, state.position.z - fwdZ * halfSpan);
-      const rawPitch = -Math.atan2(hFront - hBack, halfSpan * 2.0);
-      const clampedPitch = THREE.MathUtils.clamp(rawPitch, -0.38, 0.38);
+      if (needGroundSample) {
+        const halfSpan = isMicroBurrower ? (isBolosaurid ? 0.20 : 0.12) : THREE.MathUtils.clamp(effLen * 0.24, 0.45, 3.2);
+        const fwdX = Math.sin(state.rotationY);
+        const fwdZ = Math.cos(state.rotationY);
+        const rightX = Math.cos(state.rotationY);
+        const rightZ = -Math.sin(state.rotationY);
 
-      const halfWidth = isMicroBurrower ? (isBolosaurid ? 0.14 : 0.09) : Math.max(0.45, halfSpan * 0.45);
-      const hRight = RealTerrainDEM.getTerrainHeight(state.position.x + rightX * halfWidth, state.position.z + rightZ * halfWidth);
-      const hLeft = RealTerrainDEM.getTerrainHeight(state.position.x - rightX * halfWidth, state.position.z - rightZ * halfWidth);
-      const rawRoll = Math.atan2(hRight - hLeft, halfWidth * 2.0);
-      const clampedRoll = THREE.MathUtils.clamp(rawRoll, -0.22, 0.22);
+        const hFront = RealTerrainDEM.getTerrainHeight(state.position.x + fwdX * halfSpan, state.position.z + fwdZ * halfSpan);
+        const hBack = RealTerrainDEM.getTerrainHeight(state.position.x - fwdX * halfSpan, state.position.z - fwdZ * halfSpan);
+        const rawPitch = -Math.atan2(hFront - hBack, halfSpan * 2.0);
+        motion.lastGroundPitch = THREE.MathUtils.clamp(rawPitch, -0.38, 0.38);
 
-      motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, clampedPitch, 8.0, dt);
-      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, clampedRoll, 8.0, dt);
+        const halfWidth = isMicroBurrower ? (isBolosaurid ? 0.14 : 0.09) : Math.max(0.45, halfSpan * 0.45);
+        const hRight = RealTerrainDEM.getTerrainHeight(state.position.x + rightX * halfWidth, state.position.z + rightZ * halfWidth);
+        const hLeft = RealTerrainDEM.getTerrainHeight(state.position.x - rightX * halfWidth, state.position.z - rightZ * halfWidth);
+        const rawRoll = Math.atan2(hRight - hLeft, halfWidth * 2.0);
+        motion.lastGroundRoll = THREE.MathUtils.clamp(rawRoll, -0.22, 0.22);
 
-      // Exact triangle footprint max prevents legs & bellies from sinking inside narrow V-shaped gully creases!
-      const footRadius = isMicroBurrower ? (isBolosaurid ? 0.12 : 0.08) : THREE.MathUtils.clamp(halfWidth * 0.45, 0.25, 0.85);
-      const footprintY = RealTerrainDEM.getFootprintHeight(state.position.x, state.position.z, footRadius);
-      const avgSpanY = (hFront + hBack) * 0.5;
-      const groundedY = Math.max(footprintY, avgSpanY * 0.65 + footprintY * 0.35);
+        const footRadius = isMicroBurrower ? (isBolosaurid ? 0.12 : 0.08) : THREE.MathUtils.clamp(halfWidth * 0.45, 0.25, 0.85);
+        const footprintY = RealTerrainDEM.getFootprintHeight(state.position.x, state.position.z, footRadius);
+        const avgSpanY = (hFront + hBack) * 0.5;
+        motion.lastGroundY = Math.max(footprintY, avgSpanY * 0.65 + footprintY * 0.35);
+        motion.lastGroundX = state.position.x;
+        motion.lastGroundZ = state.position.z;
+        motion.lastGroundRotY = state.rotationY;
+      }
+
+      motion.smoothedPitch = THREE.MathUtils.damp(motion.smoothedPitch, motion.lastGroundPitch, 8.0, dt);
+      motion.smoothedRoll = THREE.MathUtils.damp(motion.smoothedRoll, motion.lastGroundRoll, 8.0, dt);
+      const groundedY = motion.lastGroundY;
 
       // Startled upland forest birds (Palintropus) & shore waders (Cimolopteryx) burst into brief low fluttering flight!
       const startledBurstFlight =

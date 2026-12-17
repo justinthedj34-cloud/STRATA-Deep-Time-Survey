@@ -279,7 +279,9 @@ export type CladeType =
   | 'Cryptoclididae'
   | 'Metriorhynchidae'
   | 'Sirenia'
-  | 'Rodentia';
+  | 'Rodentia'
+  | 'Hybodontiformes'
+  | 'Polypteridae';
 
 export type RigTemplate = 
   | 'theropod'
@@ -465,6 +467,10 @@ export interface AnatomicalTraits {
   caribbeanIslandRodent?: boolean;
   coastalGharial?: boolean;
   oxfordianRhamphorhynchid?: boolean;
+  tailWhipForce?: number;
+  lungfishAirBreather?: boolean;
+  dorsalFinSpine?: boolean;
+  ganoidDorsalFinlets?: boolean;
 }
 
 export type SocialStructureType = 'pack' | 'herd' | 'pair' | 'solitary';
@@ -491,7 +497,7 @@ export interface Species {
   description: string;
   paleoNotes: string;
   unlockedByDefault: boolean;
-  soundType: 'deep_rumble' | 'bellow' | 'brass_honk' | 'carnivore_roar' | 'avian_chirp' | 'croc_growl' | 'marine_click' | 'invertebrate_scrape' | 'mammoth_trumpet' | 'canid_howl' | 'pliosaur_call' | 'ichthyosaur_call' | 'cephalopod_pulse' | 'monotreme_growl' | 'cretaceous_insects';
+  soundType: 'deep_rumble' | 'bellow' | 'brass_honk' | 'carnivore_roar' | 'avian_chirp' | 'croc_growl' | 'marine_click' | 'invertebrate_scrape' | 'mammoth_trumpet' | 'canid_howl' | 'pliosaur_call' | 'ichthyosaur_call' | 'cephalopod_pulse' | 'monotreme_growl' | 'cretaceous_insects' | 'water_splash';
   regionId?: ExpeditionRegionId;
   coordinates?: { lat: number; lon: number };
   isNewResearch?: boolean;

@@ -117,7 +117,19 @@ import {
   getActiveKemKemSector,
   getNextUndiscoveredKemKemZoneBearing,
 } from '../engine/KemKemBiome';
-import { getEraWorldSpec } from '../engine/EraWorldRegistry';
+import {
+  getEraWorldSpec,
+  toHexNumber,
+  kem_kemPalette,
+  dinosaur_parkPalette,
+  alberta_hcfPalette,
+  alberta_kpgPalette,
+  eromanga_wintonPalette,
+  cedar_mountainPalette,
+  coahuilaPalette,
+  zealandiaPalette,
+} from '../engine/EraWorldRegistry';
+import { getLaramidiaSlice } from '../engine/LaramidiaBiome';
 import {
   classifyEromangaState,
   classifyObsidianCalderaSubBiome,
@@ -346,6 +358,11 @@ export interface BuildControlHandle {
       ivory_tusk_shards: number;
       chitin_shell: number;
       venom_gland: number;
+      redwood_heartwood: number;
+      larch_polar_timber: number;
+      cedar_shingle_bark: number;
+      ginkgo_nut_oil: number;
+      czekanowskia_thatch: number;
     };
     weaponInventory: WeaponInventoryState;
     vehicles: SavedVehiclePose[];
@@ -409,6 +426,11 @@ export interface SaveRestoreSnapshot {
     ivory_tusk_shards?: number;
     chitin_shell?: number;
     venom_gland?: number;
+    redwood_heartwood?: number;
+    larch_polar_timber?: number;
+    cedar_shingle_bark?: number;
+    ginkgo_nut_oil?: number;
+    czekanowskia_thatch?: number;
   };
   weaponInventory?: Partial<WeaponInventoryState>;
   vehicles?: SavedVehiclePose[];
@@ -759,7 +781,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const isPaleoDem = eraSpec.terrainMode === 'paleo_dem';
     const isSnowWorld = Boolean(eraSpec.climate.snowEnabled);
     AssetCache.regionIdUniform.value = isIceAge ? 2.0 : isCutler ? 1.0 : 0.0;
-    if (isKemKem || isPaleoDem) {
+    if (isLostBasin || isKemKem || isPaleoDem) {
       AssetCache.customSkyWeightUniform.value = 1.0;
       AssetCache.customSkyZenithUniform.value.setHex(eraSpec.climate.skyZenithHex);
       AssetCache.customSkyHorizonUniform.value.setHex(eraSpec.climate.skyHorizonHex);
@@ -1345,6 +1367,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       'ivory_tusk_shards',
       'chitin_shell',
       'venom_gland',
+      'redwood_heartwood',
+      'larch_polar_timber',
+      'cedar_shingle_bark',
+      'ginkgo_nut_oil',
+      'czekanowskia_thatch',
     ]);
     const WEAPON_AMMO_KEYS = new Set([
       'tranqDarts',
@@ -1967,6 +1994,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               ivory_tusk_shards: craftingSystem.inventory.ivory_tusk_shards ?? 0,
               chitin_shell: craftingSystem.inventory.chitin_shell ?? 0,
               venom_gland: craftingSystem.inventory.venom_gland ?? 0,
+              redwood_heartwood: craftingSystem.inventory.redwood_heartwood ?? 0,
+              larch_polar_timber: craftingSystem.inventory.larch_polar_timber ?? 0,
+              cedar_shingle_bark: craftingSystem.inventory.cedar_shingle_bark ?? 0,
+              ginkgo_nut_oil: craftingSystem.inventory.ginkgo_nut_oil ?? 0,
+              czekanowskia_thatch: craftingSystem.inventory.czekanowskia_thatch ?? 0,
             },
             weaponInventory: weaponSystem.getInventorySnapshot(),
             vehicles: vPoses,
@@ -2138,6 +2170,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         if (typeof cInv.ivory_tusk_shards === 'number') craftingSystem.inventory.ivory_tusk_shards = cInv.ivory_tusk_shards;
         if (typeof cInv.chitin_shell === 'number') craftingSystem.inventory.chitin_shell = cInv.chitin_shell;
         if (typeof cInv.venom_gland === 'number') craftingSystem.inventory.venom_gland = cInv.venom_gland;
+        craftingSystem.inventory.redwood_heartwood = cInv.redwood_heartwood ?? 0;
+        craftingSystem.inventory.larch_polar_timber = cInv.larch_polar_timber ?? 0;
+        craftingSystem.inventory.cedar_shingle_bark = cInv.cedar_shingle_bark ?? 0;
+        craftingSystem.inventory.ginkgo_nut_oil = cInv.ginkgo_nut_oil ?? 0;
+        craftingSystem.inventory.czekanowskia_thatch = cInv.czekanowskia_thatch ?? 0;
       }
       if (initialRestorePayload.weaponInventory) {
         Object.assign(weaponSystem.inventory, initialRestorePayload.weaponInventory);
@@ -3629,11 +3666,81 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           { alreadyHarvested: true }
         );
         craftingSystem.inventory.timber += 4;
-        const isResinousConifer =
-          hitRes.node.kind === 'austrosequoia' || hitRes.node.kind === 'pinus_mundayi';
+        const fk = hitRes.node.kind;
+        const isResinousConifer = fk === 'austrosequoia' || fk === 'pinus_mundayi';
+        const isRedwoodDrop =
+          fk === 'sequoites_dakotensis' ||
+          fk === 'sequoioxylon_dimyense' ||
+          fk === 'metasequoia_foxii' ||
+          fk === 'glyptostrobus_nordenskioldii';
+        const isLarchDrop =
+          fk === 'larix_altoborealis' ||
+          fk === 'piceoxylon_burejense' ||
+          fk === 'elatides_curvifolia' ||
+          fk === 'parataxodium_jacutensis';
+        const isCedarBarkDrop =
+          fk === 'mesocyparis_borealis' ||
+          fk === 'athrotaxites_berryi' ||
+          fk === 'yanliaoa_sinensis' ||
+          fk === 'elatocladus_albertaensis';
+        const isGinkgoOilDrop =
+          fk === 'ginkgo_adiantoides' ||
+          fk === 'ginkgo_dissecta' ||
+          fk === 'ginkgo_apodes' ||
+          fk === 'ginkgo_neimengensis' ||
+          fk === 'sphenobaiera_longifolia' ||
+          fk === 'pseudotorellia_longifolia';
+        const isThatchDrop = fk === 'czekanowskia_rigida' || fk === 'liaoningocladus_boii';
+
         const stickGain = isResinousConifer ? 3 : 2;
         craftingSystem.inventory.stick = (craftingSystem.inventory.stick ?? 0) + stickGain;
-        if (isResinousConifer) {
+
+        if (isRedwoodDrop) {
+          craftingSystem.inventory.redwood_heartwood = (craftingSystem.inventory.redwood_heartwood ?? 0) + 2;
+          const resinBonus = fk === 'sequoites_dakotensis' || fk === 'metasequoia_foxii' ? 1 : 0;
+          if (resinBonus > 0) craftingSystem.inventory.amber_resin += resinBonus;
+          xpRef.current += 30;
+          showActionToast(
+            `+4 Timber, +2 Redwood Heartwood, +${stickGain} Sticks${resinBonus ? ', +1 Amber Resin' : ''} · ${hitRes.treeLabel}`,
+            'timber',
+            3.2
+          );
+        } else if (isLarchDrop) {
+          craftingSystem.inventory.larch_polar_timber = (craftingSystem.inventory.larch_polar_timber ?? 0) + 2;
+          xpRef.current += 30;
+          showActionToast(
+            `+4 Timber, +2 Polar Larch Timber, +${stickGain} Sticks · ${hitRes.treeLabel}`,
+            'timber',
+            3.2
+          );
+        } else if (isCedarBarkDrop) {
+          craftingSystem.inventory.cedar_shingle_bark = (craftingSystem.inventory.cedar_shingle_bark ?? 0) + 2;
+          const resinBonus = fk === 'athrotaxites_berryi' ? 1 : 0;
+          if (resinBonus > 0) craftingSystem.inventory.amber_resin += resinBonus;
+          xpRef.current += 30;
+          showActionToast(
+            `+4 Timber, +2 Cedar Shingle Bark, +${stickGain} Sticks${resinBonus ? ', +1 Amber Resin' : ''} · ${hitRes.treeLabel}`,
+            'timber',
+            3.2
+          );
+        } else if (isGinkgoOilDrop) {
+          craftingSystem.inventory.ginkgo_seeds = (craftingSystem.inventory.ginkgo_seeds ?? 0) + 2;
+          craftingSystem.inventory.ginkgo_nut_oil = (craftingSystem.inventory.ginkgo_nut_oil ?? 0) + 1;
+          xpRef.current += 30;
+          showActionToast(
+            `+4 Timber, +2 Ginkgo Seeds, +1 Ginkgo Nut Oil, +${stickGain} Sticks · ${hitRes.treeLabel}`,
+            'timber',
+            3.2
+          );
+        } else if (isThatchDrop) {
+          craftingSystem.inventory.czekanowskia_thatch = (craftingSystem.inventory.czekanowskia_thatch ?? 0) + 2;
+          xpRef.current += 28;
+          showActionToast(
+            `+4 Timber, +2 Czekanowskia Thatch, +${stickGain} Sticks · ${hitRes.treeLabel}`,
+            'timber',
+            3.2
+          );
+        } else if (isResinousConifer) {
           craftingSystem.inventory.amber_resin += 2;
           xpRef.current += 28;
           showActionToast(
@@ -4661,6 +4768,19 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 onBuildStateChangedRef.current?.();
               }
               return;
+            } else if (interact.action === 'conifer_curing_rack') {
+              const rackRes = baseBuilder.interactWithConiferCuringRack(
+                interact.piece,
+                craftingSystem.inventory as Record<string, number>
+              );
+              if (rackRes.message) {
+                showActionToast(rackRes.message, rackRes.changed ? 'build' : 'info', 3.0);
+              }
+              if (rackRes.changed) {
+                xpRef.current += 25;
+                onBuildStateChangedRef.current?.();
+              }
+              return;
             } else if (interact.action === 'garage_pad') {
               const vCtrl = vehicleControllerRef.current;
               if (vCtrl && vCtrl.repairNearbyVehicle(interact.piece.x, interact.piece.z, 100)) {
@@ -4820,6 +4940,39 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
                 `+1 Ginkgo Nuts, +1 Ginkgo Seed, +1 Fiber${stickTag} · ${nearAuFlora.entry.name}`,
                 'build',
                 3.2
+              );
+            } else if (
+              fk === 'ginkgo_adiantoides' ||
+              fk === 'ginkgo_dissecta' ||
+              fk === 'ginkgo_apodes' ||
+              fk === 'ginkgo_neimengensis' ||
+              fk === 'sphenobaiera_longifolia' ||
+              fk === 'pseudotorellia_longifolia'
+            ) {
+              survivalSystem.harvestFood('ginkgoNuts', 1);
+              craftingSystem.inventory.ginkgo_seeds = (craftingSystem.inventory.ginkgo_seeds ?? 0) + 1;
+              craftingSystem.inventory.ginkgo_nut_oil = (craftingSystem.inventory.ginkgo_nut_oil ?? 0) + 1;
+              showActionToast(
+                `+1 Ginkgo Nuts, +1 Ginkgo Seed, +1 Ginkgo Nut Oil${stickTag} · ${nearAuFlora.entry.name}`,
+                'build',
+                3.2
+              );
+            } else if (fk === 'czekanowskia_rigida') {
+              craftingSystem.inventory.czekanowskia_thatch = (craftingSystem.inventory.czekanowskia_thatch ?? 0) + 2;
+              craftingSystem.inventory.plant_fiber += 1;
+              showActionToast(
+                `+2 Czekanowskia Thatch, +1 Plant Fiber${stickTag} · ${nearAuFlora.entry.name}`,
+                'build',
+                3.0
+              );
+            } else if (fk === 'glyptostrobus_nordenskioldii') {
+              survivalSystem.harvestFood('fernShoots', 1);
+              craftingSystem.inventory.redwood_heartwood = (craftingSystem.inventory.redwood_heartwood ?? 0) + 1;
+              craftingSystem.inventory.plant_fiber += 1;
+              showActionToast(
+                `+1 Herbs, +1 Redwood Heartwood, +1 Fiber${stickTag} · ${nearAuFlora.entry.name}`,
+                'build',
+                3.0
               );
             } else {
               craftingSystem.inventory.plant_fiber += 1;
@@ -5567,6 +5720,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const _tmpPelagicShallow = new THREE.Color();
     const _tmpPelagicDeep = new THREE.Color();
     const _tmpSunColorTarget = new THREE.Color();
+    const _shadowSunDirScratch = new THREE.Vector3(0.52, 0.50, 0.42).normalize();
     const _camFrustumScratch = new THREE.Frustum();
     const _camProjScreenScratch = new THREE.Matrix4();
     const _allActiveCampfiresScratch: { id: string; x: number; y: number; z: number }[] = [];
@@ -5788,7 +5942,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               ? 0x1680d8
               : inPolarSouth
                 ? 0x193b66
-                : 0x296fa8;
+                : isAustraliaContinent && curAuState === 'qld'
+                  ? toHexNumber(eromanga_wintonPalette.uSkyZenith)
+                  : 0x296fa8;
         const targetHorizonHex = calderaMonsoon.insideCaldera
           ? calderaMonsoon.isMonsoon
             ? 0x627c85
@@ -5799,7 +5955,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
               ? 0xddf2f8
               : inPolarSouth
                 ? 0x9bbbd4
-                : 0xc2dbe5;
+                : isAustraliaContinent && curAuState === 'qld'
+                  ? toHexNumber(eromanga_wintonPalette.uSkyHorizon)
+                  : 0xc2dbe5;
         AssetCache.customSkyZenithUniform.value.lerp(_tmpSkyZenith.setHex(targetZenithHex), Math.min(1, delta * 1.4));
         AssetCache.customSkyHorizonUniform.value.lerp(_tmpSkyHorizon.setHex(targetHorizonHex), Math.min(1, delta * 1.4));
 
@@ -5945,22 +6103,113 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (kpgAshActive) {
         fogColorTarget.lerp(_tmpKpgAshFogColor, 0.58);
       }
+      const calSolar = WorldCalendar.getDate();
       const todHours = WorldCalendar.getTimeOfDayHours();
-      // Continuous solar arc (Dawn -> Noon -> Golden Dusk -> Starry Night)
-      const solarAngle = ((todHours - 6.0) / 12.0) * Math.PI;
-      const elev = titleActive ? Math.max(0.36, Math.sin(solarAngle)) : Math.sin(solarAngle);
-      const horiz = Math.cos(solarAngle);
-      sunDir.set(horiz * 0.78, Math.max(-0.15, elev * 0.85), 0.42).normalize();
+      // Drive seasonal solar arc from authentic Cretaceous paleolatitude
+      let paleoLatDeg = eraSpec.originLat;
+      if (activeRegion === 'lost_basin') {
+        const albHor = getActiveAlbertaHorizon();
+        paleoLatDeg = albHor === 'horseshoe_canyon' || albHor === 'scollard_kpg' ? 62.5 : 58.0;
+      } else if (activeRegion === 'kem_kem') {
+        paleoLatDeg = 18.8;
+      } else if (activeRegion === 'eromanga_winton') {
+        const cont = classifyUnifiedContinentRegion(playerPosRef.current.x, playerPosRef.current.z);
+        const auSt = cont === 'australia_png' ? classifyEromangaState(playerPosRef.current.x, playerPosRef.current.z) : null;
+        paleoLatDeg =
+          cont === 'antarctica' || auSt === 'vic' || auSt === 'tas'
+            ? -75.0
+            : auSt === 'wa'
+              ? -32.0
+              : -51.8;
+      } else if (activeRegion === 'flat_rocks_victoria') {
+        paleoLatDeg = -75.0;
+      } else if (activeRegion === 'laramidia_cedar_mountain') {
+        paleoLatDeg = getLaramidiaSlice() === 'coahuila_pen_84ma' ? 29.0 : 39.0;
+      } else if (activeRegion === 'zealandia') {
+        paleoLatDeg = -70.0;
+      }
+      const calDayOfYear = (calSolar.month - 1) * 30 + calSolar.dayOfMonth;
+      const declDeg = 23.44 * Math.sin(((calDayOfYear - 80) / 360) * Math.PI * 2);
+      const latRad = (paleoLatDeg * Math.PI) / 180;
+      const decRad = (declDeg * Math.PI) / 180;
+      const hourAngleRad = ((todHours - 12.0) / 12.0) * Math.PI;
+      const rawSinElev =
+        Math.sin(latRad) * Math.sin(decRad) +
+        Math.cos(latRad) * Math.cos(decRad) * Math.cos(hourAngleRad);
+      const effSinElev = titleActive ? Math.max(0.36, rawSinElev) : rawSinElev;
+      const skyElevY = THREE.MathUtils.clamp(effSinElev, -0.22, 0.98);
+      const sunHorizScale = Math.sqrt(Math.max(0.02, 1.0 - skyElevY * skyElevY));
+      const azSin = -Math.sin(hourAngleRad);
+      const azCos = Math.cos(latRad) * Math.sin(decRad) - Math.sin(latRad) * Math.cos(decRad) * Math.cos(hourAngleRad);
+      const azLen = Math.hypot(azSin, azCos) || 1;
+      sunDir
+        .set((azSin / azLen) * sunHorizScale, skyElevY, (azCos / azLen) * sunHorizScale)
+        .normalize();
       AssetCache.sunDirectionUniform.value.copy(sunDir);
+
+      // Clamp directional shadow caster pitch >= 10 degrees while letting sky dome drop smoothly below horizon
+      const minShadowPitchSin = 0.17365; // sin(10 deg)
+      _shadowSunDirScratch.copy(sunDir);
+      if (_shadowSunDirScratch.y < minShadowPitchSin) {
+        _shadowSunDirScratch.y = minShadowPitchSin;
+        _shadowSunDirScratch.normalize();
+      }
+
+      // Sync single-source sky palettes per Cretaceous sub-slice & Zealandia polar twilight
+      if (isLostBasin) {
+        const albHor = getActiveAlbertaHorizon();
+        const zHex = kpgAshActive
+          ? toHexNumber(alberta_kpgPalette.uSkyZenith)
+          : albHor === 'horseshoe_canyon'
+            ? toHexNumber(alberta_hcfPalette.uSkyZenith)
+            : toHexNumber(dinosaur_parkPalette.uSkyZenith);
+        const hHex = kpgAshActive
+          ? toHexNumber(alberta_kpgPalette.uSkyHorizon)
+          : albHor === 'horseshoe_canyon'
+            ? toHexNumber(alberta_hcfPalette.uSkyHorizon)
+            : toHexNumber(dinosaur_parkPalette.uSkyHorizon);
+        AssetCache.customSkyZenithUniform.value.lerp(_tmpSkyZenith.setHex(zHex), Math.min(1, delta * 2.0));
+        AssetCache.customSkyHorizonUniform.value.lerp(_tmpSkyHorizon.setHex(hHex), Math.min(1, delta * 2.0));
+      } else if (activeRegion === 'laramidia_cedar_mountain') {
+        const isCoah = getLaramidiaSlice() === 'coahuila_pen_84ma';
+        AssetCache.customSkyZenithUniform.value.lerp(
+          _tmpSkyZenith.setHex(toHexNumber(isCoah ? coahuilaPalette.uSkyZenith : cedar_mountainPalette.uSkyZenith)),
+          Math.min(1, delta * 2.0)
+        );
+        AssetCache.customSkyHorizonUniform.value.lerp(
+          _tmpSkyHorizon.setHex(toHexNumber(isCoah ? coahuilaPalette.uSkyHorizon : cedar_mountainPalette.uSkyHorizon)),
+          Math.min(1, delta * 2.0)
+        );
+      } else if (activeRegion === 'zealandia') {
+        const polarWinterMix = THREE.MathUtils.clamp(
+          THREE.MathUtils.smoothstep(0.18 - rawSinElev, 0.0, 0.24) * 0.85 +
+            (weather.seasonId === 'cool_wet' ? 0.35 : 0.0),
+          0.0,
+          1.0
+        );
+        _tmpSkyZenith
+          .setHex(toHexNumber(zealandiaPalette.uSkyZenith))
+          .lerp(_tmpNightFogTint.setHex(toHexNumber(zealandiaPalette.uSkyZenithWinter)), polarWinterMix);
+        _tmpSkyHorizon
+          .setHex(toHexNumber(zealandiaPalette.uSkyHorizon))
+          .lerp(_tmpNightFogTint.setHex(toHexNumber(zealandiaPalette.uSkyHorizonWinter)), polarWinterMix);
+        AssetCache.customSkyZenithUniform.value.lerp(_tmpSkyZenith, Math.min(1, delta * 1.8));
+        AssetCache.customSkyHorizonUniform.value.lerp(_tmpSkyHorizon, Math.min(1, delta * 1.8));
+      } else if (activeRegion === 'kem_kem') {
+        AssetCache.customSkyZenithUniform.value.lerp(
+          _tmpSkyZenith.setHex(toHexNumber(kem_kemPalette.uSkyZenith)),
+          Math.min(1, delta * 2.0)
+        );
+        AssetCache.customSkyHorizonUniform.value.lerp(
+          _tmpSkyHorizon.setHex(toHexNumber(kem_kemPalette.uSkyHorizon)),
+          Math.min(1, delta * 2.0)
+        );
+      }
+
+      const dayStep = THREE.MathUtils.clamp((effSinElev + 0.08) / 0.30, 0.0, 1.0);
       const daylightFactor = titleActive
         ? 1.0
-        : todHours >= 8.0 && todHours <= 17.5
-          ? 1.0
-          : todHours > 17.5 && todHours < 19.5
-            ? THREE.MathUtils.lerp(1.0, 0.22, (todHours - 17.5) / 2.0)
-            : todHours >= 5.5 && todHours < 8.0
-              ? THREE.MathUtils.lerp(0.22, 1.0, (todHours - 5.5) / 2.5)
-              : 0.22;
+        : THREE.MathUtils.lerp(0.22, 1.0, dayStep * dayStep * (3.0 - 2.0 * dayStep));
 
       _tmpNightFogTint.setHex(
         isIceAge ? (weather.isSnowing ? 0x5c7388 : 0x0b1f2c) : isCutler ? 0x0b0e18 : 0x161f2e
@@ -7780,9 +8029,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       const lightAnchor = titleActive ? camera.position : playerPosRef.current;
       sunLight.position.set(
-        lightAnchor.x + sunDir.x * 130,
-        lightAnchor.y + sunDir.y * 130,
-        lightAnchor.z + sunDir.z * 130
+        lightAnchor.x + _shadowSunDirScratch.x * 130,
+        lightAnchor.y + _shadowSunDirScratch.y * 130,
+        lightAnchor.z + _shadowSunDirScratch.z * 130
       );
       sunLight.target.position.copy(lightAnchor);
 
@@ -10802,16 +11051,26 @@ function buildDetailedCrashSite(scene: THREE.Scene) {
     ownedMaterials.forEach((m) => m.dispose());
   };
 
+  root.updateMatrixWorld(true);
+  const crashPlaneBox = new THREE.Box3().setFromObject(root);
+  const crashGroundOffsetY = Number.isFinite(crashPlaneBox.min.y) ? -crashPlaneBox.min.y : 0;
+  const freshInitCrashY = Math.max(
+    RealTerrainDEM.sampleFivePointGround(2, -3, 1.8).minEdgeY,
+    AquaticBoundaryAI.getEffectiveWaterLevelAt(2, -3) + 0.15
+  );
+  root.position.y = freshInitCrashY + crashGroundOffsetY - 0.06;
+  engineOrigin.y = freshInitCrashY + crashGroundOffsetY + 1.35;
+
   const reground = () => {
     const freshBaseY = Math.max(
-      RealTerrainDEM.getTerrainHeight(2, -3),
-      AquaticBoundaryAI.getEffectiveWaterLevelAt(2, -3) + 0.08
+      RealTerrainDEM.sampleFivePointGround(2, -3, 1.8).minEdgeY,
+      AquaticBoundaryAI.getEffectiveWaterLevelAt(2, -3) + 0.15
     );
-    root.position.y = freshBaseY + 0.15;
-    engineOrigin.y = freshBaseY + 1.5;
+    root.position.y = freshBaseY + crashGroundOffsetY - 0.06;
+    engineOrigin.y = freshBaseY + crashGroundOffsetY + 1.35;
     const freshCrateY = Math.max(
       RealTerrainDEM.getTerrainHeight(0, 0),
-      AquaticBoundaryAI.getEffectiveWaterLevelAt(0, 0) + 0.05
+      AquaticBoundaryAI.getEffectiveWaterLevelAt(0, 0) + 0.15
     );
     crateGroup.position.y = freshCrateY - crateBaseY;
   };
@@ -10889,7 +11148,7 @@ function placeOverlookHoodoos(scene: THREE.Scene): THREE.Group {
     if (Math.hypot(sp.x, sp.z) < 22.0) return;
     const radius = 0.78 * sp.sc;
     const g = RealTerrainDEM.sampleFivePointGround(sp.x, sp.z, radius);
-    if (g.maxSlope > 0.30) return;
+    if (g.maxSlope > 0.28 || g.minEdgeY <= AquaticBoundaryAI.getEffectiveWaterLevelAt(sp.x, sp.z) + 0.15) return;
     const b = new THREE.Mesh(BlockbenchFloraFactory.boulderGeo, BlockbenchFloraFactory.strataRockMat);
     b.position.set(sp.x, g.minEdgeY - 0.38, sp.z);
     b.userData.embedOffset = -0.38;
@@ -10918,7 +11177,7 @@ function placeOverlookHoodoos(scene: THREE.Scene): THREE.Group {
   sageSpots.forEach((sp) => {
     if (Math.hypot(sp.x, sp.z) < 22.0) return;
     const g = RealTerrainDEM.sampleFivePointGround(sp.x, sp.z, 0.55);
-    if (g.maxSlope > 0.36) return;
+    if (g.maxSlope > 0.32 || g.minEdgeY <= AquaticBoundaryAI.getEffectiveWaterLevelAt(sp.x, sp.z) + 0.15) return;
     const bush = new THREE.Mesh(BlockbenchFloraFactory.sagebrushGeo, BlockbenchFloraFactory.foliageCuboidMat);
     bush.position.set(sp.x, g.minEdgeY - 0.22, sp.z);
     bush.userData.embedOffset = -0.22;
@@ -10930,8 +11189,7 @@ function placeOverlookHoodoos(scene: THREE.Scene): THREE.Group {
     group.add(bush);
   });
 
-  mergeStaticGroupMeshesByMaterial(group);
-  group.userData.__mergedOutcrop = true;
+  // Keep overlook hoodoo/boulder/sage meshes individual so live DEM resnaps every piece flush to ground
   scene.add(group);
   return group;
 }
@@ -11103,7 +11361,7 @@ function buildCutlerBasecamp(scene: THREE.Scene) {
   const campGroup = new THREE.Group();
   const tentX = -7.8;
   const tentZ = -2.2;
-  const tentY = RealTerrainDEM.sampleTerrain(tentX, tentZ).y;
+  const tentY = RealTerrainDEM.sampleFivePointGround(tentX, tentZ, 1.4).minEdgeY - 0.04;
   campGroup.position.set(tentX, tentY, tentZ);
   campGroup.rotation.y = 0.72;
 
@@ -11365,7 +11623,7 @@ function placeCutlerOutcrops(scene: THREE.Scene): THREE.Group {
   boulders.forEach((bSpec, idx) => {
     const rad = 0.78 * bSpec.sc;
     const g = RealTerrainDEM.sampleFivePointGround(bSpec.x, bSpec.z, rad);
-    if (g.maxSlope > 0.30) return;
+    if (g.maxSlope > 0.28 || g.minEdgeY <= AquaticBoundaryAI.getEffectiveWaterLevelAt(bSpec.x, bSpec.z) + 0.15) return;
     const b = new THREE.Mesh(permian.redBoulderGeo, permian.redSandstoneMat);
     b.position.set(bSpec.x, g.minEdgeY - 0.38, bSpec.z);
     b.userData.embedOffset = -0.38;
@@ -11479,7 +11737,7 @@ function buildIceAgeOutpost(scene: THREE.Scene) {
   const campGroup = new THREE.Group();
   const tentX = -7.6;
   const tentZ = -3.6;
-  const tentY = RealTerrainDEM.sampleTerrain(tentX, tentZ).y;
+  const tentY = RealTerrainDEM.sampleFivePointGround(tentX, tentZ, 1.4).minEdgeY - 0.04;
   campGroup.position.set(tentX, tentY, tentZ);
   campGroup.rotation.y = 0.55;
   addBox(campGroup, 3.0, 0.14, 3.6, [0, 0.07, 0], [0, 0, 0], darkMetalMat);
@@ -11532,9 +11790,9 @@ function buildIceAgeOutpost(scene: THREE.Scene) {
   };
 
   const reground = () => {
-    root.position.y = RealTerrainDEM.getTerrainHeight(planeX, planeZ);
-    campGroup.position.y = RealTerrainDEM.getTerrainHeight(tentX, tentZ);
-    const fy = RealTerrainDEM.getTerrainHeight(fireX, fireZ);
+    root.position.y = RealTerrainDEM.sampleFivePointGround(planeX, planeZ, 1.6).minEdgeY - 0.04;
+    campGroup.position.y = RealTerrainDEM.sampleFivePointGround(tentX, tentZ, 1.4).minEdgeY - 0.04;
+    const fy = RealTerrainDEM.sampleFivePointGround(fireX, fireZ, 0.85).minEdgeY - 0.04;
     fireGroup.position.y = fy;
     beaconLight.position.y = fy + 1.25;
   };
@@ -11574,7 +11832,7 @@ function placeIceAgeOutcrops(scene: THREE.Scene): THREE.Group {
   erratics.forEach((e, idx) => {
     const rad = 1.05 * e.sc;
     const g = RealTerrainDEM.sampleFivePointGround(e.x, e.z, rad);
-    if (g.maxSlope > 0.30) return;
+    if (g.maxSlope > 0.28 || g.minEdgeY <= AquaticBoundaryAI.getEffectiveWaterLevelAt(e.x, e.z) + 0.15) return;
     const m = new THREE.Mesh(iceBundle.erraticBoulderGeo, iceBundle.erraticMat);
     m.position.set(e.x, g.minEdgeY - 0.38, e.z);
     m.userData.embedOffset = -0.38;

@@ -1,5 +1,99 @@
 import { EraCategoryId, ExpeditionRegionId } from '../types/paleo';
 
+// Single-source palette hex converter
+export const toHexNumber = (hex: string) => Number.parseInt(hex.replace('#', ''), 16);
+
+// ============================================================================
+// SINGLE-SOURCE CRETACEOUS REGIONAL PALETTES (sRGB hex & linLum calibrated)
+// ============================================================================
+export const kem_kemPalette = {
+  uSkyZenith: '#2F669E',
+  uSkyHorizon: '#DFC6A6',
+  uFlatGround: '#C99B6B',
+  uHematiteCliff: '#A85638',
+  uDouiraMudflat: '#8B6958',
+  uSabkhaRim: '#DDD0B8',
+  uWaterTint: '#6B5B42',
+} as const;
+
+export const dinosaur_parkPalette = {
+  uSkyZenith: '#4284BC',
+  uSkyHorizon: '#C9DEE8',
+  uSandbar: '#B6A17E',
+  uFlatGround: '#5E5644',
+  uSlopeRock: '#8A8374',
+  uWaterTint: '#4A594B',
+} as const;
+
+// Alberta HCF (Maastrichtian · 71–68 Ma) — regionId: lost_basin
+export const alberta_hcfPalette = {
+  uSkyZenith: '#446A8E', // Sky Zenith (Cooler/Seasonal) (linLum 0.135)
+  uSkyHorizon: '#C7D2D6', // Sky Horizon (linLum 0.631)
+  uFlatGround: '#2C2924', // Coal-Swamp Peat/Mire (linLum 0.022)
+  uSlopeRock: '#7C8175', // Bentonitic Grey-Green Shale (linLum 0.213)
+  uStrataBand: '#7B4B34', // Ironstone Concretion Band (linLum 0.095)
+  uAlluvialLoam: '#8F7D62', // Tolman Dry Alluvial Loam (linLum 0.214)
+  uCoalSeam: '#1E1E20', // Sub-Bituminous Coal Seam (linLum 0.013)
+} as const;
+
+// Alberta K-Pg Boundary (66.0 Ma) — regionId: lost_basin
+export const alberta_kpgPalette = {
+  uSkyZenith: '#4B4845', // Sky Zenith (Post-Impact Ash/Haze) (linLum 0.066)
+  uSkyHorizon: '#9A8774', // Sky Horizon (Sulfur/Soot Veil) (linLum 0.255)
+  uEjectaLayer: '#D49B6A', // Ejecta Kaolinite Claystone (linLum 0.385)
+  uSootHorizon: '#23201E', // Fireball Soot/Iridium Layer (linLum 0.015)
+  uFlatGround: '#1B1B1D', // Ardley/Nevis Coal Seam (linLum 0.011)
+  uUnderstory: '#5A7336', // Post-Impact Fern Spike (linLum 0.147)
+} as const;
+
+// Eromanga / Winton Fm (98–94 Ma) — regionId: eromanga_winton
+export const eromanga_wintonPalette = {
+  uSkyZenith: '#3E709C', // Sky Zenith (Southern Cool-Warm) (linLum 0.150)
+  uSkyHorizon: '#C4D6DC', // Sky Horizon (Misty Floodplain) (linLum 0.650)
+  uFlatGround: '#696C62', // Volcaniclastic Mudstone (linLum 0.146)
+  uSlopeRock: '#9A8E74', // Lithic Channel Sandstone (linLum 0.275)
+  uWetSoil: '#3B3D32', // Billabong Organic Silt (linLum 0.045)
+  uCanopyFlora: '#2F4B34', // Podocarp / Araucaria Canopy (linLum 0.059)
+  uUnderstory: '#5C7538', // Ginkgo / Fern Understory (linLum 0.153)
+  uFloraAccent: '#D9C89E', // Lovellea Blossom Accent (linLum 0.585)
+} as const;
+
+// Laramidia: Cedar Mountain (125–100 Ma) — regionId: laramidia_cedar_mountain
+export const cedar_mountainPalette = {
+  uSkyZenith: '#356DA3', // Sky Zenith (Semi-Arid High Sun) (linLum 0.143)
+  uSkyHorizon: '#D6CBB8', // Sky Horizon (Warm Dust) (linLum 0.605)
+  uFlatGround: '#7D4742', // Ruby Ranch Maroon Paleosol (linLum 0.093)
+  uCalicheClast: '#C4B9A6', // Caliche Carbonate Nodule (linLum 0.492)
+  uSlopeRock: '#7E7A6E', // Yellow Cat Variegated Mudstone (linLum 0.195)
+  uSandbar: '#B8A27A', // Poison Strip Channel Sandstone (linLum 0.374)
+  uAshMud: '#626560', // Mussentuchit Wet Grey-Ash Mud (linLum 0.127)
+  uCanopyFlora: '#4A6136', // Tempskya / Cycad Foliage (linLum 0.103)
+} as const;
+
+// Laramidia: Coahuila (84–72 Ma) — regionId: laramidia_cedar_mountain
+export const coahuilaPalette = {
+  uSkyZenith: '#2D6EA6', // Sky Zenith (Paratropical Humid) (linLum 0.145)
+  uSkyHorizon: '#C9D9DC', // Sky Horizon (Warm Marine Mist) (linLum 0.672)
+  uFlatGround: '#5E6456', // Estuarine Grey-Green Mudflat (linLum 0.122)
+  uSandbar: '#C2B496', // Tidal Sandbar / Coquina Shell (linLum 0.463)
+  uWetSoil: '#34372E', // Deltaic Peat / Marsh Soil (linLum 0.037)
+  uCanopyFlora: '#3B5E2E', // Sabalites Palm / Angiosperm (linLum 0.091)
+  uWaterTint: '#3D5E58', // Brackish Estuary Water (linLum 0.097)
+} as const;
+
+// Zealandia (85–66 Ma · 65–75°S) — regionId: zealandia
+export const zealandiaPalette = {
+  uSkyZenith: '#375E85', // Sky Zenith (Summer Low-Angle) (linLum 0.105)
+  uSkyHorizon: '#B5C7D3', // Sky Horizon (Polar Mist) (linLum 0.554)
+  uSkyZenithWinter: '#1A2942', // Sky Zenith (Winter Twilight) (linLum 0.022)
+  uSkyHorizonWinter: '#6B5D6E', // Sky Horizon (Winter Dusk) (linLum 0.121)
+  uSlopeRock: '#4E4D4B', // Volcanic Ridge Basalt/Tuff (linLum 0.074)
+  uFlatGround: '#3A422D', // Gondwanan Mossy Peat Floor (linLum 0.050)
+  uEstuarineSilt: '#575E50', // Estuarine Silt / Greensand (linLum 0.106)
+  uCanopyFlora: '#27412D', // Podocarp / Araucaria Canopy (linLum 0.044)
+  uFloraAccent: '#7E6B32', // Ancestral Nothofagus Autumn/Spring (linLum 0.152)
+} as const;
+
 export interface EraRiverProfile {
   kind: 'braided_river' | 'coastal_bay' | 'archipelago_lagoons' | 'marsh_channels' | 'meandering_river' | 'dry_wash';
   channelWidthM: number;
@@ -1015,10 +1109,10 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       rainChance: 0.3,
       fogDensityClear: 0.0012,
       fogDensityOvercast: 0.0024,
-      skyZenithHex: 0x4b93cc,
-      skyHorizonHex: 0xcde2ee,
-      fogClearHex: 0xc9d7e3,
-      fogOvercastHex: 0x8e9aa6,
+      skyZenithHex: toHexNumber(dinosaur_parkPalette.uSkyZenith),
+      skyHorizonHex: toHexNumber(dinosaur_parkPalette.uSkyHorizon),
+      fogClearHex: toHexNumber(dinosaur_parkPalette.uSkyHorizon),
+      fogOvercastHex: toHexNumber(alberta_hcfPalette.uSkyHorizon),
       fogStormHex: 0x5d6976,
       sunColorHex: 0xfff1dc,
       hemiSkyHex: 0x9bc4e8,
@@ -1027,16 +1121,16 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       biomeAtmosphereLabel: 'Campanian Coastal Floodplain',
     },
     shader: {
-      groundFlatA: '#6b7e48',
-      groundFlatB: '#a68756',
-      rockA: '#c98f52',
-      rockB: '#b55d38',
-      mudColor: '#5c4b37',
+      groundFlatA: dinosaur_parkPalette.uFlatGround,
+      groundFlatB: dinosaur_parkPalette.uSandbar,
+      rockA: dinosaur_parkPalette.uSlopeRock,
+      rockB: alberta_hcfPalette.uStrataBand,
+      mudColor: alberta_hcfPalette.uFlatGround,
       seaFloorColor: '#374c47',
-      shallowWaterHex: 0x236f72,
+      shallowWaterHex: toHexNumber(dinosaur_parkPalette.uWaterTint),
       midWaterHex: 0x134b60,
       deepWaterHex: 0x0b2d42,
-      siltWaterHex: 0x2e5752,
+      siltWaterHex: toHexNumber(dinosaur_parkPalette.uWaterTint),
       boulderHex: '#8c6b53',
       cobbleHex: '#968b80',
       driftwoodHex: '#5e4637',
@@ -1259,28 +1353,28 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       rainChance: 0.16,
       fogDensityClear: 0.00088,
       fogDensityOvercast: 0.0018,
-      skyZenithHex: 0x3d89c9,
-      skyHorizonHex: 0xe8cfb0,
-      fogClearHex: 0xe3be94,
+      skyZenithHex: toHexNumber(kem_kemPalette.uSkyZenith),
+      skyHorizonHex: toHexNumber(kem_kemPalette.uSkyHorizon),
+      fogClearHex: toHexNumber(kem_kemPalette.uSkyHorizon),
       fogOvercastHex: 0xb88f70,
       fogStormHex: 0x8c5f43,
       sunColorHex: 0xffe9c2,
       hemiSkyHex: 0xf2d7b3,
-      hemiGroundHex: 0xa45232,
+      hemiGroundHex: toHexNumber(kem_kemPalette.uHematiteCliff),
       particleKind: 'dust',
       biomeAtmosphereLabel: 'Cenomanian River Oasis & Red Cliffs',
     },
     shader: {
-      groundFlatA: '#ca955a',
-      groundFlatB: '#537e3c',
-      rockA: '#d58346',
-      rockB: '#ac412a',
-      mudColor: '#8d6c45',
+      groundFlatA: kem_kemPalette.uFlatGround,
+      groundFlatB: kem_kemPalette.uSabkhaRim,
+      rockA: kem_kemPalette.uHematiteCliff,
+      rockB: kem_kemPalette.uDouiraMudflat,
+      mudColor: kem_kemPalette.uDouiraMudflat,
       seaFloorColor: '#48523f',
-      shallowWaterHex: 0x3b9b82,
-      midWaterHex: 0x1d6c68,
-      deepWaterHex: 0x0e3d4d,
-      siltWaterHex: 0x9a5d36,
+      shallowWaterHex: toHexNumber(kem_kemPalette.uWaterTint),
+      midWaterHex: 0x454c3b,
+      deepWaterHex: 0x18343d,
+      siltWaterHex: toHexNumber(kem_kemPalette.uWaterTint),
       boulderHex: '#b24b2c',
       cobbleHex: '#c78c54',
       driftwoodHex: '#6b482e',
@@ -1713,23 +1807,23 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       rainChance: 0.36,
       fogDensityClear: 0.00125,
       fogDensityOvercast: 0.0029,
-      skyZenithHex: 0x296fa8,
-      skyHorizonHex: 0xc2dbe5,
-      fogClearHex: 0xc2dbe5,
+      skyZenithHex: toHexNumber(eromanga_wintonPalette.uSkyZenith),
+      skyHorizonHex: toHexNumber(eromanga_wintonPalette.uSkyHorizon),
+      fogClearHex: toHexNumber(eromanga_wintonPalette.uSkyHorizon),
       fogOvercastHex: 0x8aaab8,
       fogStormHex: 0x4a6370,
       sunColorHex: 0xfff0d4,
       hemiSkyHex: 0xb2d8ea,
-      hemiGroundHex: 0x4a5938,
+      hemiGroundHex: toHexNumber(eromanga_wintonPalette.uWetSoil),
       particleKind: 'leaves',
       biomeAtmosphereLabel: 'Cretaceous Australia · WA · NT · QLD · SA · NSW · VIC · TAS',
     },
     shader: {
-      groundFlatA: '#4e693b',
-      groundFlatB: '#856e4b',
-      rockA: '#99896d',
-      rockB: '#665b4a',
-      mudColor: '#695c48',
+      groundFlatA: eromanga_wintonPalette.uFlatGround,
+      groundFlatB: eromanga_wintonPalette.uWetSoil,
+      rockA: eromanga_wintonPalette.uSlopeRock,
+      rockB: eromanga_wintonPalette.uWetSoil,
+      mudColor: eromanga_wintonPalette.uWetSoil,
       seaFloorColor: '#2c4147',
       shallowWaterHex: 0x389ea6,
       midWaterHex: 0x1b667a,
@@ -2982,23 +3076,23 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       rainChance: 0.44,
       fogDensityClear: 0.00135,
       fogDensityOvercast: 0.0031,
-      skyZenithHex: 0x1e5c78,
-      skyHorizonHex: 0xb7d9dd,
-      fogClearHex: 0xb7d9dd,
+      skyZenithHex: toHexNumber(zealandiaPalette.uSkyZenith),
+      skyHorizonHex: toHexNumber(zealandiaPalette.uSkyHorizon),
+      fogClearHex: toHexNumber(zealandiaPalette.uSkyHorizon),
       fogOvercastHex: 0x7e9fa8,
-      fogStormHex: 0x3b5663,
+      fogStormHex: toHexNumber(zealandiaPalette.uSkyHorizonWinter),
       sunColorHex: 0xfff3dc,
-      hemiSkyHex: 0xaad4de,
-      hemiGroundHex: 0x365242,
+      hemiSkyHex: toHexNumber(zealandiaPalette.uSkyHorizon),
+      hemiGroundHex: toHexNumber(zealandiaPalette.uFlatGround),
       particleKind: 'spores',
       biomeAtmosphereLabel: 'Zealandia · Temperate Gondwanan Shelf & Volcanic Islets',
     },
     shader: {
-      groundFlatA: '#355c3c',
-      groundFlatB: '#4f6845',
-      rockA: '#646b68',
-      rockB: '#3f4547',
-      mudColor: '#5c5548',
+      groundFlatA: zealandiaPalette.uFlatGround,
+      groundFlatB: zealandiaPalette.uEstuarineSilt,
+      rockA: zealandiaPalette.uSlopeRock,
+      rockB: zealandiaPalette.uEstuarineSilt,
+      mudColor: zealandiaPalette.uEstuarineSilt,
       seaFloorColor: '#29484d',
       shallowWaterHex: 0x2da39f,
       midWaterHex: 0x146575,
@@ -4101,28 +4195,28 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
       rainChance: 0.34,
       fogDensityClear: 0.00105,
       fogDensityOvercast: 0.0022,
-      skyZenithHex: 0x2f7eb8,
-      skyHorizonHex: 0xd0e6df,
-      fogClearHex: 0xc8e0d8,
+      skyZenithHex: toHexNumber(cedar_mountainPalette.uSkyZenith),
+      skyHorizonHex: toHexNumber(cedar_mountainPalette.uSkyHorizon),
+      fogClearHex: toHexNumber(cedar_mountainPalette.uSkyHorizon),
       fogOvercastHex: 0x90aaa2,
       fogStormHex: 0x576d69,
       sunColorHex: 0xfff3d8,
       hemiSkyHex: 0xaad8e6,
-      hemiGroundHex: 0x526b42,
+      hemiGroundHex: toHexNumber(cedar_mountainPalette.uFlatGround),
       particleKind: 'spores',
       biomeAtmosphereLabel: 'Laramidia Coastal Delta Marsh & Conifer Uplands',
     },
     shader: {
-      groundFlatA: '#547342',
-      groundFlatB: '#9e8858',
-      rockA: '#967c54',
-      rockB: '#6e5c3e',
-      mudColor: '#485235',
+      groundFlatA: cedar_mountainPalette.uFlatGround,
+      groundFlatB: cedar_mountainPalette.uSandbar,
+      rockA: cedar_mountainPalette.uSlopeRock,
+      rockB: cedar_mountainPalette.uCalicheClast,
+      mudColor: cedar_mountainPalette.uAshMud,
       seaFloorColor: '#2f453b',
-      shallowWaterHex: 0x389485,
+      shallowWaterHex: toHexNumber(coahuilaPalette.uWaterTint),
       midWaterHex: 0x1c5f63,
       deepWaterHex: 0x0e3642,
-      siltWaterHex: 0x626b46,
+      siltWaterHex: toHexNumber(coahuilaPalette.uWaterTint),
       boulderHex: '#8d7a59',
       cobbleHex: '#a39372',
       driftwoodHex: '#594732',
@@ -5925,7 +6019,7 @@ export const ERA_WORLD_REGISTRY: Record<ExpeditionRegionId, EraWorldSpec> = {
     },
     flora: {
       primaryTrees: ['cypress', 'ginkgo'],
-      understory: ['fern', 'equisetum', 'waterlily', 'treefern'],
+      understory: ['fern', 'equisetum', 'treefern'],
       treeDensity: 0.72,
       understoryDensity: 1.05,
       giantConifers: false,

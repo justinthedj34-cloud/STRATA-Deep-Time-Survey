@@ -259,6 +259,106 @@ class TreeToppleManager {
       canopyGeo = bundle.ginkgoAustralisCanopyGeo;
       trunkMat = bundle.ginkgoAustralisTrunkMat;
       canopyMat = bundle.ginkgoAustralisCanopyMat;
+    } else if (node.kind === 'elatocladus_albertaensis') {
+      trunkGeo = bundle.elatocladusAlbertaensisTrunkGeo;
+      canopyGeo = bundle.elatocladusAlbertaensisCanopyGeo;
+      trunkMat = bundle.elatocladusAlbertaensisTrunkMat;
+      canopyMat = bundle.elatocladusAlbertaensisCanopyMat;
+    } else if (node.kind === 'sequoites_dakotensis') {
+      trunkGeo = bundle.sequoitesDakotensisTrunkGeo;
+      canopyGeo = bundle.sequoitesDakotensisCanopyGeo;
+      trunkMat = bundle.sequoitesDakotensisTrunkMat;
+      canopyMat = bundle.sequoitesDakotensisCanopyMat;
+    } else if (node.kind === 'athrotaxites_berryi') {
+      trunkGeo = bundle.athrotaxitesBerryiTrunkGeo;
+      canopyGeo = bundle.athrotaxitesBerryiCanopyGeo;
+      trunkMat = bundle.athrotaxitesBerryiTrunkMat;
+      canopyMat = bundle.athrotaxitesBerryiCanopyMat;
+    } else if (node.kind === 'elatides_curvifolia') {
+      trunkGeo = bundle.elatidesCurvifoliaTrunkGeo;
+      canopyGeo = bundle.elatidesCurvifoliaCanopyGeo;
+      trunkMat = bundle.elatidesCurvifoliaTrunkMat;
+      canopyMat = bundle.elatidesCurvifoliaCanopyMat;
+    } else if (node.kind === 'glyptostrobus_nordenskioldii') {
+      trunkGeo = bundle.glyptostrobusNordenskioldiiTrunkGeo;
+      canopyGeo = bundle.glyptostrobusNordenskioldiiCanopyGeo;
+      trunkMat = bundle.glyptostrobusNordenskioldiiTrunkMat;
+      canopyMat = bundle.glyptostrobusNordenskioldiiCanopyMat;
+    } else if (node.kind === 'metasequoia_foxii') {
+      trunkGeo = bundle.metasequoiaFoxiiTrunkGeo;
+      canopyGeo = bundle.metasequoiaFoxiiCanopyGeo;
+      trunkMat = bundle.metasequoiaFoxiiTrunkMat;
+      canopyMat = bundle.metasequoiaFoxiiCanopyMat;
+    } else if (node.kind === 'mesocyparis_borealis') {
+      trunkGeo = bundle.mesocyparisBorealisTrunkGeo;
+      canopyGeo = bundle.mesocyparisBorealisCanopyGeo;
+      trunkMat = bundle.mesocyparisBorealisTrunkMat;
+      canopyMat = bundle.mesocyparisBorealisCanopyMat;
+    } else if (node.kind === 'ginkgo_adiantoides') {
+      trunkGeo = bundle.ginkgoAdiantoidesTrunkGeo;
+      canopyGeo = bundle.ginkgoAdiantoidesCanopyGeo;
+      trunkMat = bundle.ginkgoAdiantoidesTrunkMat;
+      canopyMat = bundle.ginkgoAdiantoidesCanopyMat;
+    } else if (node.kind === 'ginkgo_dissecta') {
+      trunkGeo = bundle.ginkgoDissectaTrunkGeo;
+      canopyGeo = bundle.ginkgoDissectaCanopyGeo;
+      trunkMat = bundle.ginkgoDissectaTrunkMat;
+      canopyMat = bundle.ginkgoDissectaCanopyMat;
+    } else if (node.kind === 'larix_altoborealis') {
+      trunkGeo = bundle.larixAltoborealisTrunkGeo;
+      canopyGeo = bundle.larixAltoborealisCanopyGeo;
+      trunkMat = bundle.larixAltoborealisTrunkMat;
+      canopyMat = bundle.larixAltoborealisCanopyMat;
+    } else if (node.kind === 'liaoningocladus_boii') {
+      trunkGeo = bundle.liaoningocladusBoiiTrunkGeo;
+      canopyGeo = bundle.liaoningocladusBoiiCanopyGeo;
+      trunkMat = bundle.liaoningocladusBoiiTrunkMat;
+      canopyMat = bundle.liaoningocladusBoiiCanopyMat;
+    } else if (node.kind === 'ginkgo_apodes') {
+      trunkGeo = bundle.ginkgoApodesTrunkGeo;
+      canopyGeo = bundle.ginkgoApodesCanopyGeo;
+      trunkMat = bundle.ginkgoApodesTrunkMat;
+      canopyMat = bundle.ginkgoApodesCanopyMat;
+    } else if (node.kind === 'ginkgo_neimengensis') {
+      trunkGeo = bundle.ginkgoNeimengensisTrunkGeo;
+      canopyGeo = bundle.ginkgoNeimengensisCanopyGeo;
+      trunkMat = bundle.ginkgoNeimengensisTrunkMat;
+      canopyMat = bundle.ginkgoNeimengensisCanopyMat;
+    } else if (node.kind === 'czekanowskia_rigida') {
+      trunkGeo = bundle.czekanowskiaRigidaTrunkGeo;
+      canopyGeo = bundle.czekanowskiaRigidaCanopyGeo;
+      trunkMat = bundle.czekanowskiaRigidaTrunkMat;
+      canopyMat = bundle.czekanowskiaRigidaCanopyMat;
+    } else if (node.kind === 'sphenobaiera_longifolia') {
+      trunkGeo = bundle.sphenobaieraLongifoliaTrunkGeo;
+      canopyGeo = bundle.sphenobaieraLongifoliaCanopyGeo;
+      trunkMat = bundle.sphenobaieraLongifoliaTrunkMat;
+      canopyMat = bundle.sphenobaieraLongifoliaCanopyMat;
+    } else if (node.kind === 'yanliaoa_sinensis') {
+      trunkGeo = bundle.yanliaoaSinensisTrunkGeo;
+      canopyGeo = bundle.yanliaoaSinensisCanopyGeo;
+      trunkMat = bundle.yanliaoaSinensisTrunkMat;
+      canopyMat = bundle.yanliaoaSinensisCanopyMat;
+    } else if (node.kind === 'pseudotorellia_longifolia') {
+      trunkGeo = bundle.pseudotorelliaLongifoliaTrunkGeo;
+      canopyGeo = bundle.pseudotorelliaLongifoliaCanopyGeo;
+      trunkMat = bundle.pseudotorelliaLongifoliaTrunkMat;
+      canopyMat = bundle.pseudotorelliaLongifoliaCanopyMat;
+    } else if (node.kind === 'parataxodium_jacutensis') {
+      trunkGeo = bundle.parataxodiumJacutensisTrunkGeo;
+      canopyGeo = bundle.parataxodiumJacutensisCanopyGeo;
+      trunkMat = bundle.parataxodiumJacutensisTrunkMat;
+      canopyMat = bundle.parataxodiumJacutensisCanopyMat;
+    } else if (node.kind === 'piceoxylon_burejense') {
+      trunkGeo = bundle.piceoxylonBurejenseTrunkGeo;
+      canopyGeo = bundle.piceoxylonBurejenseCanopyGeo;
+      trunkMat = bundle.piceoxylonBurejenseTrunkMat;
+      canopyMat = bundle.piceoxylonBurejenseCanopyMat;
+    } else if (node.kind === 'sequoioxylon_dimyense') {
+      trunkGeo = bundle.sequoioxylonDimyenseTrunkGeo;
+      canopyGeo = bundle.sequoioxylonDimyenseCanopyGeo;
+      trunkMat = bundle.sequoioxylonDimyenseTrunkMat;
+      canopyMat = bundle.sequoioxylonDimyenseCanopyMat;
     }
 
     const tMesh = new THREE.Mesh(trunkGeo, trunkMat);
@@ -347,9 +447,20 @@ class TreeToppleManager {
     }
 
     const timberAmount =
-      node.kind === 'metasequoia' || node.kind === 'walchia' || node.kind === 'austrosequoia'
+      node.kind === 'metasequoia' ||
+      node.kind === 'walchia' ||
+      node.kind === 'austrosequoia' ||
+      node.kind === 'sequoites_dakotensis' ||
+      node.kind === 'sequoioxylon_dimyense' ||
+      node.kind === 'metasequoia_foxii'
         ? 5
-        : node.kind === 'ginkgo' || node.kind === 'ginkgo_australis' || node.kind === 'cordaites'
+        : node.kind === 'ginkgo' ||
+            node.kind === 'ginkgo_australis' ||
+            node.kind === 'cordaites' ||
+            node.kind === 'larix_altoborealis' ||
+            node.kind === 'piceoxylon_burejense' ||
+            node.kind === 'parataxodium_jacutensis' ||
+            node.kind === 'glyptostrobus_nordenskioldii'
           ? 4
           : 3;
 

@@ -9,7 +9,7 @@ export type { CreatureRig, RigNode };
  * and Field Guide uses sculpted organic 3D anatomy instead of crude boxes.
  */
 export class BlockbenchPBRFactory {
-  public static createRig(species: Species): CreatureRig {
-    return DetailedCreatureBuilder.createRig(species);
+  public static createRig(species: Species, isJuvenile = false): CreatureRig {
+    return DetailedCreatureBuilder.createRig(species, isJuvenile);
   }
 }

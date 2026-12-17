@@ -42,7 +42,12 @@ export type ResourceType =
   | 'thick_fur_pelt'
   | 'ivory_tusk_shards'
   | 'chitin_shell'
-  | 'venom_gland';
+  | 'venom_gland'
+  | 'redwood_heartwood'
+  | 'larch_polar_timber'
+  | 'cedar_shingle_bark'
+  | 'ginkgo_nut_oil'
+  | 'czekanowskia_thatch';
 
 export interface CraftingRecipe {
   id: string;
@@ -121,6 +126,11 @@ export class CraftingSystem {
     ivory_tusk_shards: 0,
     chitin_shell: 0,
     venom_gland: 0,
+    redwood_heartwood: 0,
+    larch_polar_timber: 0,
+    cedar_shingle_bark: 0,
+    ginkgo_nut_oil: 0,
+    czekanowskia_thatch: 0,
   };
 
   public recipes: CraftingRecipe[] = [
@@ -1111,6 +1121,106 @@ export class CraftingSystem {
       ingredients: { venom_gland: 1, chitin_shell: 1, amber_resin: 1 },
       crafted: false,
     },
+    // --- Expedition Field Bunk, Apothecary Mortar & Bio-Dome Greenhouse ---
+    {
+      id: 'field_bunk',
+      name: 'Expedition Field Bunk',
+      category: 'camp',
+      description: 'Timber & pelt field cot placeable via [B] inside shelters or camps. Press [E] to open the Time-of-Day Rest Dial (Dawn/Midday/Dusk), restore HP/Stamina/Warmth & advance farm plots.',
+      ingredients: { timber: 4, hide: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'field_bunk',
+    },
+    {
+      id: 'apothecary_mortar',
+      name: 'Apothecary Mortar',
+      category: 'camp',
+      description: 'Carved stone & quartz mortar station placeable via [B]. Press [E] to brew Prehistoric Remedies (Poultice, Antivenom, Hearth Broth, Focus Tonic). +35% bonus yield inside a Bio-Dome!',
+      ingredients: { flint_stone: 3, amber_quartz_crystal: 1, timber: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'apothecary_mortar',
+    },
+    {
+      id: 'bio_dome_greenhouse',
+      name: 'Bio-Dome Greenhouse Frame',
+      category: 'farming',
+      description: 'Geodesic steel & glass greenhouse shelter placeable via [B]. Accelerates enclosed Farm Plot crop growth by 2× and grants Apothecary Mortars a 35% chance for +1 bonus remedy!',
+      ingredients: { scrap_metal: 4, timber: 4, amber_quartz_crystal: 1 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'bio_dome_greenhouse',
+    },
+    // --- Phase 1 Boreal Conifer & Ginkgo Specialized Architecture & Stations ---
+    {
+      id: 'ginkgo_nut_oil_press',
+      name: 'Pressed Ginkgo Nut Oil (×2)',
+      category: 'camp',
+      description: 'Cold-press 3 Ginkgo Seeds with 1 Stick to extract 2 bottles of amber Ginkgo Nut Oil for lanterns & wood sealing.',
+      ingredients: { ginkgo_seeds: 3, stick: 1 },
+      crafted: false,
+    },
+    {
+      id: 'redwood_swamp_stilt_deck',
+      name: 'Redwood Swamp Stilt Foundation',
+      category: 'camp',
+      description: 'Elevated rot-resistant redwood heartwood pilings snapping cleanly to peat mudflats & shallow water edges (-0.6m to +2m).',
+      ingredients: { redwood_heartwood: 3, timber: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'redwood_swamp_stilt_deck',
+    },
+    {
+      id: 'cedar_shingle_pitched_roof',
+      name: 'Cedar-Shingle Pitched Roof',
+      category: 'camp',
+      description: 'Weatherproof split-bark shingle pitched roof with Czekanowskia needle thatch ridge that blocks rain/snow chill.',
+      ingredients: { cedar_shingle_bark: 3, stick: 2, czekanowskia_thatch: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'cedar_shingle_pitched_roof',
+    },
+    {
+      id: 'polar_larch_cabin_wall',
+      name: 'Polar Larch Insulated Cabin Wall',
+      category: 'camp',
+      description: 'Thick high-latitude larch log wall caulked with amber resin & fiber; grants shelter and radiates nearby thermal warmth.',
+      ingredients: { larch_polar_timber: 3, amber_resin: 1, plant_fiber: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'polar_larch_cabin_wall',
+    },
+    {
+      id: 'ginkgo_oil_lantern',
+      name: 'Ginkgo-Oil Field Beacon Lantern',
+      category: 'decor',
+      description: 'Warm amber Ginkgo-Oil beacon lantern ([E] toggle); casts a golden perimeter glow over misty northern camps.',
+      ingredients: { ginkgo_nut_oil: 2, scrap_metal: 1, stick: 2 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'ginkgo_oil_lantern',
+    },
+    {
+      id: 'conifer_curing_rack',
+      name: 'Resin & Bark Curing Rack',
+      category: 'camp',
+      description: 'Drying A-frame station ([E]) pressing Ginkgo Seeds + Sticks into Ginkgo Nut Oil & Amber Resin.',
+      ingredients: { cedar_shingle_bark: 2, czekanowskia_thatch: 2, stick: 3 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'conifer_curing_rack',
+    },
+    {
+      id: 'boreal_sapling_planter',
+      name: 'Cold-Frame Boreal Sapling Planter',
+      category: 'farming',
+      description: 'Insulated larch & redwood nursery bed ([E]) tuned for growing Ginkgo, Dawn Redwood & Polar Larch saplings in cool biomes.',
+      ingredients: { larch_polar_timber: 2, redwood_heartwood: 2, paleo_fertilizer: 1 },
+      crafted: false,
+      isPlaceable: true,
+      buildPieceId: 'boreal_sapling_planter',
+    },
   ];
 
   public worldNodes: Map<string, WorldResourceNode> = new Map();
@@ -1396,19 +1506,56 @@ export class CraftingSystem {
   // ==========================================
   // CRAFT RECIPE
   // ==========================================
-  public craft(recipeId: string, playerPos: THREE.Vector3, playerHeading: number): { success: boolean; message: string } {
+  public craft(
+    recipeId: string,
+    playerPos: THREE.Vector3,
+    playerHeading: number,
+    nearbyChestTotals?: Record<string, number>,
+    consumeFromNearbyChest?: (itemId: string, amount: number) => number,
+  ): { success: boolean; message: string } {
     const recipe = this.recipes.find(r => r.id === recipeId);
     if (!recipe) return { success: false, message: 'Recipe not found' };
 
+    // Helper: Field Bunk accepts thick_fur_pelt as substitute for hide!
+    const getAvailForIngredient = (res: string): number => {
+      const invBase = this.inventory[res as ResourceType] || 0;
+      const chestBase = nearbyChestTotals?.[res] || 0;
+      if (recipe.id === 'field_bunk' && res === 'hide') {
+        const invFur = this.inventory.thick_fur_pelt || 0;
+        const chestFur = nearbyChestTotals?.thick_fur_pelt || 0;
+        return invBase + chestBase + invFur + chestFur;
+      }
+      return invBase + chestBase;
+    };
+
     for (const [res, count] of Object.entries(recipe.ingredients)) {
       const required = count as number;
-      if ((this.inventory[res as ResourceType] || 0) < required) {
-        return { success: false, message: `Missing resources: need ${required} ${res.replace('_', ' ')}` };
+      if (getAvailForIngredient(res) < required) {
+        return { success: false, message: `Missing resources: need ${required} ${res.replace(/_/g, ' ')}` };
       }
     }
 
+    // Deduct from Player Inventory first, then from nearby Base Storage Chests!
+    const deductItem = (res: ResourceType, amount: number): number => {
+      let rem = amount;
+      const invHave = this.inventory[res] || 0;
+      const takeInv = Math.min(invHave, rem);
+      if (takeInv > 0) {
+        this.inventory[res] = invHave - takeInv;
+        rem -= takeInv;
+      }
+      if (rem > 0 && consumeFromNearbyChest) {
+        const takenChest = consumeFromNearbyChest(res, rem);
+        rem -= takenChest;
+      }
+      return rem;
+    };
+
     for (const [res, count] of Object.entries(recipe.ingredients)) {
-      this.inventory[res as ResourceType] -= count as number;
+      const rem = deductItem(res as ResourceType, count as number);
+      if (rem > 0 && recipe.id === 'field_bunk' && res === 'hide') {
+        deductItem('thick_fur_pelt', rem);
+      }
     }
 
     recipe.crafted = true;
@@ -1528,6 +1675,15 @@ export class CraftingSystem {
       return {
         success: true,
         message: 'Laminated +4 Chitin-Composite Rebar Frames (Architecture & Traps)!',
+      };
+    }
+
+    if (recipe.id === 'ginkgo_nut_oil_press') {
+      this.inventory.ginkgo_nut_oil = (this.inventory.ginkgo_nut_oil ?? 0) + 2;
+      RealAudioEngine.playAction('fossil_chime', 0);
+      return {
+        success: true,
+        message: 'Cold-pressed +2 Ginkgo Nut Oil for lanterns & wood sealing!',
       };
     }
 

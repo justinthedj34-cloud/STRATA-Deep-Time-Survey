@@ -159,6 +159,11 @@ export const FIELD_STORAGE_ITEM_CATALOG: FieldStorageItemMeta[] = [
   { id: 'sulfur_ore', label: 'Sulfur Ore', category: 'resource' },
   { id: 'obsidian_shard', label: 'Obsidian Shard', category: 'resource' },
   { id: 'saltpeter_ore', label: 'Saltpeter Ore', category: 'resource' },
+  { id: 'redwood_heartwood', label: 'Redwood Heartwood', category: 'resource' },
+  { id: 'larch_polar_timber', label: 'Polar Larch Timber', category: 'resource' },
+  { id: 'cedar_shingle_bark', label: 'Cedar Shingle Bark', category: 'resource' },
+  { id: 'ginkgo_nut_oil', label: 'Ginkgo Nut Oil', category: 'resource' },
+  { id: 'czekanowskia_thatch', label: 'Czekanowskia Thatch', category: 'resource' },
   { id: 'tranqDarts', label: 'Tranq Darts', category: 'ammo' },
   { id: 'heavyTranqDarts', label: 'Heavy / Venom Darts', category: 'ammo' },
   { id: 'magnumAmmo', label: 'Crystal Magnum Rounds', category: 'ammo' },
@@ -213,6 +218,79 @@ export const FIELD_STORAGE_ITEM_CATALOG: FieldStorageItemMeta[] = [
   { id: 'rawClams', label: 'Raw Clams', category: 'food' },
   { id: 'rawMeat', label: 'Raw Meat', category: 'food' },
   { id: 'primeMeat', label: 'Raw Prime Meat', category: 'food' },
+  { id: 'amber_herb_poultice', label: 'Amber-Herb Poultice', category: 'food' },
+  { id: 'scorpion_antivenom', label: 'Scorpion Antivenom Serum', category: 'food' },
+  { id: 'spiced_hearth_broth', label: 'Spiced Hearth Broth', category: 'food' },
+  { id: 'ginkgo_focus_tonic', label: 'Ginkgo Focus Tonic', category: 'food' },
+];
+
+export type RemedyId =
+  | 'amber_herb_poultice'
+  | 'scorpion_antivenom'
+  | 'spiced_hearth_broth'
+  | 'ginkgo_focus_tonic';
+
+export interface ApothecaryRecipeDef {
+  id: RemedyId;
+  name: string;
+  shortLabel: string;
+  effectSummary: string;
+  description: string;
+  ingredients: Array<{ poolKey: string; label: string; amount: number }>;
+}
+
+export const APOTHECARY_RECIPES: ApothecaryRecipeDef[] = [
+  {
+    id: 'amber_herb_poultice',
+    name: 'Amber-Herb Poultice',
+    shortLabel: 'Poultice',
+    effectSummary: 'Cures Bleeding · +36 HP over 6s',
+    description:
+      'Crushed Mesozoic fern shoots & prehistoric flowers bound in antiseptic amber resin to seal lacerations fast.',
+    ingredients: [
+      { poolKey: 'herbs_or_flora', label: 'Herbs / Flowers', amount: 2 },
+      { poolKey: 'amber_resin', label: 'Amber Resin / Quartz', amount: 1 },
+    ],
+  },
+  {
+    id: 'scorpion_antivenom',
+    name: 'Scorpion Antivenom Serum',
+    shortLabel: 'Antivenom',
+    effectSummary: 'Cures Venom · 90s Poison Resist',
+    description:
+      'Filtered venom-gland antitoxin steeped with ginkgo & herbs. Instantly purges arthropod venom and shields against further stings.',
+    ingredients: [
+      { poolKey: 'venom_gland', label: 'Venom Gland / Chitin', amount: 1 },
+      { poolKey: 'herbs_or_flora', label: 'Herbs / Ginkgo', amount: 1 },
+      { poolKey: 'water', label: 'Clean Water', amount: 1 },
+    ],
+  },
+  {
+    id: 'spiced_hearth_broth',
+    name: 'Spiced Hearth Broth',
+    shortLabel: 'Hearth Broth',
+    effectSummary: '+35% H₂O · 120s Cold & Stamina',
+    description:
+      'Rich seared meat & spiced cycad-herb broth that restores hydration, warms chilled explorers, and accelerates stamina recovery.',
+    ingredients: [
+      { poolKey: 'cooked_meat', label: 'Cooked Meat', amount: 1 },
+      { poolKey: 'herbs_or_flora', label: 'Herbs / Cycad', amount: 1 },
+      { poolKey: 'water', label: 'Clean Water', amount: 1 },
+    ],
+  },
+  {
+    id: 'ginkgo_focus_tonic',
+    name: 'Ginkgo Focus Tonic',
+    shortLabel: 'Focus Tonic',
+    effectSummary: '60s +18% Sprint & Faster Reload',
+    description:
+      'Concentrated ginkgo nut & prehistoric berry extract sharpening field reflexes, sprint pace, and bow/firearm handling.',
+    ingredients: [
+      { poolKey: 'ginkgo_seeds', label: 'Ginkgo Nuts / Seeds', amount: 1 },
+      { poolKey: 'herbs_or_flora', label: 'Prehistoric Berries / Flowers', amount: 1 },
+      { poolKey: 'water', label: 'Clean Water', amount: 1 },
+    ],
+  },
 ];
 
 export const PREHISTORIC_RAW_FISH_FOOD_IDS: SurvivalFoodId[] = [
@@ -255,6 +333,14 @@ export interface SurvivalSnapshot {
   warmthTeaBuffSec: number;
   coolRefresherBuffSec: number;
   staminaStewBuffSec: number;
+  // Tactical Combat Debuffs & Bio-Dome Apothecary Buffs (seconds remaining)
+  bleedSec: number;
+  venomSec: number;
+  poulticeHealSec: number;
+  poisonResistSec: number;
+  hearthBrothSec: number;
+  ginkgoFocusSec: number;
+  remedies: Record<RemedyId, number>;
   // Foods & Trophies
   foods: Record<SurvivalFoodId, number>;
   trophies: Record<TrophySpecimenId, number>;
@@ -285,6 +371,9 @@ export interface SurvivalUpdateContext {
 export interface SurvivalTickEffect {
   healthDelta: number;
   staminaPenaltyMult: number;
+  staminaDrainPerSec: number;
+  sprintSpeedMult: number;
+  aimRecoveryMult: number;
   warningToast: string | null;
 }
 
@@ -324,9 +413,38 @@ export interface PersistedSurvivalState {
   hasSkiffCrafted: boolean;
   hasFishingRod?: boolean;
   foods: Record<SurvivalFoodId, number>;
+  remedies?: Record<RemedyId, number>;
   trophies: Record<TrophySpecimenId, number>;
   storageChest: Record<StorageItemId, number>;
   vehicleTrunk: Record<StorageItemId, number>;
+}
+
+function createInitialRemedies(): Record<RemedyId, number> {
+  return {
+    amber_herb_poultice: 1,
+    scorpion_antivenom: 1,
+    spiced_hearth_broth: 0,
+    ginkgo_focus_tonic: 0,
+  };
+}
+
+function sanitizeRemediesRecord(
+  raw?: Partial<Record<RemedyId, unknown>> | null,
+): Record<RemedyId, number> {
+  const base: Record<RemedyId, number> = {
+    amber_herb_poultice: 0,
+    scorpion_antivenom: 0,
+    spiced_hearth_broth: 0,
+    ginkgo_focus_tonic: 0,
+  };
+  if (!raw) return createInitialRemedies();
+  for (const k of Object.keys(base) as RemedyId[]) {
+    const val = raw[k];
+    if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+      base[k] = Math.floor(val);
+    }
+  }
+  return base;
 }
 
 function createInitialFoods(): Record<SurvivalFoodId, number> {
@@ -410,6 +528,15 @@ export class SurvivalSystem {
   private coolRefresherBuffSec = 0;
   private staminaStewBuffSec = 0;
 
+  // Combat Status Debuffs & Apothecary Remedy Buffs
+  private bleedSec = 0;
+  private venomSec = 0;
+  private poulticeHealSec = 0;
+  private poisonResistSec = 0;
+  private hearthBrothSec = 0;
+  private ginkgoFocusSec = 0;
+  private remedies: Record<RemedyId, number> = createInitialRemedies();
+
   private foods: Record<SurvivalFoodId, number> = createInitialFoods();
 
   private trophies: Record<TrophySpecimenId, number> = {
@@ -448,6 +575,9 @@ export class SurvivalSystem {
       if (parsed.foods) {
         this.foods = sanitizeFoodsRecord(parsed.foods);
       }
+      if (parsed.remedies) {
+        this.remedies = sanitizeRemediesRecord(parsed.remedies);
+      }
       if (parsed.trophies) {
         this.trophies = { ...this.trophies, ...parsed.trophies };
       }
@@ -476,6 +606,7 @@ export class SurvivalSystem {
       hasSkiffCrafted: this.hasSkiffCrafted,
       hasFishingRod: this.hasFishingRod,
       foods: sanitizeFoodsRecord(this.foods),
+      remedies: { ...this.remedies },
       trophies: { ...this.trophies },
       storageChest: { ...this.storageChest },
       vehicleTrunk: { ...this.vehicleTrunk },
@@ -495,9 +626,12 @@ export class SurvivalSystem {
     if (typeof parsed.hasSkiffCrafted === 'boolean') this.hasSkiffCrafted = parsed.hasSkiffCrafted;
     if (typeof parsed.hasFishingRod === 'boolean') this.hasFishingRod = parsed.hasFishingRod;
     if (parsed.foods) this.foods = sanitizeFoodsRecord(parsed.foods);
+    if (parsed.remedies) this.remedies = sanitizeRemediesRecord(parsed.remedies);
     if (parsed.trophies) this.trophies = { ...this.trophies, ...parsed.trophies };
     if (parsed.storageChest) this.storageChest = { ...createEmptyStorage(), ...parsed.storageChest };
     if (parsed.vehicleTrunk) this.vehicleTrunk = { ...createEmptyStorage(), ...parsed.vehicleTrunk };
+    this.bleedSec = 0;
+    this.venomSec = 0;
     this.saveToStorage();
   }
 
@@ -700,9 +834,15 @@ export class SurvivalSystem {
     }
 
     const parkaActive = this.hasPolarParka && this.parkaEquipped;
-    if (this.warmthTeaBuffSec > 0) this.warmthTeaBuffSec = Math.max(0, this.warmthTeaBuffSec - dt);
-    if (this.coolRefresherBuffSec > 0) this.coolRefresherBuffSec = Math.max(0, this.coolRefresherBuffSec - dt);
-    if (this.staminaStewBuffSec > 0) this.staminaStewBuffSec = Math.max(0, this.staminaStewBuffSec - dt);
+    if (this.warmthTeaBuffSec > 0) this.warmthTeaBuffSec = Math.max(0, this.warmthTeaBuffSec - safeDt);
+    if (this.coolRefresherBuffSec > 0) this.coolRefresherBuffSec = Math.max(0, this.coolRefresherBuffSec - safeDt);
+    if (this.staminaStewBuffSec > 0) this.staminaStewBuffSec = Math.max(0, this.staminaStewBuffSec - safeDt);
+    if (this.bleedSec > 0) this.bleedSec = Math.max(0, this.bleedSec - safeDt);
+    if (this.venomSec > 0) this.venomSec = Math.max(0, this.venomSec - safeDt);
+    if (this.poulticeHealSec > 0) this.poulticeHealSec = Math.max(0, this.poulticeHealSec - safeDt);
+    if (this.poisonResistSec > 0) this.poisonResistSec = Math.max(0, this.poisonResistSec - safeDt);
+    if (this.hearthBrothSec > 0) this.hearthBrothSec = Math.max(0, this.hearthBrothSec - safeDt);
+    if (this.ginkgoFocusSec > 0) this.ginkgoFocusSec = Math.max(0, this.ginkgoFocusSec - safeDt);
     // Stone & Basalt or Lab Steel shelters resist volcanic caldera heat!
     const volcanicHeatBlocked =
       ctx.isSheltered && (ctx.shelterTier === 'stone_basalt' || ctx.shelterTier === 'lab_steel');
@@ -728,8 +868,8 @@ export class SurvivalSystem {
     } else if (this.hasResinTorch && this.torchLit) {
       effectiveTempC += 8.0;
     }
-    if (this.warmthTeaBuffSec > 0 && effectiveTempC < 16) {
-      effectiveTempC += 10.5;
+    if ((this.warmthTeaBuffSec > 0 || this.hearthBrothSec > 0) && effectiveTempC < 16) {
+      effectiveTempC += this.hearthBrothSec > 0 ? 12.0 : 10.5;
     }
     if (this.coolRefresherBuffSec > 0 && effectiveTempC > 24) {
       effectiveTempC -= 9.5;
@@ -843,13 +983,38 @@ export class SurvivalSystem {
       }
     }
 
+    // 6. Tactical Combat Status Effects & Prehistoric Remedies
+    let staminaDrainPerSec = 0;
+    if (this.bleedSec > 0) {
+      healthDelta -= 2.0 * safeDt;
+    }
+    if (this.venomSec > 0) {
+      staminaDrainPerSec += 5.2;
+      staminaPenaltyMult *= 0.72;
+    }
+    if (this.poulticeHealSec > 0) {
+      healthDelta += 6.0 * safeDt; // +36 HP over 6s
+    }
+    if (this.hearthBrothSec > 0) {
+      staminaPenaltyMult *= 1.28; // faster stamina regen & cold insulation
+    }
+    const sprintSpeedMult = this.ginkgoFocusSec > 0 ? 1.18 : 1.0;
+    const aimRecoveryMult = this.ginkgoFocusSec > 0 ? 1.38 : 1.0;
+
     this.saveTimer += safeDt;
     if (this.saveTimer >= 6.0) {
       this.saveTimer = 0;
       this.saveToStorage();
     }
 
-    return { healthDelta, staminaPenaltyMult, warningToast };
+    return {
+      healthDelta,
+      staminaPenaltyMult,
+      staminaDrainPerSec,
+      sprintSpeedMult,
+      aimRecoveryMult,
+      warningToast,
+    };
   }
 
   public drinkWorldWater(isSaltwater: boolean): { ok: boolean; healthDelta: number; message: string } {
@@ -1608,7 +1773,164 @@ export class SurvivalSystem {
     this.bodyWarmth = 52;
     this.hydration = Math.max(this.hydration, 75);
     this.hunger = Math.max(this.hunger, 72);
+    this.bleedSec = 0;
+    this.venomSec = 0;
     this.saveToStorage();
+  }
+
+  public applyCombatDebuff(
+    kind: 'bleed' | 'venom',
+    durationSec = 12,
+  ): { applied: boolean; message: string | null } {
+    if (kind === 'venom') {
+      if (this.poisonResistSec > 0) {
+        return { applied: false, message: 'Poison Resistance blocked arthropod venom!' };
+      }
+      const wasActive = this.venomSec > 0;
+      this.venomSec = Math.max(this.venomSec, durationSec);
+      return {
+        applied: true,
+        message: wasActive
+          ? null
+          : 'Venomized! Stamina draining — press [Q] for Scorpion Antivenom Serum.',
+      };
+    }
+    const wasActive = this.bleedSec > 0;
+    this.bleedSec = Math.max(this.bleedSec, durationSec);
+    return {
+      applied: true,
+      message: wasActive
+        ? null
+        : 'Bleeding! Losing HP slowly — press [Q] to apply Amber-Herb Poultice.',
+    };
+  }
+
+  public addRemedy(id: RemedyId, count = 1): void {
+    this.remedies[id] = Math.max(0, (this.remedies[id] ?? 0) + count);
+    this.saveToStorage();
+  }
+
+  public getRemedyCount(id: RemedyId): number {
+    return this.remedies[id] ?? 0;
+  }
+
+  public getRemedies(): Record<RemedyId, number> {
+    return { ...this.remedies };
+  }
+
+  public useRemedy(
+    id: RemedyId,
+  ): { ok: boolean; healthDelta: number; staminaDelta: number; message: string } {
+    const qty = this.remedies[id] ?? 0;
+    if (qty <= 0) {
+      return {
+        ok: false,
+        healthDelta: 0,
+        staminaDelta: 0,
+        message: `No ${id.replace(/_/g, ' ')} available — brew at an Apothecary Mortar!`,
+      };
+    }
+    this.remedies[id] = qty - 1;
+    let healthDelta = 0;
+    let staminaDelta = 0;
+    let message = '';
+
+    if (id === 'amber_herb_poultice') {
+      const curedBleed = this.bleedSec > 0;
+      this.bleedSec = 0;
+      this.poulticeHealSec = Math.max(this.poulticeHealSec, 6);
+      healthDelta = 8;
+      message = curedBleed
+        ? 'Applied Amber-Herb Poultice — Bleeding Cured & healing +36 HP over 6s!'
+        : 'Applied Amber-Herb Poultice — healing +36 HP over 6s!';
+    } else if (id === 'scorpion_antivenom') {
+      const curedVenom = this.venomSec > 0;
+      this.venomSec = 0;
+      this.poisonResistSec = Math.max(this.poisonResistSec, 90);
+      staminaDelta = 18;
+      message = curedVenom
+        ? 'Injected Scorpion Antivenom — Venom Cured & +90s Poison Resistance!'
+        : 'Injected Scorpion Antivenom — +90s Poison Resistance active!';
+    } else if (id === 'spiced_hearth_broth') {
+      this.hydration = Math.min(100, this.hydration + 35);
+      this.hunger = Math.min(100, this.hunger + 18);
+      this.bodyWarmth = Math.max(this.bodyWarmth, 54);
+      this.hearthBrothSec = Math.max(this.hearthBrothSec, 120);
+      this.warmthTeaBuffSec = Math.max(this.warmthTeaBuffSec, 120);
+      staminaDelta = 28;
+      healthDelta = 12;
+      message = 'Drank Spiced Hearth Broth — +35% H₂O, +120s Cold Insulation & Stamina Regen!';
+    } else if (id === 'ginkgo_focus_tonic') {
+      this.ginkgoFocusSec = Math.max(this.ginkgoFocusSec, 60);
+      staminaDelta = 25;
+      message = 'Drank Ginkgo Focus Tonic — 60s +18% Sprint Speed & Faster Bow/Firearm Handling!';
+    }
+
+    this.saveToStorage();
+    return { ok: true, healthDelta, staminaDelta, message };
+  }
+
+  public useSmartQuickMed(
+    currentHp: number,
+    maxHp: number,
+  ): { ok: boolean; usedId?: RemedyId; healthDelta: number; staminaDelta: number; message: string } {
+    // Priority 1: Venom -> Antivenom
+    if (this.venomSec > 0 && (this.remedies.scorpion_antivenom ?? 0) > 0) {
+      const res = this.useRemedy('scorpion_antivenom');
+      return { ...res, usedId: 'scorpion_antivenom' };
+    }
+    // Priority 2: Bleed -> Amber-Herb Poultice
+    if (this.bleedSec > 0 && (this.remedies.amber_herb_poultice ?? 0) > 0) {
+      const res = this.useRemedy('amber_herb_poultice');
+      return { ...res, usedId: 'amber_herb_poultice' };
+    }
+    // Priority 3: Low HP (< 75%) -> Poultice or Hearth Broth
+    if (currentHp < maxHp * 0.75) {
+      if ((this.remedies.amber_herb_poultice ?? 0) > 0) {
+        const res = this.useRemedy('amber_herb_poultice');
+        return { ...res, usedId: 'amber_herb_poultice' };
+      }
+      if ((this.remedies.spiced_hearth_broth ?? 0) > 0) {
+        const res = this.useRemedy('spiced_hearth_broth');
+        return { ...res, usedId: 'spiced_hearth_broth' };
+      }
+    }
+    // Priority 4: Chilled or Dehydrated -> Spiced Hearth Broth
+    if ((this.bodyWarmth < 34 || this.hydration < 55) && (this.remedies.spiced_hearth_broth ?? 0) > 0) {
+      const res = this.useRemedy('spiced_hearth_broth');
+      return { ...res, usedId: 'spiced_hearth_broth' };
+    }
+    // Fallback: Ginkgo Focus Tonic or any available tonic if player tapped [Q] proactively
+    if ((this.remedies.ginkgo_focus_tonic ?? 0) > 0 && this.ginkgoFocusSec <= 5) {
+      const res = this.useRemedy('ginkgo_focus_tonic');
+      return { ...res, usedId: 'ginkgo_focus_tonic' };
+    }
+    if ((this.remedies.spiced_hearth_broth ?? 0) > 0) {
+      const res = this.useRemedy('spiced_hearth_broth');
+      return { ...res, usedId: 'spiced_hearth_broth' };
+    }
+    if ((this.remedies.amber_herb_poultice ?? 0) > 0 && currentHp < maxHp) {
+      const res = this.useRemedy('amber_herb_poultice');
+      return { ...res, usedId: 'amber_herb_poultice' };
+    }
+    return {
+      ok: false,
+      healthDelta: 0,
+      staminaDelta: 0,
+      message: 'No matching remedies in pouch! Craft & use an Apothecary Mortar to brew remedies.',
+    };
+  }
+
+  public isGinkgoFocusActive(): boolean {
+    return this.ginkgoFocusSec > 0;
+  }
+
+  public getAimRecoveryMultiplier(): number {
+    return this.ginkgoFocusSec > 0 ? 1.38 : 1.0;
+  }
+
+  public getSprintSpeedMultiplier(): number {
+    return this.ginkgoFocusSec > 0 ? 1.18 : 1.0;
   }
 
   public consumeWaterForGardenPlot(): { ok: boolean; sourceLabel: string } {
@@ -1678,6 +2000,14 @@ export class SurvivalSystem {
   }
 
   public adjustPlayerFoodOrTrophy(item: string, delta: number): boolean {
+    if (item in this.remedies) {
+      const rKey = item as RemedyId;
+      const next = (this.remedies[rKey] ?? 0) + delta;
+      if (next < 0) return false;
+      this.remedies[rKey] = next;
+      this.saveToStorage();
+      return true;
+    }
     if (item in this.foods) {
       const fKey = item as SurvivalFoodId;
       const next = (this.foods[fKey] ?? 0) + delta;
@@ -1704,6 +2034,9 @@ export class SurvivalSystem {
   }
 
   public getPlayerFoodOrTrophyQty(item: string): number {
+    if (item in this.remedies) {
+      return this.remedies[item as RemedyId] ?? 0;
+    }
     if (item in this.foods) {
       return this.foods[item as SurvivalFoodId] ?? 0;
     }
@@ -1737,6 +2070,13 @@ export class SurvivalSystem {
       warmthTeaBuffSec: Math.round(this.warmthTeaBuffSec),
       coolRefresherBuffSec: Math.round(this.coolRefresherBuffSec),
       staminaStewBuffSec: Math.round(this.staminaStewBuffSec),
+      bleedSec: Math.ceil(this.bleedSec),
+      venomSec: Math.ceil(this.venomSec),
+      poulticeHealSec: Math.ceil(this.poulticeHealSec),
+      poisonResistSec: Math.ceil(this.poisonResistSec),
+      hearthBrothSec: Math.ceil(this.hearthBrothSec),
+      ginkgoFocusSec: Math.ceil(this.ginkgoFocusSec),
+      remedies: { ...this.remedies },
       foods: sanitizeFoodsRecord(this.foods),
       trophies: { ...this.trophies },
       storageChest: { ...this.storageChest },

@@ -19,18 +19,32 @@ export const GOOGLE_DRIVE_SCOPES: ReadonlyArray<string> = [
   'https://www.googleapis.com/auth/drive.scripts',
 ];
 
+export const GOOGLE_SHEETS_SCOPES: ReadonlyArray<string> = [
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/spreadsheets.readonly',
+];
+
+export const GOOGLE_WORKSPACE_SCOPES: ReadonlyArray<string> = [
+  ...GOOGLE_DRIVE_SCOPES,
+  ...GOOGLE_SHEETS_SCOPES,
+];
+
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-for (const scope of GOOGLE_DRIVE_SCOPES) {
+for (const scope of GOOGLE_WORKSPACE_SCOPES) {
   googleProvider.addScope(scope);
 }
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
+const firestoreDatabaseId = (
+  firebaseConfig as { firestoreDatabaseId?: string }
+).firestoreDatabaseId;
+
 export const db = initializeFirestore(
   app,
   { experimentalAutoDetectLongPolling: true },
-  firebaseConfig.firestoreDatabaseId
+  firestoreDatabaseId
 );
 
 export enum OperationType {

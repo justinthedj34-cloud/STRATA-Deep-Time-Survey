@@ -49,6 +49,11 @@ const RESOURCE_LABELS: Record<string, string> = {
   ivory_tusk_shards: 'Ivory Shards',
   chitin_shell: 'Chitin Shell',
   venom_gland: 'Venom Gland',
+  redwood_heartwood: 'Redwood Heartwood',
+  larch_polar_timber: 'Polar Larch',
+  cedar_shingle_bark: 'Cedar Shingle Bark',
+  ginkgo_nut_oil: 'Ginkgo Nut Oil',
+  czekanowskia_thatch: 'Needle Thatch',
 };
 
 export const CraftingModal: React.FC<CraftingModalProps> = ({

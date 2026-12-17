@@ -297,6 +297,13 @@ export class FloraBiomeMapper {
     const cycads: PlacementRecord[] = [];
     const ginkgos: PlacementRecord[] = [];
     const araucarias: PlacementRecord[] = [];
+    const elatocladusList: PlacementRecord[] = [];
+    const sequoitesList: PlacementRecord[] = [];
+    const athrotaxitesList: PlacementRecord[] = [];
+    const elatidesList: PlacementRecord[] = [];
+    const glyptostrobusList: PlacementRecord[] = [];
+    const mesocyparisList: PlacementRecord[] = [];
+    const ginkgoAdiantoidesList: PlacementRecord[] = [];
 
     const hoodoosTall: PlacementRecord[] = [];
     const hoodoosWide: PlacementRecord[] = [];
@@ -337,10 +344,20 @@ export class FloraBiomeMapper {
         const y = RealTerrainDEM.getTerrainHeight(wx, wz);
         const rawY = RealTerrainDEM.getRawHeight(wx, wz);
         const minSurfaceY = Math.min(y, rawY);
+        const minFootY = Math.min(
+          minSurfaceY,
+          RealTerrainDEM.getTerrainHeight(wx + 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx - 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx, wz + 0.65),
+          RealTerrainDEM.getTerrainHeight(wx, wz - 0.65)
+        );
+        const treeAnchorY = minFootY - 0.12;
+        const shrubAnchorY = minFootY - 0.04;
         const effWaterY = getEffectiveWaterLevel(wx, wz);
-        const heightAboveWater = minSurfaceY - effWaterY;
+        const heightAboveWater = minFootY - effWaterY;
         const elevASL = sample.elevationASL;
         const slope = sample.slope;
+        const normalY = sample.normalY;
         const riverEval = CustomRiverSystem.evaluateRiverGeometry(wx, wz);
 
         const rChoice = this.seededRand(originX + gx, originZ + gz, 37);
@@ -411,16 +428,16 @@ export class FloraBiomeMapper {
         if (albertaEra === 'clearwater') {
           if (slope < 0.24 && rChoice < 0.085 && !isTooClose(wx, wz, 5.2)) {
             const sc = 0.85 + rSub * 0.35;
-            clearwaterTracks.push({ slotIdx, x: wx, y: y - 0.04, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+            clearwaterTracks.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
             placedTrunks.push({ x: wx, z: wz, r: 1.75 * sc });
-          } else if (slope < 0.32 && rChoice >= 0.085 && rChoice < 0.22 && !isTooClose(wx, wz, 5.8)) {
+          } else if (normalY >= 0.72 && rChoice >= 0.085 && rChoice < 0.16 && !isTooClose(wx, wz, 5.8)) {
             const isMature = rSub >= 0.20;
             const sc = isMature ? 2.05 + rSub * 0.70 : 0.92 + rSub * 0.24;
             const cid = `tree_${chunkKey}_araucaria_${slotIdx}`;
             araucarias.push({
               slotIdx,
               x: wx,
-              y,
+              y: treeAnchorY,
               z: wz,
               yaw,
               scale: sc,
@@ -432,14 +449,35 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 2.4 * sc });
             outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.68 * sc, kind: 'tree' });
-          } else if (slope < 0.30 && rChoice >= 0.22 && rChoice < 0.30 && !isTooClose(wx, wz, 5.4)) {
+          } else if (normalY >= 0.72 && rChoice >= 0.16 && rChoice < 0.24 && !isTooClose(wx, wz, 5.2)) {
+            // Gates & Luscar Coal-Swamp Conifer (Athrotaxites berryi on lowlands, Elatides curvifolia on cooler uplands)
+            const isUpland = heightAboveWater > 4.2 || elevASL >= 740;
+            const sc = 0.92 + rSub * 0.42;
+            const cid = `tree_${chunkKey}_${isUpland ? 'elatides' : 'athrotaxites'}_${slotIdx}`;
+            const targetArr = isUpland ? elatidesList : athrotaxitesList;
+            targetArr.push({
+              slotIdx,
+              x: wx,
+              y: treeAnchorY,
+              z: wz,
+              yaw,
+              scale: sc,
+              tiltX: 0,
+              tiltZ: 0,
+              colliderId: cid,
+              colliderRadius: 0.56 * sc,
+              isToppleable: sc < 1.15,
+            });
+            placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+            outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.56 * sc, kind: 'tree' });
+          } else if (normalY >= 0.72 && rChoice >= 0.24 && rChoice < 0.30 && !isTooClose(wx, wz, 5.4)) {
             const isMature = rSub >= 0.22;
             const sc = isMature ? 1.52 + rSub * 0.50 : 0.85 + rSub * 0.25;
             const cid = `tree_${chunkKey}_meta_${slotIdx}`;
             metasequoias.push({
               slotIdx,
               x: wx,
-              y,
+              y: treeAnchorY,
               z: wz,
               yaw,
               scale: sc,
@@ -451,8 +489,8 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 2.6 * sc });
             outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.72 * sc, kind: 'tree' });
-          } else if (slope < 0.32 && rChoice >= 0.30 && rChoice < 0.56) {
-            groundFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.42, tiltX: 0, tiltZ: 0 });
+          } else if (slope < 0.30 && rChoice >= 0.30 && rChoice < 0.56) {
+            groundFerns.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: 0.72 + rSub * 0.42, tiltX: 0, tiltZ: 0 });
           } else if (rChoice >= 0.56 && rChoice < 0.66 && !isTooClose(wx, wz, 3.6)) {
             const sc = 0.70 + rSub * 0.65;
             const g = this.sampleRockGround(wx, wz, 0.72 * sc);
@@ -504,36 +542,40 @@ export class FloraBiomeMapper {
           if (elevASL < 819.5) {
             if (elevASL >= 810.0 && slope < 0.26 && rChoice < 0.11 && !isTooClose(wx, wz, 5.2)) {
               const sc = 0.90 + rSub * 0.35;
-              scollardSkeletons.push({ slotIdx, x: wx, y: y - 0.06, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+              scollardSkeletons.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
               placedTrunks.push({ x: wx, z: wz, r: 1.8 * sc });
               outColliders?.push({ id: `kpgskel_${chunkKey}_${slotIdx}`, x: wx, z: wz, radius: 1.15 * sc, kind: 'boulder' });
-            } else if (slope < 0.26 && rChoice >= 0.11 && rChoice < 0.17 && !isTooClose(wx, wz, 7.2)) {
-              const sc = 2.05 + rSub * 0.65;
-              const cid = `tree_${chunkKey}_araucaria_${slotIdx}`;
-              araucarias.push({
+            } else if (normalY >= 0.72 && rChoice >= 0.11 && rChoice < 0.17 && !isTooClose(wx, wz, 6.2)) {
+              // Scollard / Ravenscrag wetland Glyptostrobus or well-drained Mesocyparis / Ginkgo adiantoides
+              const isWetMire = heightAboveWater <= 3.5;
+              const useGinkgo = !isWetMire && rSub > 0.68;
+              const sc = isWetMire ? 0.96 + rSub * 0.42 : 0.92 + rSub * 0.40;
+              const cid = `tree_${chunkKey}_${isWetMire ? 'glypto' : useGinkgo ? 'ginkgo_ad' : 'mesocyparis'}_${slotIdx}`;
+              const targetArr = isWetMire ? glyptostrobusList : useGinkgo ? ginkgoAdiantoidesList : mesocyparisList;
+              targetArr.push({
                 slotIdx,
                 x: wx,
-                y,
+                y: treeAnchorY,
                 z: wz,
                 yaw,
                 scale: sc,
                 tiltX: 0,
                 tiltZ: 0,
                 colliderId: cid,
-                colliderRadius: 0.68 * sc,
-                isToppleable: false,
+                colliderRadius: 0.62 * sc,
+                isToppleable: sc < 1.12,
               });
-              placedTrunks.push({ x: wx, z: wz, r: 2.5 * sc });
-              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.68 * sc, kind: 'tree' });
+              placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.62 * sc, kind: 'tree' });
             } else if (slope < 0.26 && rChoice >= 0.17 && rChoice < 0.25) {
-              cycads.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.35, tiltX: 0, tiltZ: 0, isToppleable: true });
+              cycads.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: 0.72 + rSub * 0.35, tiltX: 0, tiltZ: 0, isToppleable: true });
             } else if (slope < 0.28 && rChoice >= 0.25 && rChoice < 0.36) {
-              groundFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.65 + rSub * 0.35, tiltX: 0, tiltZ: 0 });
+              groundFerns.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: 0.65 + rSub * 0.35, tiltX: 0, tiltZ: 0 });
             }
           } else {
             // Post-impact Paleocene earliest-recovery ledges (>= 819.5m ASL): fern-spike mats & pale ash rocks
             if (slope < 0.28 && rChoice < 0.30) {
-              groundFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.62 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
+              groundFerns.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: 0.62 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
             } else if (rChoice >= 0.30 && rChoice < 0.38 && !isTooClose(wx, wz, 3.8)) {
               const sc = 0.58 + rSub * 0.55;
               const g = this.sampleRockGround(wx, wz, 0.70 * sc);
@@ -585,35 +627,75 @@ export class FloraBiomeMapper {
         // =================================================================
         const isRiparianBank =
           (heightAboveWater <= 3.1 || riverEval.distToWaterEdge <= 24.0) &&
-          heightAboveWater >= 0.28 &&
+          heightAboveWater >= 0.35 &&
           elevASL < 712.0;
 
         if (isRiparianBank) {
           if (slope >= 0.24) continue;
 
-          if (rChoice < 0.16 && !isTooClose(wx, wz, 5.4)) {
-            const sc = 0.84 + rSub * 0.44;
-            const cid = `tree_${chunkKey}_cypress_${slotIdx}`;
-            swampCypresses.push({
-              slotIdx,
-              x: wx,
-              y,
-              z: wz,
-              yaw,
-              scale: sc,
-              tiltX: 0,
-              tiltZ: 0,
-              colliderId: cid,
-              colliderRadius: 0.82 * sc,
-              isToppleable: false,
-            });
-            placedTrunks.push({ x: wx, z: wz, r: 2.4 * sc });
-            outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.82 * sc, kind: 'tree' });
+          if (normalY >= 0.72 && rChoice < 0.16 && !isTooClose(wx, wz, 5.4)) {
+            if (rSub < 0.45 && (albertaEra === 'dinosaur_park' || albertaEra === 'horseshoe_canyon')) {
+              // Sandy point bars & channel margins -> Ginkgo adiantoides (deciduous broad-fan ginkgo)
+              const sc = 0.86 + rSub * 0.42;
+              const cid = `tree_${chunkKey}_ginkgo_ad_${slotIdx}`;
+              ginkgoAdiantoidesList.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.56 * sc,
+                isToppleable: sc < 1.08,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.56 * sc, kind: 'tree' });
+            } else if (albertaEra === 'horseshoe_canyon') {
+              // Horseshoe Canyon wet coal-swamp levees -> Towering Sequoites dakotensis
+              const sc = 1.18 + rSub * 0.52;
+              const cid = `tree_${chunkKey}_sequoites_${slotIdx}`;
+              sequoitesList.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.78 * sc,
+                isToppleable: sc < 1.32,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.6 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.78 * sc, kind: 'tree' });
+            } else {
+              const sc = 0.84 + rSub * 0.44;
+              const cid = `tree_${chunkKey}_cypress_${slotIdx}`;
+              swampCypresses.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.82 * sc,
+                isToppleable: false,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.4 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.82 * sc, kind: 'tree' });
+            }
           } else if (rChoice < 0.46) {
             equisetums.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: 0.88 + rSub * 0.54,
@@ -626,7 +708,7 @@ export class FloraBiomeMapper {
             treeFerns.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: sc,
@@ -640,7 +722,7 @@ export class FloraBiomeMapper {
             groundFerns.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: 0.88 + rSub * 0.52,
@@ -653,59 +735,102 @@ export class FloraBiomeMapper {
         }
 
         // =================================================================
-        // ZONE 3: VALLEY FLOOR & FLOODPLAIN (+2.5m above river up to 745m ASL, slope < 0.32)
+        // ZONE 3: VALLEY FLOOR & FLOODPLAIN (+2.5m above river up to 745m ASL, normalY >= 0.72)
         // Towering Metasequoia (Dawn Redwoods), Golden-Lime Ginkgo, Cycads/Williamsonia,
         // Tree Ferns & Lush Open Fern Meadows!
         // =================================================================
         if (elevASL <= 745.0) {
-          if (slope >= 0.32) continue;
+          if (slope >= 0.30) continue;
 
-          if (rChoice < 0.12 && !isTooClose(wx, wz, 6.2)) {
-            // 1:1 Towering Metasequoia (26-35m mature redwoods; young saplings 0.85-1.10x remain toppleable)
-            const isSapling = rSub < 0.20;
-            const sc = isSapling ? 0.85 + rSub * 1.25 : 1.52 + rSub * 0.50;
-            const cid = `tree_${chunkKey}_meta_${slotIdx}`;
-            metasequoias.push({
-              slotIdx,
-              x: wx,
-              y,
-              z: wz,
-              yaw,
-              scale: sc,
-              tiltX: 0,
-              tiltZ: 0,
-              colliderId: cid,
-              colliderRadius: 0.72 * sc,
-              isToppleable: sc < 1.35,
-            });
-            placedTrunks.push({ x: wx, z: wz, r: 2.8 * sc });
-            outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.72 * sc, kind: 'tree' });
-          } else if (rChoice < 0.21 && !isTooClose(wx, wz, 5.2)) {
-            // Golden-Lime Forked Ginkgo (medium trees are toppleable by massive/charging dinos!)
-            const sc = 0.78 + rSub * 0.45;
-            const cid = `tree_${chunkKey}_ginkgo_${slotIdx}`;
-            ginkgos.push({
-              slotIdx,
-              x: wx,
-              y,
-              z: wz,
-              yaw,
-              scale: sc,
-              tiltX: 0,
-              tiltZ: 0,
-              colliderId: cid,
-              colliderRadius: 0.56 * sc,
-              isToppleable: sc < 1.06,
-            });
-            placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
-            outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.56 * sc, kind: 'tree' });
+          if (normalY >= 0.72 && rChoice < 0.12 && !isTooClose(wx, wz, 6.2)) {
+            if (albertaEra === 'horseshoe_canyon') {
+              // Horseshoe Canyon towering taxodiaceous redwood (Sequoites dakotensis)
+              const isSapling = rSub < 0.22;
+              const sc = isSapling ? 0.90 + rSub * 1.1 : 1.48 + rSub * 0.48;
+              const cid = `tree_${chunkKey}_sequoites_${slotIdx}`;
+              sequoitesList.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.76 * sc,
+                isToppleable: sc < 1.32,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.8 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.76 * sc, kind: 'tree' });
+            } else {
+              // 1:1 Towering Metasequoia (26-35m mature redwoods; young saplings 0.85-1.10x remain toppleable)
+              const isSapling = rSub < 0.20;
+              const sc = isSapling ? 0.85 + rSub * 1.25 : 1.52 + rSub * 0.50;
+              const cid = `tree_${chunkKey}_meta_${slotIdx}`;
+              metasequoias.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.72 * sc,
+                isToppleable: sc < 1.35,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.8 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.72 * sc, kind: 'tree' });
+            }
+          } else if (normalY >= 0.72 && rChoice < 0.21 && !isTooClose(wx, wz, 5.2)) {
+            if (albertaEra === 'dinosaur_park' && heightAboveWater > 1.8 && rSub < 0.58) {
+              // Dinosaur Park mid-floodplain terraces -> Elatocladus albertaensis
+              const sc = 0.90 + rSub * 0.42;
+              const cid = `tree_${chunkKey}_elatocladus_${slotIdx}`;
+              elatocladusList.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.58 * sc,
+                isToppleable: sc < 1.15,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.58 * sc, kind: 'tree' });
+            } else {
+              // Broad-fan Ginkgo adiantoides along Dinosaur Park & Horseshoe Canyon benches
+              const sc = 0.84 + rSub * 0.42;
+              const cid = `tree_${chunkKey}_ginkgo_ad_${slotIdx}`;
+              ginkgoAdiantoidesList.push({
+                slotIdx,
+                x: wx,
+                y: treeAnchorY,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX: 0,
+                tiltZ: 0,
+                colliderId: cid,
+                colliderRadius: 0.56 * sc,
+                isToppleable: sc < 1.06,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.56 * sc, kind: 'tree' });
+            }
           } else if (rChoice < 0.34 && !isTooClose(wx, wz, 2.8)) {
             // Cycads & Bennettitales (Williamsonia) around grazing clearings (walk-through, eatable, toppleable!)
             const sc = 0.82 + rSub * 0.45;
             cycads.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: sc,
@@ -720,7 +845,7 @@ export class FloraBiomeMapper {
             treeFerns.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: sc,
@@ -734,7 +859,7 @@ export class FloraBiomeMapper {
             groundFerns.push({
               slotIdx,
               x: wx,
-              y,
+              y: shrubAnchorY,
               z: wz,
               yaw,
               scale: 0.78 + rSub * 0.48,
@@ -761,20 +886,20 @@ export class FloraBiomeMapper {
         }
 
         // =================================================================
-        // ZONE 4: HIGH CANYON RIM & TERRACES (> 745m ASL, slope < 0.32)
+        // ZONE 4: HIGH CANYON RIM & TERRACES (> 745m ASL, normalY >= 0.72)
         // Umbrella-crowned Araucaria (Monkey-Puzzle conifers), hardy upland Cycads & Ferns,
         // Ginkgo on sheltered benches, and Drumheller Hoodoos near rim edges!
         // =================================================================
-        if (slope >= 0.32) continue;
+        if (slope >= 0.30) continue;
 
-        if (rChoice < 0.11 && !isTooClose(wx, wz, 6.5)) {
+        if (normalY >= 0.72 && rChoice < 0.11 && !isTooClose(wx, wz, 6.5)) {
           // 1:1 Tiered Umbrella-Crowned Araucaria (25-34m Monkey-Puzzle Conifer)
           const sc = 2.05 + rSub * 0.70;
           const cid = `tree_${chunkKey}_araucaria_${slotIdx}`;
           araucarias.push({
             slotIdx,
             x: wx,
-            y,
+            y: treeAnchorY,
             z: wz,
             yaw,
             scale: sc,
@@ -786,14 +911,15 @@ export class FloraBiomeMapper {
           });
           placedTrunks.push({ x: wx, z: wz, r: 2.6 * sc });
           outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.68 * sc, kind: 'tree' });
-        } else if (rChoice < 0.16 && elevASL < 785.0 && !isTooClose(wx, wz, 5.4)) {
-          // Sheltered terrace Ginkgo
-          const sc = 0.75 + rSub * 0.36;
-          const cid = `tree_${chunkKey}_ginkgo_${slotIdx}`;
-          ginkgos.push({
+        } else if (normalY >= 0.72 && rChoice < 0.16 && elevASL < 785.0 && !isTooClose(wx, wz, 5.4)) {
+          // Dinosaur Park terraces -> Elatocladus albertaensis; otherwise sheltered Ginkgo adiantoides
+          const useElato = albertaEra === 'dinosaur_park' && rSub < 0.52;
+          const sc = 0.80 + rSub * 0.38;
+          const cid = `tree_${chunkKey}_${useElato ? 'elatocladus' : 'ginkgo_ad'}_${slotIdx}`;
+          (useElato ? elatocladusList : ginkgoAdiantoidesList).push({
             slotIdx,
             x: wx,
-            y,
+            y: treeAnchorY,
             z: wz,
             yaw,
             scale: sc,
@@ -801,7 +927,7 @@ export class FloraBiomeMapper {
             tiltZ: 0,
             colliderId: cid,
             colliderRadius: 0.54 * sc,
-            isToppleable: sc < 1.0,
+            isToppleable: sc < 1.05,
           });
           placedTrunks.push({ x: wx, z: wz, r: 2.1 * sc });
           outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.54 * sc, kind: 'tree' });
@@ -810,7 +936,7 @@ export class FloraBiomeMapper {
           cycads.push({
             slotIdx,
             x: wx,
-            y,
+            y: shrubAnchorY,
             z: wz,
             yaw,
             scale: 0.75 + rSub * 0.38,
@@ -824,7 +950,7 @@ export class FloraBiomeMapper {
           groundFerns.push({
             slotIdx,
             x: wx,
-            y,
+            y: shrubAnchorY,
             z: wz,
             yaw,
             scale: 0.68 + rSub * 0.42,
@@ -835,18 +961,21 @@ export class FloraBiomeMapper {
         } else if (rChoice < 0.59 && elevASL > 715.0 && slope > 0.22 && !isTooClose(wx, wz, 6.0)) {
           // Iconic Drumheller Badlands Hoodoo standing near dry rim edge
           const sc = 0.85 + rSub * 0.5;
-          const rec: PlacementRecord = { slotIdx, x: wx, y: y - 0.5, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 };
-          if (rSub < 0.4) hoodoosTall.push(rec);
-          else if (rSub < 0.75) hoodoosWide.push(rec);
-          else hoodoosTwin.push(rec);
-          placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
-          outColliders?.push({
-            id: `hoodoo_${chunkKey}_${slotIdx}`,
-            x: wx,
-            z: wz,
-            radius: 1.45 * sc,
-            kind: 'hoodoo',
-          });
+          const hg = RealTerrainDEM.sampleFivePointGround(wx, wz, 1.05 * sc);
+          if (hg.maxSlope <= 0.42) {
+            const rec: PlacementRecord = { slotIdx, x: wx, y: hg.minEdgeY - 0.55, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 };
+            if (rSub < 0.4) hoodoosTall.push(rec);
+            else if (rSub < 0.75) hoodoosWide.push(rec);
+            else hoodoosTwin.push(rec);
+            placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+            outColliders?.push({
+              id: `hoodoo_${chunkKey}_${slotIdx}`,
+              x: wx,
+              z: wz,
+              radius: 1.45 * sc,
+              kind: 'hoodoo',
+            });
+          }
         } else if (rChoice < 0.66) {
           if (albertaEra === 'horseshoe_canyon' && !isTooClose(wx, wz, 4.6)) {
             const sc = 0.85 + rSub * 0.45;
@@ -873,7 +1002,7 @@ export class FloraBiomeMapper {
         } else if (albertaEra === 'horseshoe_canyon' && Math.hypot(wx + 460, wz + 460) < 175 && rChoice < 0.76 && !isTooClose(wx, wz, 3.2)) {
           // Misty Horseshoe Canyon coal-swamp bayou tree-fern thickets around (-460, -460)
           const sc = 0.85 + rSub * 0.40;
-          treeFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0, isToppleable: true });
+          treeFerns.push({ slotIdx, x: wx, y: shrubAnchorY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0, isToppleable: true });
           placedTrunks.push({ x: wx, z: wz, r: 1.3 });
           outFloraFootprints?.push({ x: wx, z: wz, radius: 1.2, kind: 'shrub' });
         }
@@ -990,6 +1119,69 @@ export class FloraBiomeMapper {
       'araucaria',
       'high'
     );
+    buildSplitTreeInstanced(
+      elatocladusList,
+      flora.elatocladusAlbertaensisTrunkGeo,
+      flora.elatocladusAlbertaensisTrunkMat,
+      flora.elatocladusAlbertaensisCanopyGeo,
+      flora.elatocladusAlbertaensisCanopyMat,
+      'elatocladus_albertaensis',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      sequoitesList,
+      flora.sequoitesDakotensisTrunkGeo,
+      flora.sequoitesDakotensisTrunkMat,
+      flora.sequoitesDakotensisCanopyGeo,
+      flora.sequoitesDakotensisCanopyMat,
+      'sequoites_dakotensis',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      athrotaxitesList,
+      flora.athrotaxitesBerryiTrunkGeo,
+      flora.athrotaxitesBerryiTrunkMat,
+      flora.athrotaxitesBerryiCanopyGeo,
+      flora.athrotaxitesBerryiCanopyMat,
+      'athrotaxites_berryi',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      elatidesList,
+      flora.elatidesCurvifoliaTrunkGeo,
+      flora.elatidesCurvifoliaTrunkMat,
+      flora.elatidesCurvifoliaCanopyGeo,
+      flora.elatidesCurvifoliaCanopyMat,
+      'elatides_curvifolia',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      glyptostrobusList,
+      flora.glyptostrobusNordenskioldiiTrunkGeo,
+      flora.glyptostrobusNordenskioldiiTrunkMat,
+      flora.glyptostrobusNordenskioldiiCanopyGeo,
+      flora.glyptostrobusNordenskioldiiCanopyMat,
+      'glyptostrobus_nordenskioldii',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      mesocyparisList,
+      flora.mesocyparisBorealisTrunkGeo,
+      flora.mesocyparisBorealisTrunkMat,
+      flora.mesocyparisBorealisCanopyGeo,
+      flora.mesocyparisBorealisCanopyMat,
+      'mesocyparis_borealis',
+      'high'
+    );
+    buildSplitTreeInstanced(
+      ginkgoAdiantoidesList,
+      flora.ginkgoAdiantoidesTrunkGeo,
+      flora.ginkgoAdiantoidesTrunkMat,
+      flora.ginkgoAdiantoidesCanopyGeo,
+      flora.ginkgoAdiantoidesCanopyMat,
+      'ginkgo_adiantoides',
+      'high'
+    );
 
     // --- Instantiate Badlands Hoodoos, Ironstone Boulders & Alberta Strata Props ---
     buildSingleInstanced(hoodoosTall, BlockbenchFloraFactory.hoodooSentinelGeo, BlockbenchFloraFactory.strataRockMat, true, true, false);
@@ -1067,6 +1259,27 @@ export class FloraBiomeMapper {
     const pinusMundayis: PlacementRecord[] = [];
     const gunflintStromatolites: PlacementRecord[] = [];
     const silurianReefs: PlacementRecord[] = [];
+    // Phase 1: Boreal Conifers, Redwoods & Ginkgophytes (Canada/Arctic & Asia/Siberia)
+    const elatocladusAlbertaensisList: PlacementRecord[] = [];
+    const sequoitesDakotensisList: PlacementRecord[] = [];
+    const athrotaxitesBerryiList: PlacementRecord[] = [];
+    const elatidesCurvifoliaList: PlacementRecord[] = [];
+    const glyptostrobusNordenskioldiiList: PlacementRecord[] = [];
+    const metasequoiaFoxiiList: PlacementRecord[] = [];
+    const mesocyparisBorealisList: PlacementRecord[] = [];
+    const ginkgoAdiantoidesList: PlacementRecord[] = [];
+    const ginkgoDissectaList: PlacementRecord[] = [];
+    const larixAltoborealisList: PlacementRecord[] = [];
+    const liaoningocladusBoiiList: PlacementRecord[] = [];
+    const ginkgoApodesList: PlacementRecord[] = [];
+    const ginkgoNeimengensisList: PlacementRecord[] = [];
+    const czekanowskiaRigidaList: PlacementRecord[] = [];
+    const sphenobaieraLongifoliaList: PlacementRecord[] = [];
+    const yanliaoaSinensisList: PlacementRecord[] = [];
+    const pseudotorelliaLongifoliaList: PlacementRecord[] = [];
+    const parataxodiumJacutensisList: PlacementRecord[] = [];
+    const piceoxylonBurejenseList: PlacementRecord[] = [];
+    const sequoioxylonDimyenseList: PlacementRecord[] = [];
     const isAustralianRegion =
       spec.id === 'eromanga_winton' ||
       spec.id === 'flat_rocks_victoria' ||
@@ -1293,7 +1506,14 @@ export class FloraBiomeMapper {
         }
 
         if (aboveBaseWater < -0.15 && aboveBaseWater > -1.75) {
-          if (!isTriassicHawkesbury && hasUnderstory('waterlily') && r1 < 0.24) {
+          if (
+            !isTriassicHawkesbury &&
+            activeEraForFlora !== 'PERMIAN' &&
+            activeEraForFlora !== 'TRIASSIC' &&
+            activeEraForFlora !== 'JURASSIC' &&
+            hasUnderstory('waterlily') &&
+            r1 < 0.24
+          ) {
             waterLilies.push({
               slotIdx,
               x: wx,
@@ -1421,13 +1641,13 @@ export class FloraBiomeMapper {
         // Cross-link existing Calamites giant horsetails, Psaronius tree ferns, Cordaites, Walchia & seed ferns — ZERO duplicate meshes!
         if (isCanadianShieldChunk && activeHabitat === 'permian_redbeds') {
           const isCoalSwamp = shieldZone?.id === 'chignecto_cumberland_coal_ns';
-          if (r1 < (isCoalSwamp ? 0.24 : 0.14) && !isTooClose(wx, wz, 2.2)) {
+          if (sample.normalY >= 0.72 && r1 < (isCoalSwamp ? 0.24 : 0.14) && !isTooClose(wx, wz, 2.2)) {
             const sc = 0.85 + r2 * 0.65;
             if (isCoalSwamp && (aboveWater < 4.5 || r2 < 0.45)) {
               permCalamites.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.08,
+                y: minFootY - 0.10,
                 z: wz,
                 yaw,
                 scale: sc * 1.05,
@@ -1443,7 +1663,7 @@ export class FloraBiomeMapper {
               permPsaronius.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.08,
+                y: minFootY - 0.10,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1459,7 +1679,7 @@ export class FloraBiomeMapper {
               permWalchias.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.1,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1475,7 +1695,7 @@ export class FloraBiomeMapper {
               permCordaites.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.1,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc * 0.95,
@@ -1492,7 +1712,7 @@ export class FloraBiomeMapper {
             permSeedFerns.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.04,
+              y: minFootY - 0.04,
               z: wz,
               yaw,
               scale: 0.8 + r2 * 0.55,
@@ -1541,20 +1761,20 @@ export class FloraBiomeMapper {
         const caiuaSpot =
           spec.id === 'eromanga_winton' ? evaluateCaiuaOasisTerrainAndWater(wx, wz) : null;
         if (caiuaSpot && caiuaSpot.inSector) {
-          if (aboveWater <= 0.28 || sample.slope > 0.30) {
+          if (aboveWater <= 0.35 || sample.slope > 0.30) {
             continue;
           }
           const distToOasisWater = Math.hypot(wx - caiuaSpot.nearestWaterX, wz - caiuaSpot.nearestWaterZ);
           const nearOasisMargin = caiuaSpot.shoreWetMask > 0.08 || distToOasisWater < 19.5;
           if (nearOasisMargin) {
-            if (r1 < 0.08 && !isTooClose(wx, wz, 5.2)) {
+            if (sample.normalY >= 0.72 && r1 < 0.08 && !isTooClose(wx, wz, 5.2)) {
               const sc = 0.85 + r2 * 0.42;
               const cId = `trunk_${chunkKey}_araucaria_${slotIdx}`;
               const rad = 0.62 * sc;
               araucarias.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.14,
+                y: minFootY - 0.14,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1566,14 +1786,14 @@ export class FloraBiomeMapper {
               });
               placedTrunks.push({ x: wx, z: wz, r: 2.4 * sc });
               outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
-            } else if (r1 < 0.18 && !isTooClose(wx, wz, 3.8)) {
+            } else if (sample.normalY >= 0.72 && r1 < 0.18 && !isTooClose(wx, wz, 3.8)) {
               const sc = 0.92 + r2 * 0.44;
               const cId = `trunk_${chunkKey}_palm_${slotIdx}`;
               const rad = 0.42 * sc;
               palms.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.12,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1589,7 +1809,7 @@ export class FloraBiomeMapper {
               equisetums.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.05,
+                y: minFootY - 0.05,
                 z: wz,
                 yaw,
                 scale: 0.84 + r2 * 0.45,
@@ -1601,7 +1821,7 @@ export class FloraBiomeMapper {
                 cycads.push({
                   slotIdx,
                   x: wx,
-                  y: groundY - 0.06,
+                  y: minFootY - 0.06,
                   z: wz,
                   yaw,
                   scale: 0.78 + r2 * 0.42,
@@ -1613,7 +1833,7 @@ export class FloraBiomeMapper {
                 groundFerns.push({
                   slotIdx,
                   x: wx,
-                  y: groundY - 0.04,
+                  y: minFootY - 0.04,
                   z: wz,
                   yaw,
                   scale: 0.80 + r2 * 0.46,
@@ -1628,7 +1848,7 @@ export class FloraBiomeMapper {
               cycads.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.06,
+                y: minFootY - 0.06,
                 z: wz,
                 yaw,
                 scale: 0.68 + r2 * 0.36,
@@ -1651,7 +1871,7 @@ export class FloraBiomeMapper {
         const nearWater = aboveWater < 3.4 || sample.distanceToRiver < 55;
         const dampGravelBar = aboveWater > 0.65 && (aboveWater < 2.8 || sample.distanceToRiver < 42);
         const minTreeElevation = (ptAuState ?? (isAustralianSpot ? eromangaChunkState : null)) === 'wa' ? 2.6 : isWetBayou ? 0.95 : 1.55;
-        if (r1 < treeChance && aboveWater > minTreeElevation) {
+        if (r1 < treeChance && aboveWater > minTreeElevation && sample.normalY >= 0.72) {
           if (isAustralianSpot) {
             if (ptAuState === 'qld' && aboveWater > 2.4 && rTree < 0.34 && !isTooClose(wx, wz, 6.2)) {
               const sc = 1.05 + r2 * 0.50;
@@ -1660,7 +1880,7 @@ export class FloraBiomeMapper {
               austrosequoias.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.14,
+                y: minFootY - 0.14,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1703,7 +1923,7 @@ export class FloraBiomeMapper {
               lovelleas.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.08,
+                y: minFootY - 0.08,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1730,7 +1950,7 @@ export class FloraBiomeMapper {
               ginkgoAustralisList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.12,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1772,7 +1992,7 @@ export class FloraBiomeMapper {
               ginkgoDigitataList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.12,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1820,7 +2040,7 @@ export class FloraBiomeMapper {
               pinusMundayis.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.12,
+                y: minFootY - 0.12,
                 z: wz,
                 yaw,
                 scale: sc,
@@ -1835,16 +2055,339 @@ export class FloraBiomeMapper {
               outFloraFootprints?.push({ x: wx, z: wz, radius: 1.9 * Math.min(sc, 1.6), kind: 'juniper' });
               continue;
             }
-            // STRICT HABITAT-PURE HORIZON FLORA:
+            const szId = shieldZone?.id ?? '';
+            const isRussiaShieldZone = szId.endsWith('_ru');
+            const isHighArcticZone =
+              szId === 'north_baffin_bay_arctic' ||
+              szId === 'kangerlussuaq_inland_gl' ||
+              szId === 'dicksonfjorden_spitsbergen_sj' ||
+              szId.includes('_nu') ||
+              szId.includes('_nwt');
+            const isAlbertaShieldZone =
+              szId.includes('_ab') || szId === 'dinosaur_park_alberta_ca';
+            const isSaskZone = szId.includes('_sk') || szId.includes('_mb');
+
+            if (isRussiaShieldZone && activeHabitat !== 'permian_redbeds' && !isTooClose(wx, wz, 5.2)) {
+              // Siberia / Tunguska Cenozoic/Mesozoic boreal conifers (NEVER in Paleozoic permian_redbeds!)
+              const isWetMargin = aboveWater < 3.4 || nearWater;
+              const targetKind =
+                shieldHorizon === 'cenozoic'
+                  ? isWetMargin
+                    ? 'parataxodium_jacutensis'
+                    : 'piceoxylon_burejense'
+                  : rTree < 0.34
+                    ? 'sequoioxylon_dimyense'
+                    : rTree < 0.68
+                      ? 'parataxodium_jacutensis'
+                      : 'pseudotorellia_longifolia';
+              const sc = targetKind === 'sequoioxylon_dimyense' ? 1.28 + r2 * 0.45 : 0.90 + r2 * 0.42;
+              const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+              const rad = (targetKind === 'sequoioxylon_dimyense' ? 0.72 : 0.56) * sc;
+              const targetArr =
+                targetKind === 'parataxodium_jacutensis'
+                  ? parataxodiumJacutensisList
+                  : targetKind === 'piceoxylon_burejense'
+                    ? piceoxylonBurejenseList
+                    : targetKind === 'sequoioxylon_dimyense'
+                      ? sequoioxylonDimyenseList
+                      : pseudotorelliaLongifoliaList;
+              targetArr.push({
+                slotIdx,
+                x: wx,
+                y: minFootY - 0.12,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX,
+                tiltZ,
+                colliderId: cId,
+                colliderRadius: rad,
+                isToppleable: sc < 1.22,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
+              outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+              continue;
+            }
+
+            if (isHighArcticZone && !isTooClose(wx, wz, 5.2)) {
+              const targetKind =
+                shieldHorizon === 'cenozoic'
+                  ? rTree < 0.58 || activeHabitat === 'boreal_glacier'
+                    ? 'larix_altoborealis'
+                    : r2 < 0.5
+                      ? 'metasequoia_foxii'
+                      : 'glyptostrobus_nordenskioldii'
+                  : rTree < 0.45
+                    ? 'larix_altoborealis'
+                    : rTree < 0.75
+                      ? 'ginkgo_adiantoides'
+                      : 'glyptostrobus_nordenskioldii';
+              const sc = 0.86 + r2 * 0.40;
+              const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+              const rad = 0.56 * sc;
+              const targetArr =
+                targetKind === 'larix_altoborealis'
+                  ? larixAltoborealisList
+                  : targetKind === 'metasequoia_foxii'
+                    ? metasequoiaFoxiiList
+                    : targetKind === 'ginkgo_adiantoides'
+                      ? ginkgoAdiantoidesList
+                      : glyptostrobusNordenskioldiiList;
+              targetArr.push({
+                slotIdx,
+                x: wx,
+                y: minFootY - 0.12,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX,
+                tiltZ,
+                colliderId: cId,
+                colliderRadius: rad,
+                isToppleable: sc < 1.15,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+              continue;
+            }
+
+            if (isAlbertaShieldZone && !isTooClose(wx, wz, 5.2)) {
+              const isWet = aboveWater < 3.4 || nearWater;
+              const targetKind =
+                shieldHorizon === 'cenozoic'
+                  ? activeHabitat === 'boreal_glacier'
+                    ? 'larix_altoborealis'
+                    : rTree < 0.55
+                      ? 'metasequoia_foxii'
+                      : 'ginkgo_dissecta'
+                  : isWet
+                    ? rTree < 0.52
+                      ? 'sequoites_dakotensis'
+                      : 'athrotaxites_berryi'
+                    : rTree < 0.45
+                      ? 'elatocladus_albertaensis'
+                      : rTree < 0.74
+                        ? 'elatides_curvifolia'
+                        : 'ginkgo_adiantoides';
+              const sc = targetKind === 'sequoites_dakotensis' ? 1.24 + r2 * 0.46 : 0.90 + r2 * 0.40;
+              const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+              const rad = (targetKind === 'sequoites_dakotensis' ? 0.72 : 0.56) * sc;
+              const targetArr =
+                targetKind === 'larix_altoborealis'
+                  ? larixAltoborealisList
+                  : targetKind === 'metasequoia_foxii'
+                    ? metasequoiaFoxiiList
+                    : targetKind === 'ginkgo_dissecta'
+                      ? ginkgoDissectaList
+                      : targetKind === 'sequoites_dakotensis'
+                        ? sequoitesDakotensisList
+                        : targetKind === 'athrotaxites_berryi'
+                          ? athrotaxitesBerryiList
+                          : targetKind === 'elatocladus_albertaensis'
+                            ? elatocladusAlbertaensisList
+                            : targetKind === 'elatides_curvifolia'
+                              ? elatidesCurvifoliaList
+                              : ginkgoAdiantoidesList;
+              targetArr.push({
+                slotIdx,
+                x: wx,
+                y: minFootY - 0.12,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX,
+                tiltZ,
+                colliderId: cId,
+                colliderRadius: rad,
+                isToppleable: sc < 1.20,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
+              outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+              continue;
+            }
+
+            if (isSaskZone && shieldHorizon !== 'cenozoic' && activeHabitat !== 'boreal_glacier' && !isTooClose(wx, wz, 5.0)) {
+              const isWet = aboveWater < 3.4 || nearWater;
+              const targetKind = isWet
+                ? 'glyptostrobus_nordenskioldii'
+                : rTree < 0.62
+                  ? 'mesocyparis_borealis'
+                  : 'ginkgo_adiantoides';
+              const sc = 0.90 + r2 * 0.40;
+              const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+              const rad = 0.56 * sc;
+              const targetArr =
+                targetKind === 'glyptostrobus_nordenskioldii'
+                  ? glyptostrobusNordenskioldiiList
+                  : targetKind === 'mesocyparis_borealis'
+                    ? mesocyparisBorealisList
+                    : ginkgoAdiantoidesList;
+              targetArr.push({
+                slotIdx,
+                x: wx,
+                y: minFootY - 0.12,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX,
+                tiltZ,
+                colliderId: cId,
+                colliderRadius: rad,
+                isToppleable: sc < 1.15,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+              continue;
+            }
+
+            if (shieldHorizon === 'cenozoic' && activeHabitat !== 'boreal_glacier' && !isTooClose(wx, wz, 5.2)) {
+              const targetKind = rTree < 0.5 ? 'metasequoia_foxii' : rTree < 0.8 ? 'ginkgo_dissecta' : 'mesocyparis_borealis';
+              const sc = 0.94 + r2 * 0.40;
+              const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+              const rad = 0.58 * sc;
+              const targetArr =
+                targetKind === 'metasequoia_foxii'
+                  ? metasequoiaFoxiiList
+                  : targetKind === 'ginkgo_dissecta'
+                    ? ginkgoDissectaList
+                    : mesocyparisBorealisList;
+              targetArr.push({
+                slotIdx,
+                x: wx,
+                y: minFootY - 0.12,
+                z: wz,
+                yaw,
+                scale: sc,
+                tiltX,
+                tiltZ,
+                colliderId: cId,
+                colliderRadius: rad,
+                isToppleable: sc < 1.15,
+              });
+              placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+              outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+              continue;
+            }
+
+            // STRICT HABITAT-PURE HORIZON FLORA fallback:
             // - Mesozoic Cretaceous/Jurassic: Cool-temperate conifers (Metasequoia, Araucaria) & Ginkgo ONLY
             // - Cenozoic Ice Age: Sparse cool boreal conifer timberline ONLY
-            // Zero desert cacti, yucca, date palms, tropical jungle palms, swamp cypress, or wrong-era flora!
             stateTreePool =
               shieldHorizon === 'cenozoic'
                 ? ['araucaria', 'araucaria', 'metasequoia']
                 : activeEraForFlora === 'JURASSIC'
                   ? ['araucaria', 'araucaria', 'ginkgo']
                   : ['metasequoia', 'araucaria', 'ginkgo'];
+          } else if (eromangaChunkContinent === 'east_asia_jehol' && !isTooClose(wx, wz, 5.0)) {
+            // East Asia (Yixian/Jehol, Yanliao, Wangshi/Amur-Heilongjiang): authentic Phase 1 conifers & ginkgophytes
+            const secId = eromangaChunkSector?.id ?? '';
+            const isAmurNorth = secId === 'wangshi_zhucheng_cn' || secId === 'xiaoxiong_linhai_cn';
+            const isJurassicYanliao = secId === 'xiashaximiao_dazhou_sichuan_cn' || secId === 'shangshaximiao_chongqing_cn' || secId === 'lufeng_basin_yunnan_cn' || secId === 'fengjiahe_yongren_yunnan_cn';
+            const targetKind = isAmurNorth
+              ? rTree < 0.36
+                ? 'sequoioxylon_dimyense'
+                : rTree < 0.68
+                  ? 'parataxodium_jacutensis'
+                  : 'piceoxylon_burejense'
+              : nearWater && rTree < 0.44
+                ? 'ginkgo_apodes'
+                : nearWater && rTree < 0.72
+                  ? 'sphenobaiera_longifolia'
+                  : isJurassicYanliao || rTree < 0.30
+                    ? 'yanliaoa_sinensis'
+                    : 'liaoningocladus_boii';
+            const sc = targetKind === 'sequoioxylon_dimyense' ? 1.32 + r2 * 0.48 : 0.90 + r2 * 0.42;
+            const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+            const rad = (targetKind === 'sequoioxylon_dimyense' ? 0.72 : 0.56) * sc;
+            const targetArr =
+              targetKind === 'sequoioxylon_dimyense'
+                ? sequoioxylonDimyenseList
+                : targetKind === 'parataxodium_jacutensis'
+                  ? parataxodiumJacutensisList
+                  : targetKind === 'piceoxylon_burejense'
+                    ? piceoxylonBurejenseList
+                    : targetKind === 'ginkgo_apodes'
+                      ? ginkgoApodesList
+                      : targetKind === 'sphenobaiera_longifolia'
+                        ? sphenobaieraLongifoliaList
+                        : targetKind === 'yanliaoa_sinensis'
+                          ? yanliaoaSinensisList
+                          : liaoningocladusBoiiList;
+            targetArr.push({
+              slotIdx,
+              x: wx,
+              y: minFootY - 0.12,
+              z: wz,
+              yaw,
+              scale: sc,
+              tiltX,
+              tiltZ,
+              colliderId: cId,
+              colliderRadius: rad,
+              isToppleable: sc < 1.22,
+            });
+            placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
+            outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+            continue;
+          } else if (eromangaChunkContinent === 'mongolia_gobi' && !isTooClose(wx, wz, 5.0)) {
+            // Mongolia / Gobi Basin: hardy Ginkgo neimengensis & riparian Sphenobaiera longifolia
+            const targetKind = rTree < 0.62 ? 'ginkgo_neimengensis' : 'sphenobaiera_longifolia';
+            const sc = 0.86 + r2 * 0.38;
+            const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+            const rad = 0.54 * sc;
+            (targetKind === 'ginkgo_neimengensis' ? ginkgoNeimengensisList : sphenobaieraLongifoliaList).push({
+              slotIdx,
+              x: wx,
+              y: minFootY - 0.12,
+              z: wz,
+              yaw,
+              scale: sc,
+              tiltX,
+              tiltZ,
+              colliderId: cId,
+              colliderRadius: rad,
+              isToppleable: sc < 1.15,
+            });
+            placedTrunks.push({ x: wx, z: wz, r: 2.2 * sc });
+            outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+            continue;
+          } else if (eromangaChunkSector?.id === 'rybushka_shelf_russia' && !isTooClose(wx, wz, 5.2)) {
+            // Russia (Volga / Siberia Shelf): Pseudotorellia, Parataxodium, Piceoxylon, Sequoioxylon
+            const targetKind =
+              rTree < 0.28
+                ? 'pseudotorellia_longifolia'
+                : rTree < 0.55
+                  ? 'parataxodium_jacutensis'
+                  : rTree < 0.80
+                    ? 'piceoxylon_burejense'
+                    : 'sequoioxylon_dimyense';
+            const sc = targetKind === 'sequoioxylon_dimyense' ? 1.25 + r2 * 0.45 : 0.90 + r2 * 0.40;
+            const cId = `trunk_${chunkKey}_${targetKind}_${slotIdx}`;
+            const rad = (targetKind === 'sequoioxylon_dimyense' ? 0.72 : 0.56) * sc;
+            const targetArr =
+              targetKind === 'pseudotorellia_longifolia'
+                ? pseudotorelliaLongifoliaList
+                : targetKind === 'parataxodium_jacutensis'
+                  ? parataxodiumJacutensisList
+                  : targetKind === 'piceoxylon_burejense'
+                    ? piceoxylonBurejenseList
+                    : sequoioxylonDimyenseList;
+            targetArr.push({
+              slotIdx,
+              x: wx,
+              y: minFootY - 0.12,
+              z: wz,
+              yaw,
+              scale: sc,
+              tiltX,
+              tiltZ,
+              colliderId: cId,
+              colliderRadius: rad,
+              isToppleable: sc < 1.20,
+            });
+            placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
+            outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
+            continue;
           } else if (activeAuState === 'png') {
             // PNG volcanic reef islets: northern Gondwanan conifers & early angiosperms (strictly above +0.35m water!)
             stateTreePool = ['araucaria', 'podocarp', 'angiosperm_tree'];
@@ -1874,7 +2417,7 @@ export class FloraBiomeMapper {
             metasequoias.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -1899,7 +2442,7 @@ export class FloraBiomeMapper {
             araucarias.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -1941,7 +2484,7 @@ export class FloraBiomeMapper {
             podocarps.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -1978,7 +2521,7 @@ export class FloraBiomeMapper {
             angiospermTrees.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -1997,7 +2540,7 @@ export class FloraBiomeMapper {
             swampCypresses.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -2017,7 +2560,7 @@ export class FloraBiomeMapper {
             ginkgos.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.14,
+              y: minFootY - 0.14,
               z: wz,
               yaw,
               scale: sc,
@@ -2036,7 +2579,7 @@ export class FloraBiomeMapper {
             palms.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.12,
+              y: minFootY - 0.12,
               z: wz,
               yaw,
               scale: sc,
@@ -2059,7 +2602,7 @@ export class FloraBiomeMapper {
               roebuckiaList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.04,
+                y: minFootY - 0.04,
                 z: wz,
                 yaw,
                 scale: 0.88 + r2 * 0.46,
@@ -2072,7 +2615,7 @@ export class FloraBiomeMapper {
               taeniopterisList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.05,
+                y: minFootY - 0.05,
                 z: wz,
                 yaw,
                 scale: 0.88 + r2 * 0.42,
@@ -2090,7 +2633,7 @@ export class FloraBiomeMapper {
               phyllopteroidesList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.04,
+                y: minFootY - 0.04,
                 z: wz,
                 yaw,
                 scale: 0.88 + r2 * 0.48,
@@ -2103,7 +2646,7 @@ export class FloraBiomeMapper {
               sphenopterisList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.03,
+                y: minFootY - 0.03,
                 z: wz,
                 yaw,
                 scale: 0.86 + r2 * 0.44,
@@ -2119,7 +2662,7 @@ export class FloraBiomeMapper {
               dicroidiumList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.04,
+                y: minFootY - 0.04,
                 z: wz,
                 yaw,
                 scale: 0.90 + r2 * 0.46,
@@ -2132,7 +2675,7 @@ export class FloraBiomeMapper {
               cylomeiaList.push({
                 slotIdx,
                 x: wx,
-                y: groundY - 0.03,
+                y: minFootY - 0.03,
                 z: wz,
                 yaw,
                 scale: 0.88 + r2 * 0.44,
@@ -2143,11 +2686,32 @@ export class FloraBiomeMapper {
             }
           }
 
+          if (
+            (eromangaChunkContinent === 'east_asia_jehol' || eromangaChunkContinent === 'mongolia_gobi') &&
+            (nearWater || dampGravelBar || sample.slope < 0.24) &&
+            r2 < 0.42 &&
+            !isTooClose(wx, wz, 2.2)
+          ) {
+            czekanowskiaRigidaList.push({
+              slotIdx,
+              x: wx,
+              y: minFootY - 0.06,
+              z: wz,
+              yaw,
+              scale: 0.88 + r2 * 0.42,
+              tiltX: tiltX * 0.4,
+              tiltZ: tiltZ * 0.4,
+              isToppleable: true,
+            });
+            outFloraFootprints?.push({ x: wx, z: wz, radius: 1.0, kind: 'shrub' });
+            continue;
+          }
+
           if (!isTriassicHawkesbury && dampGravelBar && (ptAuState ?? eromangaChunkState) !== 'wa' && hasUnderstory('blossom_understory') && r2 < 0.26) {
             riverbankBlossoms.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.04,
+              y: minFootY - 0.04,
               z: wz,
               yaw,
               scale: 0.92 + r2 * 0.58,
@@ -2159,7 +2723,7 @@ export class FloraBiomeMapper {
             clubmosses.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.04,
+              y: minFootY - 0.04,
               z: wz,
               yaw,
               scale: 0.88 + r2 * 0.52,
@@ -2171,7 +2735,7 @@ export class FloraBiomeMapper {
             sphagnumPads.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.03,
+              y: minFootY - 0.03,
               z: wz,
               yaw,
               scale: 0.92 + r2 * 0.54,
@@ -2182,7 +2746,7 @@ export class FloraBiomeMapper {
             equisetums.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.05,
+              y: minFootY - 0.05,
               z: wz,
               yaw,
               scale: 0.88 + r2 * 0.56,
@@ -2195,7 +2759,7 @@ export class FloraBiomeMapper {
             treeFerns.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.08,
+              y: minFootY - 0.08,
               z: wz,
               yaw,
               scale: sc,
@@ -2205,11 +2769,11 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 1.3 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 1.15, kind: 'shrub' });
-          } else if (hasUnderstory('cycad') && r2 < 0.54 && !isTooClose(wx, wz, 2.6)) {
+          } else if (hasUnderstory('cycad') && ptAuState !== 'qld' && r2 < 0.54 && !isTooClose(wx, wz, 2.6)) {
             cycads.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.06,
+              y: minFootY - 0.06,
               z: wz,
               yaw,
               scale: 0.78 + r2 * 0.46,
@@ -2222,7 +2786,7 @@ export class FloraBiomeMapper {
             groundFerns.push({
               slotIdx,
               x: wx,
-              y: groundY - 0.04,
+              y: minFootY - 0.04,
               z: wz,
               yaw,
               scale: 0.82 + r2 * 0.55,
@@ -2235,7 +2799,7 @@ export class FloraBiomeMapper {
         }
 
         if (isWetBayou && !isCanadianShieldChunk && r1 < treeChance + understoryChance + 0.07 && !isTooClose(wx, wz, 3.6)) {
-          mossyLogs.push({ slotIdx, x: wx, y: groundY - 0.06, z: wz, yaw, scale: 0.85 + r2 * 0.45, tiltX: 0, tiltZ: 0 });
+          mossyLogs.push({ slotIdx, x: wx, y: minFootY - 0.06, z: wz, yaw, scale: 0.85 + r2 * 0.45, tiltX: 0, tiltZ: 0 });
           placedTrunks.push({ x: wx, z: wz, r: 1.8 });
         } else if (
           r1 < treeChance + understoryChance + (isCanadianShieldChunk ? 0.22 : 0.14) &&
@@ -2279,6 +2843,13 @@ export class FloraBiomeMapper {
       // and strictly ZERO land plants in Paleozoic Ordovician/Devonian marine reef horizon!)
       if (
         lifecycleKind &&
+        (activeEraForFlora === 'PERMIAN' || activeEraForFlora === 'TRIASSIC' || activeEraForFlora === 'JURASSIC') &&
+        (lifecycleKind === 'blossom_understory' || lifecycleKind === 'water_lily' || lifecycleKind === 'lovellea' || lifecycleKind === 'angiosperm_tree')
+      ) {
+        return;
+      }
+      if (
+        lifecycleKind &&
         isCanadianShieldChunk &&
         !(shieldHorizon === 'cenozoic' && (lifecycleKind === 'araucaria' || lifecycleKind === 'metasequoia' || lifecycleKind === 'sphagnum_moss')) &&
         !isFloraAllowedInHabitat(lifecycleKind, activeHabitat, activeEraForFlora)
@@ -2318,6 +2889,12 @@ export class FloraBiomeMapper {
       browseTier: BrowseTier
     ) => {
       // Ironclad Habitat-Pure Flora Validation Gate for split-mesh trees
+      if (
+        (activeEraForFlora === 'PERMIAN' || activeEraForFlora === 'TRIASSIC' || activeEraForFlora === 'JURASSIC') &&
+        (lifecycleKind === 'angiosperm_tree' || lifecycleKind === 'lovellea')
+      ) {
+        return;
+      }
       if (
         isCanadianShieldChunk &&
         !isFloraAllowedInHabitat(lifecycleKind, activeHabitat, activeEraForFlora)
@@ -2394,6 +2971,26 @@ export class FloraBiomeMapper {
         'high'
       );
     }
+    buildSplitTree(elatocladusAlbertaensisList, flora.elatocladusAlbertaensisTrunkGeo, flora.elatocladusAlbertaensisTrunkMat, flora.elatocladusAlbertaensisCanopyGeo, flora.elatocladusAlbertaensisCanopyMat, 'elatocladus_albertaensis', 'high');
+    buildSplitTree(sequoitesDakotensisList, flora.sequoitesDakotensisTrunkGeo, flora.sequoitesDakotensisTrunkMat, flora.sequoitesDakotensisCanopyGeo, flora.sequoitesDakotensisCanopyMat, 'sequoites_dakotensis', 'high');
+    buildSplitTree(athrotaxitesBerryiList, flora.athrotaxitesBerryiTrunkGeo, flora.athrotaxitesBerryiTrunkMat, flora.athrotaxitesBerryiCanopyGeo, flora.athrotaxitesBerryiCanopyMat, 'athrotaxites_berryi', 'high');
+    buildSplitTree(elatidesCurvifoliaList, flora.elatidesCurvifoliaTrunkGeo, flora.elatidesCurvifoliaTrunkMat, flora.elatidesCurvifoliaCanopyGeo, flora.elatidesCurvifoliaCanopyMat, 'elatides_curvifolia', 'high');
+    buildSplitTree(glyptostrobusNordenskioldiiList, flora.glyptostrobusNordenskioldiiTrunkGeo, flora.glyptostrobusNordenskioldiiTrunkMat, flora.glyptostrobusNordenskioldiiCanopyGeo, flora.glyptostrobusNordenskioldiiCanopyMat, 'glyptostrobus_nordenskioldii', 'high');
+    buildSplitTree(metasequoiaFoxiiList, flora.metasequoiaFoxiiTrunkGeo, flora.metasequoiaFoxiiTrunkMat, flora.metasequoiaFoxiiCanopyGeo, flora.metasequoiaFoxiiCanopyMat, 'metasequoia_foxii', 'high');
+    buildSplitTree(mesocyparisBorealisList, flora.mesocyparisBorealisTrunkGeo, flora.mesocyparisBorealisTrunkMat, flora.mesocyparisBorealisCanopyGeo, flora.mesocyparisBorealisCanopyMat, 'mesocyparis_borealis', 'high');
+    buildSplitTree(ginkgoAdiantoidesList, flora.ginkgoAdiantoidesTrunkGeo, flora.ginkgoAdiantoidesTrunkMat, flora.ginkgoAdiantoidesCanopyGeo, flora.ginkgoAdiantoidesCanopyMat, 'ginkgo_adiantoides', 'high');
+    buildSplitTree(ginkgoDissectaList, flora.ginkgoDissectaTrunkGeo, flora.ginkgoDissectaTrunkMat, flora.ginkgoDissectaCanopyGeo, flora.ginkgoDissectaCanopyMat, 'ginkgo_dissecta', 'high');
+    buildSplitTree(larixAltoborealisList, flora.larixAltoborealisTrunkGeo, flora.larixAltoborealisTrunkMat, flora.larixAltoborealisCanopyGeo, flora.larixAltoborealisCanopyMat, 'larix_altoborealis', 'high');
+    buildSplitTree(liaoningocladusBoiiList, flora.liaoningocladusBoiiTrunkGeo, flora.liaoningocladusBoiiTrunkMat, flora.liaoningocladusBoiiCanopyGeo, flora.liaoningocladusBoiiCanopyMat, 'liaoningocladus_boii', 'high');
+    buildSplitTree(ginkgoApodesList, flora.ginkgoApodesTrunkGeo, flora.ginkgoApodesTrunkMat, flora.ginkgoApodesCanopyGeo, flora.ginkgoApodesCanopyMat, 'ginkgo_apodes', 'high');
+    buildSplitTree(ginkgoNeimengensisList, flora.ginkgoNeimengensisTrunkGeo, flora.ginkgoNeimengensisTrunkMat, flora.ginkgoNeimengensisCanopyGeo, flora.ginkgoNeimengensisCanopyMat, 'ginkgo_neimengensis', 'high');
+    buildSplitTree(czekanowskiaRigidaList, flora.czekanowskiaRigidaTrunkGeo, flora.czekanowskiaRigidaTrunkMat, flora.czekanowskiaRigidaCanopyGeo, flora.czekanowskiaRigidaCanopyMat, 'czekanowskia_rigida', 'low');
+    buildSplitTree(sphenobaieraLongifoliaList, flora.sphenobaieraLongifoliaTrunkGeo, flora.sphenobaieraLongifoliaTrunkMat, flora.sphenobaieraLongifoliaCanopyGeo, flora.sphenobaieraLongifoliaCanopyMat, 'sphenobaiera_longifolia', 'high');
+    buildSplitTree(yanliaoaSinensisList, flora.yanliaoaSinensisTrunkGeo, flora.yanliaoaSinensisTrunkMat, flora.yanliaoaSinensisCanopyGeo, flora.yanliaoaSinensisCanopyMat, 'yanliaoa_sinensis', 'high');
+    buildSplitTree(pseudotorelliaLongifoliaList, flora.pseudotorelliaLongifoliaTrunkGeo, flora.pseudotorelliaLongifoliaTrunkMat, flora.pseudotorelliaLongifoliaCanopyGeo, flora.pseudotorelliaLongifoliaCanopyMat, 'pseudotorellia_longifolia', 'high');
+    buildSplitTree(parataxodiumJacutensisList, flora.parataxodiumJacutensisTrunkGeo, flora.parataxodiumJacutensisTrunkMat, flora.parataxodiumJacutensisCanopyGeo, flora.parataxodiumJacutensisCanopyMat, 'parataxodium_jacutensis', 'high');
+    buildSplitTree(piceoxylonBurejenseList, flora.piceoxylonBurejenseTrunkGeo, flora.piceoxylonBurejenseTrunkMat, flora.piceoxylonBurejenseCanopyGeo, flora.piceoxylonBurejenseCanopyMat, 'piceoxylon_burejense', 'high');
+    buildSplitTree(sequoioxylonDimyenseList, flora.sequoioxylonDimyenseTrunkGeo, flora.sequoioxylonDimyenseTrunkMat, flora.sequoioxylonDimyenseCanopyGeo, flora.sequoioxylonDimyenseCanopyMat, 'sequoioxylon_dimyense', 'high');
     if (gunflintStromatolites.length > 0) {
       buildSingle(
         gunflintStromatolites,
@@ -2492,9 +3089,16 @@ export class FloraBiomeMapper {
         const sample = RealTerrainDEM.sampleTerrain(wx, wz);
         const groundY = RealTerrainDEM.getTerrainHeight(wx, wz);
         const minSurfaceY = Math.min(groundY, RealTerrainDEM.getRawHeight(wx, wz));
+        const minFootY = Math.min(
+          minSurfaceY,
+          RealTerrainDEM.getTerrainHeight(wx + 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx - 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx, wz + 0.65),
+          RealTerrainDEM.getTerrainHeight(wx, wz - 0.65)
+        );
         const effWaterY = getEffectiveWaterLevel(wx, wz);
-        const aboveWater = minSurfaceY - effWaterY;
-        const aboveBaseWater = minSurfaceY - RIVER_WATER_LEVEL;
+        const aboveWater = minFootY - effWaterY;
+        const aboveBaseWater = minFootY - RIVER_WATER_LEVEL;
         const zone = classifyKemKemZone(wx, wz, sample.elevationASL);
 
         const r1 = this.seededRand(wx, wz, 83);
@@ -2509,24 +3113,24 @@ export class FloraBiomeMapper {
           }
           continue;
         }
-        if (aboveWater <= 0.35 || sample.slope > 0.44) continue;
+        if (aboveWater <= 0.35 || sample.slope > 0.30) continue;
 
         const nearRiver = sample.distanceToRiver < 85 || aboveWater < 8.5;
 
         if (zone === 'hamada_red_cliffs') {
           // Sparse arid cliff-top conifers, desert cycad scrub & crimson sandstone boulders
-          if (r1 < 0.08 && aboveWater > 3.0 && !isTooClose(wx, wz, 6.2)) {
+          if (sample.normalY >= 0.72 && r1 < 0.08 && aboveWater > 3.0 && !isTooClose(wx, wz, 6.2)) {
             const sc = 0.82 + r2 * 0.44;
             const cId = `trunk_${chunkKey}_araucaria_${slotIdx}`;
             const rad = 0.62 * sc;
             galleryConifers.push({
-              slotIdx, x: wx, y: groundY - 0.14, z: wz, yaw, scale: sc, tiltX, tiltZ,
+              slotIdx, x: wx, y: minFootY - 0.14, z: wz, yaw, scale: sc, tiltX, tiltZ,
               colliderId: cId, colliderRadius: rad, isToppleable: true,
             });
             placedTrunks.push({ x: wx, z: wz, r: 3.5 });
             outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
           } else if (r1 < 0.22 && !isTooClose(wx, wz, 3.0)) {
-            cycads.push({ slotIdx, x: wx, y: groundY - 0.08, z: wz, yaw, scale: 0.72 + r2 * 0.45, tiltX, tiltZ, isToppleable: true });
+            cycads.push({ slotIdx, x: wx, y: minFootY - 0.08, z: wz, yaw, scale: 0.72 + r2 * 0.45, tiltX, tiltZ, isToppleable: true });
           } else if (r1 < 0.44 && !isTooClose(wx, wz, 2.8)) {
             const sc = 0.78 + r2 * 0.95;
             const g = this.sampleRockGround(wx, wz, 0.78 * sc);
@@ -2538,48 +3142,48 @@ export class FloraBiomeMapper {
           }
         } else if (zone === 'tethys_delta_mouth') {
           // Brackish Tethys shoreline gravel bars, scattered palms & coastal reeds
-          if (r1 < 0.10 && aboveWater > 2.0 && !isTooClose(wx, wz, 4.4)) {
+          if (sample.normalY >= 0.72 && r1 < 0.10 && aboveWater > 2.0 && !isTooClose(wx, wz, 4.4)) {
             const sc = 0.90 + r2 * 0.50;
             const cId = `trunk_${chunkKey}_tree_fern_${slotIdx}`;
             const rad = 0.44 * sc;
             ancientPalms.push({
-              slotIdx, x: wx, y: groundY - 0.10, z: wz, yaw, scale: sc, tiltX, tiltZ,
+              slotIdx, x: wx, y: minFootY - 0.12, z: wz, yaw, scale: sc, tiltX, tiltZ,
               colliderId: cId, colliderRadius: rad, isToppleable: true,
             });
             placedTrunks.push({ x: wx, z: wz, r: 2.3 });
             outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
           } else if (aboveWater < 2.8 && r1 < 0.42) {
-            reeds.push({ slotIdx, x: wx, y: groundY - 0.05, z: wz, yaw, scale: 0.85 + r2 * 0.55, tiltX, tiltZ });
+            reeds.push({ slotIdx, x: wx, y: minFootY - 0.05, z: wz, yaw, scale: 0.85 + r2 * 0.55, tiltX, tiltZ });
           } else if (r1 < 0.56) {
-            weichseliaFerns.push({ slotIdx, x: wx, y: groundY - 0.04, z: wz, yaw, scale: 0.75 + r2 * 0.45, tiltX, tiltZ });
+            weichseliaFerns.push({ slotIdx, x: wx, y: minFootY - 0.04, z: wz, yaw, scale: 0.75 + r2 * 0.45, tiltX, tiltZ });
           }
         } else {
           // Taouz Oasis Floodplains & Gara Sbaa Delta: ancient date palms, gallery conifers, dense Weichselia ferns & reeds!
-          if (nearRiver && r1 < 0.22 && aboveWater > 1.4 && !isTooClose(wx, wz, 3.6)) {
+          if (sample.normalY >= 0.72 && nearRiver && r1 < 0.22 && aboveWater > 1.4 && !isTooClose(wx, wz, 3.6)) {
             const sc = 0.95 + r2 * 0.55;
             const cId = `trunk_${chunkKey}_tree_fern_${slotIdx}`;
             const rad = 0.45 * sc;
             ancientPalms.push({
-              slotIdx, x: wx, y: groundY - 0.10, z: wz, yaw, scale: sc, tiltX, tiltZ,
+              slotIdx, x: wx, y: minFootY - 0.12, z: wz, yaw, scale: sc, tiltX, tiltZ,
               colliderId: cId, colliderRadius: rad, isToppleable: true,
             });
             placedTrunks.push({ x: wx, z: wz, r: 2.2 });
             outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
-          } else if (r1 < 0.34 && aboveWater > 2.2 && !isTooClose(wx, wz, 5.4)) {
+          } else if (sample.normalY >= 0.72 && r1 < 0.34 && aboveWater > 2.2 && !isTooClose(wx, wz, 5.4)) {
             const sc = 0.90 + r2 * 0.45;
             const cId = `trunk_${chunkKey}_araucaria_${slotIdx}`;
             const rad = 0.65 * sc;
             galleryConifers.push({
-              slotIdx, x: wx, y: groundY - 0.14, z: wz, yaw, scale: sc, tiltX, tiltZ,
+              slotIdx, x: wx, y: minFootY - 0.14, z: wz, yaw, scale: sc, tiltX, tiltZ,
               colliderId: cId, colliderRadius: rad, isToppleable: true,
             });
             placedTrunks.push({ x: wx, z: wz, r: 3.4 });
             outColliders?.push({ id: cId, x: wx, z: wz, radius: rad, kind: 'tree' });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 2.2, kind: 'juniper' });
           } else if (aboveWater < 3.4 && r1 < 0.56) {
-            reeds.push({ slotIdx, x: wx, y: groundY - 0.05, z: wz, yaw, scale: 0.9 + r2 * 0.55, tiltX, tiltZ });
+            reeds.push({ slotIdx, x: wx, y: minFootY - 0.05, z: wz, yaw, scale: 0.9 + r2 * 0.55, tiltX, tiltZ });
           } else if (r1 < 0.78) {
-            weichseliaFerns.push({ slotIdx, x: wx, y: groundY - 0.04, z: wz, yaw, scale: 0.85 + r2 * 0.6, tiltX, tiltZ });
+            weichseliaFerns.push({ slotIdx, x: wx, y: minFootY - 0.04, z: wz, yaw, scale: 0.85 + r2 * 0.6, tiltX, tiltZ });
           } else if (r1 < 0.85 && !isTooClose(wx, wz, 2.8)) {
             const sc = 0.72 + r2 * 0.85;
             const g = this.sampleRockGround(wx, wz, 0.76 * sc);
@@ -2724,10 +3328,20 @@ export class FloraBiomeMapper {
         const sample = RealTerrainDEM.sampleTerrain(wx, wz);
         const y = RealTerrainDEM.getTerrainHeight(wx, wz);
         const minSurfaceY = Math.min(y, RealTerrainDEM.getRawHeight(wx, wz));
+        const minFootY = Math.min(
+          minSurfaceY,
+          RealTerrainDEM.getTerrainHeight(wx + 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx - 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx, wz + 0.65),
+          RealTerrainDEM.getTerrainHeight(wx, wz - 0.65)
+        );
+        const permTreeY = minFootY - 0.10;
+        const permShrubY = minFootY - 0.04;
         const effWaterY = getEffectiveWaterLevel(wx, wz);
-        const heightAboveWater = minSurfaceY - effWaterY;
+        const heightAboveWater = minFootY - effWaterY;
         const elevASL = sample.elevationASL;
         const slope = sample.slope;
+        const normalY = sample.normalY;
         const riverEval = CustomRiverSystem.evaluateRiverGeometry(wx, wz);
         const washFactor = getLimeCreekWashFactor(wx, wz);
 
@@ -2743,10 +3357,10 @@ export class FloraBiomeMapper {
         if (permEra === 'moenkopi_triassic') {
           if (slope < 0.24 && rChoice < 0.14 && !isTooClose(wx, wz, 5.0)) {
             const sc = 0.88 + rSub * 0.42;
-            moenkopiSlabs.push({ slotIdx, x: wx, y: y - 0.04, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+            moenkopiSlabs.push({ slotIdx, x: wx, y: permShrubY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
             placedTrunks.push({ x: wx, z: wz, r: 1.6 * sc });
           } else if (slope < 0.26 && rChoice >= 0.14 && rChoice < 0.28) {
-            seedFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.62 + rSub * 0.35, tiltX: 0, tiltZ: 0 });
+            seedFerns.push({ slotIdx, x: wx, y: permShrubY, z: wz, yaw, scale: 0.62 + rSub * 0.35, tiltX: 0, tiltZ: 0 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.72, kind: 'shrub' });
           } else if (rChoice >= 0.28 && rChoice < 0.36 && !isTooClose(wx, wz, 3.6)) {
             const sc = 0.65 + rSub * 0.62;
@@ -2762,18 +3376,18 @@ export class FloraBiomeMapper {
         // 5b. PANGAEAN SILTSTONE BAYOU & ASH-SPRING TARNS (~260 Ma — Late Permian Wetlands)
         if (permEra === 'pangaean_bayou') {
           const elevWater = CustomRiverSystem.evaluateElevatedWater(wx, wz);
-          const heightAboveTarn = elevWater ? y - elevWater.surfaceY : 99.0;
+          const heightAboveTarn = elevWater ? minFootY - elevWater.surfaceY : 99.0;
           // Keep open tarn swimming pools free of terrestrial trees; mossy logs can hug the very edge!
-          if (heightAboveTarn < 0.08) continue;
+          if (heightAboveTarn < 0.10) continue;
 
-          if (slope < 0.28 && rChoice < 0.25 && !isTooClose(wx, wz, 3.3)) {
+          if (heightAboveTarn >= 0.18 && normalY >= 0.72 && rChoice < 0.25 && !isTooClose(wx, wz, 3.3)) {
             // Giant choppable Calamites horsetail groves ringing the spring tarns
             const sc = 0.88 + rSub * 0.52;
             const cid = `tree_${chunkKey}_calamites_${slotIdx}`;
             calamites.push({
               slotIdx,
               x: wx,
-              y,
+              y: permTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -2785,12 +3399,12 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 1.45 * sc });
             outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.44 * sc, kind: 'tree' });
-          } else if (slope < 0.26 && rChoice < 0.58) {
+          } else if (heightAboveTarn >= 0.18 && slope < 0.26 && rChoice < 0.58) {
             // Dense Glossopteris tongue-fern clusters across dark olive-charcoal siltstone banks
             glossopteris.push({
               slotIdx,
               x: wx,
-              y,
+              y: permShrubY,
               z: wz,
               yaw,
               scale: 0.84 + rSub * 0.52,
@@ -2798,14 +3412,14 @@ export class FloraBiomeMapper {
               tiltZ: 0,
             });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.9, kind: 'shrub' });
-          } else if (slope < 0.25 && rChoice < 0.70 && !isTooClose(wx, wz, 3.6)) {
+          } else if (heightAboveTarn >= 0.18 && normalY >= 0.72 && slope < 0.25 && rChoice < 0.70 && !isTooClose(wx, wz, 3.6)) {
             // Lush Psaronius tree ferns (choppable for Timber!)
             const sc = 0.86 + rSub * 0.44;
             const cid = `tree_${chunkKey}_psaronius_${slotIdx}`;
             psaronius.push({
               slotIdx,
               x: wx,
-              y,
+              y: permTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -2820,11 +3434,11 @@ export class FloraBiomeMapper {
           } else if (slope < 0.22 && rChoice < 0.79 && !isTooClose(wx, wz, 4.4)) {
             // Fallen moss-covered timber logs along bayou mudflats & tarn banks
             const sc = 0.82 + rSub * 0.40;
-            mossyLogs.push({ slotIdx, x: wx, y: y - 0.05, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+            mossyLogs.push({ slotIdx, x: wx, y: minFootY - 0.06, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
             placedTrunks.push({ x: wx, z: wz, r: 2.0 * sc });
             outColliders?.push({ id: `mossylog_${chunkKey}_${slotIdx}`, x: wx, z: wz, radius: 0.85 * sc, kind: 'boulder' });
-          } else if (slope < 0.28 && rChoice < 0.91) {
-            seedFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.85 + rSub * 0.45, tiltX: 0, tiltZ: 0 });
+          } else if (heightAboveTarn >= 0.18 && slope < 0.28 && rChoice < 0.91) {
+            seedFerns.push({ slotIdx, x: wx, y: permShrubY, z: wz, yaw, scale: 0.85 + rSub * 0.45, tiltX: 0, tiltZ: 0 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.82, kind: 'shrub' });
           } else if (!isTooClose(wx, wz, 3.8)) {
             const sc = 0.78 + rSub * 0.62;
@@ -2870,7 +3484,7 @@ export class FloraBiomeMapper {
               outColliders?.push({ id: `honakerbed_${chunkKey}_${slotIdx}`, x: wx, z: wz, radius: 1.0 * sc, kind: 'boulder' });
             }
           } else if (heightAboveWater <= 2.4 && slope < 0.22 && rChoice >= 0.20 && rChoice < 0.42) {
-            seedFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
+            seedFerns.push({ slotIdx, x: wx, y: permShrubY, z: wz, yaw, scale: 0.72 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
           }
           continue;
         }
@@ -2885,14 +3499,14 @@ export class FloraBiomeMapper {
               placedTrunks.push({ x: wx, z: wz, r: 1.65 * sc });
               outColliders?.push({ id: `marinebed_${chunkKey}_${slotIdx}`, x: wx, z: wz, radius: 1.1 * sc, kind: 'boulder' });
             }
-          } else if (slope < 0.24 && rChoice >= 0.88 && !isTooClose(wx, wz, 7.5)) {
+          } else if (normalY >= 0.72 && slope < 0.24 && rChoice >= 0.88 && !isTooClose(wx, wz, 7.5)) {
             // Rare wind-gnarled rim Walchia conifers
             const sc = 0.68 + rSub * 0.32;
             const cid = `tree_${chunkKey}_walchia_${slotIdx}`;
             walchias.push({
               slotIdx,
               x: wx,
-              y,
+              y: permTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -2925,17 +3539,17 @@ export class FloraBiomeMapper {
         // RIPARIAN OASIS, RIVERBANKS & DAMP LIME CREEK WASH MARGINS (Halgaito & damp alcoves)
         const isDampMargin =
           (heightAboveWater <= 3.2 || riverEval.distToWaterEdge <= 26.0 || washFactor > 0.35) &&
-          heightAboveWater >= 0.26 &&
+          heightAboveWater >= 0.35 &&
           slope < 0.26;
 
         if (isDampMargin) {
-          if (rChoice < 0.24 && !isTooClose(wx, wz, 3.6)) {
+          if (normalY >= 0.72 && rChoice < 0.24 && !isTooClose(wx, wz, 3.6)) {
             const sc = 0.82 + rSub * 0.45;
             const cid = `tree_${chunkKey}_calamites_${slotIdx}`;
             calamites.push({
               slotIdx,
               x: wx,
-              y,
+              y: permTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -2947,12 +3561,12 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 1.45 * sc });
             outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.44 * sc, kind: 'tree' });
-          } else if (rChoice < 0.44 && !isTooClose(wx, wz, 3.2)) {
+          } else if (normalY >= 0.72 && rChoice < 0.44 && !isTooClose(wx, wz, 3.2)) {
             const sc = 0.82 + rSub * 0.42;
             psaronius.push({
               slotIdx,
               x: wx,
-              y,
+              y: permTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -2966,7 +3580,7 @@ export class FloraBiomeMapper {
             seedFerns.push({
               slotIdx,
               x: wx,
-              y,
+              y: permShrubY,
               z: wz,
               yaw,
               scale: 0.88 + rSub * 0.48,
@@ -2989,12 +3603,12 @@ export class FloraBiomeMapper {
         if (permEra === 'organ_rock' && slope < 0.20) {
           if (rChoice < 0.11 && !isTooClose(wx, wz, 3.4)) {
             const sc = 0.85 + rSub * 0.42;
-            psaronius.push({ slotIdx, x: wx, y, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0, isToppleable: true });
+            psaronius.push({ slotIdx, x: wx, y: permTreeY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0, isToppleable: true });
             placedTrunks.push({ x: wx, z: wz, r: 1.3 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 1.2, kind: 'shrub' });
             continue;
           } else if (rChoice < 0.24) {
-            seedFerns.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.82 + rSub * 0.4, tiltX: 0, tiltZ: 0 });
+            seedFerns.push({ slotIdx, x: wx, y: permShrubY, z: wz, yaw, scale: 0.82 + rSub * 0.4, tiltX: 0, tiltZ: 0 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.85, kind: 'shrub' });
             continue;
           }
@@ -3004,33 +3618,39 @@ export class FloraBiomeMapper {
         if (permEra === 'cedar_mesa' && slope < 0.22) {
           if (rChoice < 0.022 && !isTooClose(wx, wz, 13.0)) {
             const sc = 0.92 + rSub * 0.38;
-            cedarArches.push({ slotIdx, x: wx, y: y - 0.3, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
-            placedTrunks.push({ x: wx, z: wz, r: 5.5 * sc });
-            const cosY = Math.cos(yaw);
-            const sinY = Math.sin(yaw);
-            const span = 3.4 * sc;
-            outColliders?.push({ id: `archL_${chunkKey}_${slotIdx}`, x: wx - cosY * span, z: wz + sinY * span, radius: 1.35 * sc, kind: 'hoodoo' });
-            outColliders?.push({ id: `archR_${chunkKey}_${slotIdx}`, x: wx + cosY * span, z: wz - sinY * span, radius: 1.35 * sc, kind: 'hoodoo' });
-            continue;
+            const archG = RealTerrainDEM.sampleFivePointGround(wx, wz, 2.2 * sc);
+            if (archG.maxSlope <= 0.26 && archG.minEdgeY > effWaterY + 0.35) {
+              cedarArches.push({ slotIdx, x: wx, y: archG.minEdgeY - 0.38, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+              placedTrunks.push({ x: wx, z: wz, r: 5.5 * sc });
+              const cosY = Math.cos(yaw);
+              const sinY = Math.sin(yaw);
+              const span = 3.4 * sc;
+              outColliders?.push({ id: `archL_${chunkKey}_${slotIdx}`, x: wx - cosY * span, z: wz + sinY * span, radius: 1.35 * sc, kind: 'hoodoo' });
+              outColliders?.push({ id: `archR_${chunkKey}_${slotIdx}`, x: wx + cosY * span, z: wz - sinY * span, radius: 1.35 * sc, kind: 'hoodoo' });
+              continue;
+            }
           } else if (rChoice >= 0.022 && rChoice < 0.052 && slope < 0.16 && !isTooClose(wx, wz, 5.5)) {
             const sc = 0.85 + rSub * 0.32;
-            trackwaySlabs.push({ slotIdx, x: wx, y: y - 0.04, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
-            placedTrunks.push({ x: wx, z: wz, r: 1.8 * sc });
-            continue;
+            const slabG = RealTerrainDEM.sampleFivePointGround(wx, wz, 1.0 * sc);
+            if (slabG.maxSlope <= 0.20) {
+              trackwaySlabs.push({ slotIdx, x: wx, y: slabG.minEdgeY - 0.04, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+              placedTrunks.push({ x: wx, z: wz, r: 1.8 * sc });
+              continue;
+            }
           }
         }
 
         // DRY RED-ROCK BENCHES, CANYON ALCOVES & MESA PEDIMENTS (semi-arid sparse Permian scrub)
         if (slope >= 0.30) continue;
 
-        if (rChoice < 0.095 && !isTooClose(wx, wz, 6.8)) {
+        if (normalY >= 0.72 && rChoice < 0.095 && !isTooClose(wx, wz, 6.8)) {
           // Wind-sculpted Walchia primitive conifer scattered on dry red-rock benches
           const sc = 0.78 + rSub * 0.50;
           const cid = `tree_${chunkKey}_walchia_${slotIdx}`;
           walchias.push({
             slotIdx,
             x: wx,
-            y,
+            y: permTreeY,
             z: wz,
             yaw,
             scale: sc,
@@ -3042,14 +3662,14 @@ export class FloraBiomeMapper {
           });
           placedTrunks.push({ x: wx, z: wz, r: 2.8 * sc });
           outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.62 * sc, kind: 'tree' });
-        } else if (rChoice < 0.15 && elevASL < 1625.0 && !isTooClose(wx, wz, 5.8)) {
+        } else if (normalY >= 0.72 && rChoice < 0.15 && elevASL < 1625.0 && !isTooClose(wx, wz, 5.8)) {
           // Cordaites gymnosperm on mid-terrace benches
           const sc = 0.76 + rSub * 0.42;
           const cid = `tree_${chunkKey}_cordaites_${slotIdx}`;
           cordaites.push({
             slotIdx,
             x: wx,
-            y,
+            y: permTreeY,
             z: wz,
             yaw,
             scale: sc,
@@ -3065,7 +3685,7 @@ export class FloraBiomeMapper {
           seedFerns.push({
             slotIdx,
             x: wx,
-            y,
+            y: permShrubY,
             z: wz,
             yaw,
             scale: 0.70 + rSub * 0.42,
@@ -3253,12 +3873,22 @@ export class FloraBiomeMapper {
         const sample = RealTerrainDEM.sampleTerrain(wx, wz);
         const y = RealTerrainDEM.getTerrainHeight(wx, wz);
         const minSurfaceY = Math.min(y, RealTerrainDEM.getRawHeight(wx, wz));
-        const heightAboveWater = minSurfaceY - getEffectiveWaterLevel(wx, wz);
+        const minFootY = Math.min(
+          minSurfaceY,
+          RealTerrainDEM.getTerrainHeight(wx + 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx - 0.65, wz),
+          RealTerrainDEM.getTerrainHeight(wx, wz + 0.65),
+          RealTerrainDEM.getTerrainHeight(wx, wz - 0.65)
+        );
+        const iceTreeY = minFootY - 0.12;
+        const iceShrubY = minFootY - 0.04;
+        const heightAboveWater = minFootY - getEffectiveWaterLevel(wx, wz);
         if (heightAboveWater <= 0.35) continue;
         // Skip frozen kettle pond interior surface
         if (evaluateIceAgeKettlePonds(wx, wz) !== null) continue;
 
         const slope = sample.slope;
+        const normalY = sample.normalY;
         const zone = classifyIceAgeZone(wx, wz, sample.elevationASL);
         const rChoice = this.seededRand(originX + gx, originZ + gz, 41);
         const rSub = this.seededRand(originX + gx, originZ + gz, 59);
@@ -3270,15 +3900,18 @@ export class FloraBiomeMapper {
           const nearWallFace = Math.abs(wz - frontZ) < 120.0;
           if (nearWallFace && rChoice < 0.22 && !isTooClose(wx, wz, 7.0)) {
             const sc = 0.85 + rSub * 0.95;
-            glacierSeracs.push({ slotIdx, x: wx, y: y - 1.2, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
-            placedTrunks.push({ x: wx, z: wz, r: 3.0 * sc });
-            outColliders?.push({
-              id: `serac_${chunkKey}_${slotIdx}`,
-              x: wx,
-              z: wz,
-              radius: 2.35 * sc,
-              kind: 'hoodoo',
-            });
+            const sg = RealTerrainDEM.sampleFivePointGround(wx, wz, 1.2 * sc);
+            if (sg.maxSlope <= 0.45) {
+              glacierSeracs.push({ slotIdx, x: wx, y: sg.minEdgeY - 1.15, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+              placedTrunks.push({ x: wx, z: wz, r: 3.0 * sc });
+              outColliders?.push({
+                id: `serac_${chunkKey}_${slotIdx}`,
+                x: wx,
+                z: wz,
+                radius: 2.35 * sc,
+                kind: 'hoodoo',
+              });
+            }
           } else if (wz > frontZ - 140.0 && rChoice >= 0.22 && rChoice < 0.34 && !isTooClose(wx, wz, 4.4)) {
             const sc = 0.78 + rSub * 0.85;
             const g = this.sampleRockGround(wx, wz, 1.05 * sc);
@@ -3300,13 +3933,13 @@ export class FloraBiomeMapper {
         if (zone === 'wallys_beach_flats') {
           if (slope < 0.20 && riverEval.distToWaterEdge < 34.0 && rChoice < 0.14 && !isTooClose(wx, wz, 4.8)) {
             const sc = 0.85 + rSub * 0.42;
-            trackwaySlabs.push({ slotIdx, x: wx, y: y - 0.04, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
+            trackwaySlabs.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: sc, tiltX: 0, tiltZ: 0 });
             placedTrunks.push({ x: wx, z: wz, r: 1.8 * sc });
           } else if (slope < 0.26 && rChoice >= 0.14 && rChoice < 0.34) {
-            willows.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.45, tiltX: 0, tiltZ: 0 });
+            willows.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.72 + rSub * 0.45, tiltX: 0, tiltZ: 0 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.8, kind: 'shrub' });
           } else if (slope < 0.26 && rChoice >= 0.34 && rChoice < 0.62) {
-            steppeGrasses.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.44, tiltX: 0, tiltZ: 0 });
+            steppeGrasses.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.72 + rSub * 0.44, tiltX: 0, tiltZ: 0 });
           } else if (rChoice >= 0.62 && rChoice < 0.69 && !isTooClose(wx, wz, 4.2)) {
             const sc = 0.65 + rSub * 0.65;
             const g = this.sampleRockGround(wx, wz, 0.95 * sc);
@@ -3325,13 +3958,13 @@ export class FloraBiomeMapper {
         }
 
         if (zone === 'boreal_kettle_ponds') {
-          if (slope < 0.34 && rChoice < 0.26 && !isTooClose(wx, wz, 5.2)) {
+          if (normalY >= 0.72 && rChoice < 0.26 && !isTooClose(wx, wz, 5.2)) {
             const sc = 0.74 + rSub * 0.56;
             const cid = `tree_${chunkKey}_picea_${slotIdx}`;
             spruces.push({
               slotIdx,
               x: wx,
-              y,
+              y: iceTreeY,
               z: wz,
               yaw,
               scale: sc,
@@ -3343,11 +3976,11 @@ export class FloraBiomeMapper {
             });
             placedTrunks.push({ x: wx, z: wz, r: 2.3 * sc });
             outColliders?.push({ id: cid, x: wx, z: wz, radius: 0.62 * sc, kind: 'tree' });
-          } else if (slope < 0.32 && rChoice >= 0.26 && rChoice < 0.50) {
-            willows.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.8 + rSub * 0.48, tiltX: 0, tiltZ: 0 });
+          } else if (slope < 0.30 && rChoice >= 0.26 && rChoice < 0.50) {
+            willows.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.8 + rSub * 0.48, tiltX: 0, tiltZ: 0 });
             outFloraFootprints?.push({ x: wx, z: wz, radius: 0.85, kind: 'shrub' });
           } else if (slope < 0.30 && rChoice >= 0.50 && rChoice < 0.72) {
-            steppeGrasses.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.68 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
+            steppeGrasses.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.68 + rSub * 0.38, tiltX: 0, tiltZ: 0 });
           } else if (rChoice >= 0.72 && rChoice < 0.80 && !isTooClose(wx, wz, 4.4)) {
             const sc = 0.72 + rSub * 0.78;
             const g = this.sampleRockGround(wx, wz, 1.0 * sc);
@@ -3367,18 +4000,18 @@ export class FloraBiomeMapper {
 
         // MAMMOTH STEPPE GRASSLANDS: sweeping golden-ochre steppe grass, occasional hardy spruces & erratics
         if (slope < 0.28 && rChoice < 0.56) {
-          steppeGrasses.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.82 + rSub * 0.56, tiltX: 0, tiltZ: 0 });
+          steppeGrasses.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.82 + rSub * 0.56, tiltX: 0, tiltZ: 0 });
           outFloraFootprints?.push({ x: wx, z: wz, radius: 0.7, kind: 'shrub' });
         } else if (slope < 0.28 && rChoice >= 0.56 && rChoice < 0.68) {
-          willows.push({ slotIdx, x: wx, y, z: wz, yaw, scale: 0.72 + rSub * 0.42, tiltX: 0, tiltZ: 0 });
+          willows.push({ slotIdx, x: wx, y: iceShrubY, z: wz, yaw, scale: 0.72 + rSub * 0.42, tiltX: 0, tiltZ: 0 });
           outFloraFootprints?.push({ x: wx, z: wz, radius: 0.8, kind: 'shrub' });
-        } else if (slope < 0.30 && rChoice >= 0.68 && rChoice < 0.73 && !isTooClose(wx, wz, 7.4)) {
+        } else if (normalY >= 0.72 && rChoice >= 0.68 && rChoice < 0.73 && !isTooClose(wx, wz, 7.4)) {
           const sc = 0.68 + rSub * 0.44;
           const cid = `tree_${chunkKey}_picea_${slotIdx}`;
           spruces.push({
             slotIdx,
             x: wx,
-            y,
+            y: iceTreeY,
             z: wz,
             yaw,
             scale: sc,

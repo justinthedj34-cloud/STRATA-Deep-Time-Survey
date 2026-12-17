@@ -48,6 +48,7 @@ interface LegDims {
   clawLen: number;
   hasDewclaw?: boolean;
   isPillar?: boolean;
+  hasHooves?: boolean;
 }
 
 /**
@@ -157,9 +158,22 @@ export class DetailedCreatureBuilder {
     eyeSize: number,
     eyeMat: THREE.Material,
     browMat: THREE.Material,
-    socketMat: THREE.Material
+    socketMat: THREE.Material,
+    banditMask = false
   ): void {
     for (const side of [-1, 1]) {
+      // Optional dark orbital "bandit mask" stripe concealing eye glare in open sunlit floodplains
+      if (banditMask) {
+        this.addBox(
+          headGroup,
+          eyeSize * 0.34,
+          eyeSize * 1.15,
+          eyeSize * 3.1,
+          [side * (halfW - eyeSize * 0.04), y, z - eyeSize * 0.12],
+          [0.04, 0, 0],
+          socketMat
+        );
+      }
       // Recessed dark socket rim cube
       this.addBox(
         headGroup,
@@ -337,16 +351,29 @@ export class DetailedCreatureBuilder {
       foot.add(toeGroup);
 
       this.addBox(toeGroup, toeW, toeH, toeL, [0, 0, toeL * 0.5], [0, 0, 0], skinMat);
-      // Curved downward-angled Blockbench claw cube
-      this.addBox(
-        toeGroup,
-        toeW * 0.66,
-        toeH * 0.78,
-        d.clawLen,
-        [0, -toeH * 0.08, toeL + d.clawLen * 0.42],
-        [0.24, 0, 0],
-        clawMat
-      );
+      if (d.hasHooves) {
+        // Broad flat keratinized pedal hoof cap (2025 Edmontosaurus soft-tissue anatomy)
+        this.addBox(
+          toeGroup,
+          toeW * 1.18,
+          toeH * 1.04,
+          d.clawLen * 0.86,
+          [0, -toeH * 0.04, toeL + d.clawLen * 0.34],
+          [0.08, 0, 0],
+          clawMat
+        );
+      } else {
+        // Curved downward-angled Blockbench claw cube
+        this.addBox(
+          toeGroup,
+          toeW * 0.66,
+          toeH * 0.78,
+          d.clawLen,
+          [0, -toeH * 0.08, toeL + d.clawLen * 0.42],
+          [0.24, 0, 0],
+          clawMat
+        );
+      }
     }
 
     // Optional theropod hallux / dewclaw cube on inner ankle
@@ -384,6 +411,8 @@ export class DetailedCreatureBuilder {
       clawLen: number;
       isPillar?: boolean;
       hasThumbHoof?: boolean;
+      inwardPalms?: boolean;
+      hasHooves?: boolean;
     },
     skinMat: THREE.Material,
     accentMat: THREE.Material,
@@ -422,32 +451,57 @@ export class DetailedCreatureBuilder {
     fore.add(forearm);
     this.addBox(forearm, dims.lowerW, dims.lowerH * 1.06, dims.lowerD, [0, -dims.lowerH * 0.46, 0], [0, 0, 0], skinMat);
 
-    // Wrist + spread front foot + 3-4 toe/hoof cubes
+    // Wrist + spread front foot / inward-facing hadrosaur palm mitten
     const foot = new THREE.Group();
     foot.position.set(0, -dims.lowerH * 0.95, dims.lowerD * 0.12);
     foot.rotation.x = -(upperPitch + lowerPitch);
+    if (dims.inwardPalms) {
+      foot.rotation.y = -side * 0.44;
+      foot.rotation.z = side * 0.16;
+    }
     forearm.add(foot);
-    this.addBox(foot, dims.footW, dims.footH, dims.footD * 0.72, [0, -dims.footH * 0.4, 0], [0, 0, 0], skinMat);
+    this.addBox(
+      foot,
+      dims.inwardPalms ? dims.footW * 0.84 : dims.footW,
+      dims.footH,
+      dims.inwardPalms ? dims.footD * 0.92 : dims.footD * 0.72,
+      [0, -dims.footH * 0.4, 0],
+      [0, 0, 0],
+      skinMat
+    );
 
-    for (let t = -1; t <= 1; t++) {
+    if (dims.inwardPalms) {
+      // Hadrosaur fused manual hoof mitten + keratin hoof pad facing medially
       this.addBox(
         foot,
-        dims.footW * 0.28,
-        dims.footH * 0.85,
-        dims.footD * 0.46,
-        [t * dims.footW * 0.34, -dims.footH * 0.46, dims.footD * 0.44],
-        [0, t * 0.18, 0],
-        skinMat
-      );
-      this.addBox(
-        foot,
-        dims.footW * 0.22,
-        dims.footH * 0.78,
-        dims.clawLen,
-        [t * dims.footW * 0.36, -dims.footH * 0.5, dims.footD * 0.68 + dims.clawLen * 0.35],
-        [0.18, t * 0.18, 0],
+        dims.footW * 0.92,
+        dims.footH * 0.96,
+        dims.footD * 0.54,
+        [0, -dims.footH * 0.48, dims.footD * 0.48],
+        [0.10, 0, 0],
         clawMat
       );
+    } else {
+      for (let t = -1; t <= 1; t++) {
+        this.addBox(
+          foot,
+          dims.footW * 0.28,
+          dims.footH * 0.85,
+          dims.footD * 0.46,
+          [t * dims.footW * 0.34, -dims.footH * 0.46, dims.footD * 0.44],
+          [0, t * 0.18, 0],
+          skinMat
+        );
+        this.addBox(
+          foot,
+          dims.hasHooves ? dims.footW * 0.30 : dims.footW * 0.22,
+          dims.hasHooves ? dims.footH * 0.92 : dims.footH * 0.78,
+          dims.clawLen,
+          [t * dims.footW * 0.36, -dims.footH * 0.5, dims.footD * 0.68 + dims.clawLen * 0.35],
+          [dims.hasHooves ? 0.08 : 0.18, t * 0.18, 0],
+          clawMat
+        );
+      }
     }
 
     if (dims.hasThumbHoof) {
@@ -484,6 +538,7 @@ export class DetailedCreatureBuilder {
       featherFan?: boolean;
       bilobedFin?: boolean;
       diamondVane?: boolean;
+      caudofemoralis?: boolean;
     },
     skinMat: THREE.Material,
     bellyMat: THREE.Material,
@@ -493,6 +548,10 @@ export class DetailedCreatureBuilder {
     const groups: THREE.Group[] = [];
     let currParent = parent;
     let prevLen = 0;
+
+    const addCaudofemoralis =
+      cfg.caudofemoralis !== false &&
+      (Boolean(cfg.dorsalRidge) || Boolean(cfg.featherFan) || Boolean(cfg.tailQuills) || Boolean(cfg.thagomizer) || Boolean(cfg.tailClub) || cfg.baseH >= 0.48);
 
     for (let i = 0; i < 5; i++) {
       const frac = i / 4;
@@ -507,6 +566,15 @@ export class DetailedCreatureBuilder {
 
       // Main sculpted tail cuboid (1.08x overlap length eliminates inter-segment gaps during swing)
       this.addBox(boneGroup, w, h, len * 1.08, [0, 0, -len * 0.48], [0, 0, 0], skinMat);
+
+      // Heavy tapering M. caudofemoralis pelvis-to-tail muscle mass bridging femur to anterior caudals
+      if (addCaudofemoralis && i <= 1) {
+        const cfW = i === 0 ? w * 1.20 : w * 1.04;
+        const cfH = i === 0 ? h * 0.68 : h * 0.56;
+        const cfLen = i === 0 ? len * 1.22 : len * 1.02;
+        const cfZ = i === 0 ? -len * 0.36 : -len * 0.46;
+        this.addBox(boneGroup, cfW, cfH, cfLen, [0, -h * 0.14, cfZ], [0.06, 0, 0], skinMat);
+      }
 
       // Pale ventral under-tail strip on segments 1-3 (embedded flush)
       if (i < 3) {
@@ -639,9 +707,13 @@ export class DetailedCreatureBuilder {
   // =========================================================================
   // MAIN ENTRY POINT
   // =========================================================================
-  public static createRig(species: Species): CreatureRig {
+  public static createRig(species: Species, isJuvenile = false): CreatureRig {
+    const templateKey =
+      isJuvenile && (species.id === 'ornithomimus' || species.id === 'timimus' || species.id === 'kakuru')
+        ? `${species.id}_juv`
+        : species.id;
     // Fast-path: reuse cached GPU SkinnedMesh BufferGeometries, PBR atlas Materials & BoneInverses per species!
-    const cachedTemplate = getCachedSpeciesRigTemplate(species.id);
+    const cachedTemplate = getCachedSpeciesRigTemplate(templateKey);
     if (cachedTemplate) {
       const rootGroup = new THREE.Group();
       rootGroup.name = `CreatureRig_${species.id}`;
@@ -787,7 +859,7 @@ export class DetailedCreatureBuilder {
         this.buildCeratopsian(species, assembly, bones, mats);
         break;
       case 'theropod':
-        this.buildTheropod(species, assembly, bones, mats);
+        this.buildTheropod(species, assembly, bones, mats, isJuvenile);
         break;
       case 'ornithopod':
         this.buildOrnithopod(species, assembly, bones, mats);
@@ -938,7 +1010,7 @@ export class DetailedCreatureBuilder {
         this.buildMegaraptorid(species, assembly, bones, mats);
         break;
       default:
-        this.buildTheropod(species, assembly, bones, mats);
+        this.buildTheropod(species, assembly, bones, mats, isJuvenile);
         break;
     }
 
@@ -1196,7 +1268,7 @@ export class DetailedCreatureBuilder {
           ? (boneIdxMap.get(jawCatchSocket.parent) ?? -1)
           : -1;
       cacheSpeciesRigTemplate({
-        speciesId: species.id,
+        speciesId: templateKey,
         boneSpecs,
         boneInverses: skel.boneInverses,
         meshSpecs: skinnedMeshes.map((sm, idx) => ({
@@ -1526,7 +1598,8 @@ export class DetailedCreatureBuilder {
     species: Species,
     root: THREE.Group,
     bones: Map<string, RigNode>,
-    m: Record<string, THREE.Material>
+    m: Record<string, THREE.Material>,
+    isJuvenile = false
   ) {
     const isRex = species.id === 'tyrannosaurus';
     const isAllo = species.id === 'allosaurus';
@@ -1647,6 +1720,13 @@ export class DetailedCreatureBuilder {
     // Detailed Multi-Cube Skull (overlapping neck_03 cleanly)
     const head = this.makeBone(bones, 'head', headParent, [0, 0.03, isOstrich || isDromaeo || isAlvarezsaur || isOviraptorosaur || isBeipiao ? 0.24 : 0.28], [0.1, 0, 0]);
 
+    const hasBanditMask =
+      isDromaeo ||
+      isOstrich ||
+      species.id === 'sinosauropteryx' ||
+      species.id === 'compsognathus' ||
+      species.id === 'deltadromeus';
+
     if (isBeipiao) {
       // BEIPIAOSAURUS INEXPECTUS: Shaggy proto-feathered therizinosaur head, long filamentous neck tufts & leafy-fern beak!
       this.addBox(head, 0.24, 0.24, 0.34, [0, 0.02, 0.15], [0, 0, 0], m.skinMat);
@@ -1675,9 +1755,9 @@ export class DetailedCreatureBuilder {
       if (isTimimus) {
         // Feathered occipital polar tuft + larger bright twilight eyes
         this.addBox(head, 0.18, 0.10, 0.24, [0, 0.14, 0.02], [-0.28, 0, 0], m.accentMat);
-        this.addPixelEyes(head, 0.115, 0.05, 0.18, 0.092, m.eyeMat, m.accentMat, m.darkMat);
+        this.addPixelEyes(head, 0.115, 0.05, 0.18, 0.092, m.eyeMat, m.accentMat, m.darkMat, hasBanditMask);
       } else {
-        this.addPixelEyes(head, 0.11, 0.05, 0.18, 0.075, m.eyeMat, m.accentMat, m.darkMat);
+        this.addPixelEyes(head, 0.11, 0.05, 0.18, 0.075, m.eyeMat, m.accentMat, m.darkMat, hasBanditMask);
       }
       const jaw = this.makeBone(bones, 'jaw', head, [0, -0.06, 0.12], [0, 0, 0]);
       this.addBox(jaw, 0.13, 0.07, 0.46, [0, -0.02, 0.22], [0, 0, 0], m.beakMat);
@@ -1694,22 +1774,33 @@ export class DetailedCreatureBuilder {
       const skullW = isAchillobator ? 0.36 : isImpero ? 0.34 : isAcheroraptor ? 0.26 : isBuitre ? 0.24 : 0.28;
       const skullH = isAchillobator ? 0.34 : isImpero ? 0.31 : isAcheroraptor ? 0.24 : isBuitre ? 0.22 : 0.26;
       const snoutL = isBuitre ? 0.66 : isAcheroraptor ? 0.62 : isAchillobator ? 0.56 : isImpero ? 0.56 : 0.48;
+      const snoutW = skullW * (isBuitre || isAcheroraptor ? 0.58 : 0.74);
+      const snoutH = skullH * (isBuitre || isAcheroraptor ? 0.56 : 0.72);
       this.addBox(head, skullW, skullH, 0.36, [0, 0.03, 0.16], [0, 0, 0], m.skinMat);
-      this.addBox(head, skullW * (isBuitre || isAcheroraptor ? 0.58 : 0.74), skullH * (isBuitre || isAcheroraptor ? 0.56 : 0.72), snoutL, [0, 0.02, 0.3 + snoutL * 0.4], [0.05, 0, 0], m.skinMat);
+      this.addBox(head, snoutW, snoutH, snoutL, [0, 0.02, 0.3 + snoutL * 0.4], [0.05, 0, 0], m.skinMat);
+      // Scaly extra-oral maxillary lips enclosing resting ziphodont teeth
+      for (const side of [-1, 1]) {
+        this.addBox(head, 0.032, 0.052, snoutL * 0.96, [side * (snoutW * 0.48), -skullH * 0.24, 0.30 + snoutL * 0.42], [0.05, 0, 0], m.skinMat);
+      }
       // Swept-back feathered head crest cuboids
       this.addBox(head, skullW * 0.56, isAchillobator ? 0.11 : 0.08, isAchillobator ? 0.34 : 0.28, [0, skullH * 0.46, 0.02], [-0.24, 0, 0], isAchillobator ? m.secondaryMat : m.accentMat);
-      this.addPixelEyes(head, skullW * 0.5, 0.07, 0.24, 0.072, m.eyeMat, m.accentMat, m.darkMat);
-      this.addToothRow(head, 5, skullW * 0.3, -skullH * 0.26, 0.32, 0.3 + snoutL * 0.82, 0.026, isAchillobator ? 0.074 : 0.058, true, m.teethMat);
+      this.addPixelEyes(head, skullW * 0.5, 0.07, 0.24, 0.072, m.eyeMat, m.accentMat, m.darkMat, hasBanditMask);
+      this.addToothRow(head, 5, skullW * 0.23, -skullH * 0.23, 0.32, 0.3 + snoutL * 0.80, 0.022, isAchillobator ? 0.046 : 0.036, true, m.teethMat);
 
       const jaw = this.makeBone(bones, 'jaw', head, [0, -skullH * 0.26, 0.12], [0.04, 0, 0]);
       this.addBox(jaw, skullW * 0.68, skullH * 0.32, 0.26, [0, -0.03, 0.12], [0, 0, 0], m.skinMat);
-      this.addBox(jaw, skullW * (isBuitre || isAcheroraptor ? 0.46 : 0.56), skullH * 0.26, snoutL * 0.9, [0, -0.03, 0.24 + snoutL * 0.4], [0, 0, 0], m.bellyMat);
-      this.addToothRow(jaw, 4, skullW * 0.22, 0.03, 0.24, 0.24 + snoutL * 0.78, 0.022, isAchillobator ? 0.058 : 0.046, false, m.teethMat);
+      const jawSnoutW = skullW * (isBuitre || isAcheroraptor ? 0.46 : 0.56);
+      this.addBox(jaw, jawSnoutW, skullH * 0.26, snoutL * 0.9, [0, -0.03, 0.24 + snoutL * 0.4], [0, 0, 0], m.bellyMat);
+      for (const side of [-1, 1]) {
+        this.addBox(jaw, 0.028, 0.044, snoutL * 0.88, [side * (jawSnoutW * 0.46), 0.015, 0.24 + snoutL * 0.40], [0, 0, 0], m.skinMat);
+      }
+      this.addToothRow(jaw, 4, skullW * 0.18, 0.02, 0.24, 0.24 + snoutL * 0.76, 0.018, isAchillobator ? 0.036 : 0.028, false, m.teethMat);
     } else {
       // APEX THEROPOD SKULL (Gorgosaurus, Albertosaurus, Tromerosaurus, Tyrannosaurus, Allosaurus, Ceratosaurus, Abelisaurus)
       const skullW = isRex ? 0.66 : isAbelisaur ? 0.52 : isTromero ? 0.48 : 0.5;
       const skullH = isRex ? 0.62 : isAbelisaur ? 0.56 : isTromero ? 0.46 : 0.48;
       const snoutL = isRex ? 0.84 : isAbelisaur ? 0.46 : isTromero ? 0.76 : 0.78;
+      const maxillaW = skullW * (isAbelisaur ? 0.82 : 0.72);
 
       // Cranium & cheek masseter muscles
       this.addBox(head, skullW, skullH, isAbelisaur ? 0.52 : 0.58, [0, 0.06, 0.24], [0, 0, 0], m.skinMat);
@@ -1717,9 +1808,13 @@ export class DetailedCreatureBuilder {
         this.addBox(head, skullW * 0.22, skullH * 0.56, 0.38, [side * skullW * 0.5, -0.06, 0.16], [0, 0, 0], m.accentMat);
       }
       // Sculpted Upper Maxilla / Snout + Nasal Ridge + Rounded Premaxilla Tip
-      this.addBox(head, skullW * (isAbelisaur ? 0.82 : 0.72), skullH * (isAbelisaur ? 0.86 : 0.66), snoutL, [0, isAbelisaur ? 0.02 : 0.04, 0.44 + snoutL * 0.42], [isAbelisaur ? 0.12 : 0.05, 0, 0], m.skinMat);
+      this.addBox(head, maxillaW, skullH * (isAbelisaur ? 0.86 : 0.66), snoutL, [0, isAbelisaur ? 0.02 : 0.04, 0.44 + snoutL * 0.42], [isAbelisaur ? 0.12 : 0.05, 0, 0], m.skinMat);
       this.addBox(head, skullW * (isAbelisaur ? 0.56 : 0.44), skullH * (isAbelisaur ? 0.28 : 0.24), snoutL * 0.92, [0, skullH * 0.44, 0.42 + snoutL * 0.4], [0.1, 0, 0], m.accentMat);
       this.addBox(head, skullW * (isAbelisaur ? 0.72 : 0.58), skullH * (isAbelisaur ? 0.74 : 0.54), 0.22, [0, -0.02, 0.46 + snoutL * 0.9], [0.18, 0, 0], m.skinMat);
+      // Scaly extra-oral maxillary lips enclosing resting ziphodont teeth
+      for (const side of [-1, 1]) {
+        this.addBox(head, 0.055, 0.095, snoutL * 1.04, [side * (maxillaW * 0.48), -skullH * 0.23, 0.44 + snoutL * 0.44], [0.05, 0, 0], m.skinMat);
+      }
 
       // Lacrimal Brow Crests embedded flush into skull cranium
       // Tromerosaurus: distinct forward-pointing "Lonely Mountain" lacrimal eye-horns!
@@ -1787,36 +1882,40 @@ export class DetailedCreatureBuilder {
         }
       }
 
-      // Pixel-Grid Eyes
-      this.addPixelEyes(head, skullW * 0.5, 0.14, 0.38, 0.11, m.eyeMat, m.accentMat, m.darkMat);
+      // Pixel-Grid Eyes (with dark bandit mask on agile open-floodplain taxa)
+      this.addPixelEyes(head, skullW * 0.5, 0.14, 0.38, 0.11, m.eyeMat, m.accentMat, m.darkMat, hasBanditMask);
 
-      // Crisp Individual White Upper Tooth Cubes!
+      // Medially recessed tooth cubes enclosed behind extra-oral lips when jaws rest closed
       this.addToothRow(
         head,
         isRex ? 7 : 6,
-        skullW * 0.31,
-        -skullH * 0.27,
+        skullW * 0.24,
+        -skullH * 0.24,
         0.54,
-        0.48 + snoutL * 0.88,
-        0.048,
-        isRex ? 0.14 : 0.11,
+        0.48 + snoutL * 0.86,
+        0.042,
+        isRex ? 0.082 : 0.065,
         true,
         m.teethMat
       );
 
-      // Hinged Lower Jaw + Lower Tooth Row (extra deep lower jaw on Bistahieversor!)
+      // Hinged Lower Jaw + Scaly Lower Lip Margin + Recessed Lower Tooth Row
       const jaw = this.makeBone(bones, 'jaw', head, [0, -skullH * 0.28, 0.22], [0.06, 0, 0]);
+      const dentaryW = skullW * 0.58;
       this.addBox(jaw, skullW * 0.72, skullH * (isBistahi ? 0.46 : 0.36), 0.42, [0, -0.06, 0.2], [0, 0, 0], m.skinMat);
-      this.addBox(jaw, skullW * 0.58, skullH * (isBistahi ? 0.36 : 0.28), snoutL * 0.94, [0, -0.06, 0.36 + snoutL * 0.44], [0, 0, 0], m.bellyMat);
+      this.addBox(jaw, dentaryW, skullH * (isBistahi ? 0.36 : 0.28), snoutL * 0.94, [0, -0.06, 0.36 + snoutL * 0.44], [0, 0, 0], m.bellyMat);
+      for (const side of [-1, 1]) {
+        this.addBox(jaw, 0.048, 0.075, snoutL * 0.94, [side * (dentaryW * 0.47), 0.015, 0.36 + snoutL * 0.44], [0, 0, 0], m.skinMat);
+      }
       this.addToothRow(
         jaw,
         5,
-        skullW * 0.24,
-        0.06,
+        skullW * 0.19,
+        0.04,
         0.38,
-        0.36 + snoutL * 0.82,
-        0.042,
-        0.09,
+        0.36 + snoutL * 0.80,
+        0.036,
+        0.056,
         false,
         m.teethMat
       );
@@ -1845,18 +1944,18 @@ export class DetailedCreatureBuilder {
       arm.add(forearm);
       this.addBox(forearm, isAbelisaur || isAlvarezsaur ? 0.065 : isBalaur ? 0.12 : 0.1, fLen, isAbelisaur || isAlvarezsaur ? 0.075 : isBalaur ? 0.13 : 0.11, [0, -fLen * 0.45, 0], [0, 0, 0], m.skinMat);
 
-      // Feathered wing-vane cuboids on Ornithomimus, Oviraptorosaurs, Beipiaosaurus & Dromaeosaurids!
-      if (isOstrich || isDromaeo || isOviraptorosaur || isBeipiao) {
-        const vaneCount = isBalaur ? 3 : 4;
+      // Shafted forelimb wing feathers on ADULT Ornithomimus/Ostrich-mimics (juveniles stay downy/wingless!) plus Dromaeosaurids, Oviraptorosaurs & Beipiaosaurus
+      if ((isOstrich && !isJuvenile) || isDromaeo || isOviraptorosaur || isBeipiao) {
+        const vaneCount = isBalaur ? 3 : isOstrich ? 5 : 4;
         for (let f = 0; f < vaneCount; f++) {
           this.addBox(
             forearm,
             0.045,
-            fLen * (isBalaur ? 0.48 : isCitipati ? 0.64 : 0.56),
-            isAchillobator ? 0.28 : isBalaur ? 0.18 : isCitipati ? 0.30 : isDromaeo || isOviraptorosaur || isBeipiao ? 0.24 : 0.26,
-            [side * 0.02, -fLen * (0.2 + f * (isBalaur ? 0.26 : 0.22)), isBalaur ? -0.10 : -0.13],
+            fLen * (isBalaur ? 0.48 : isCitipati || isOstrich ? 0.62 : 0.56),
+            isAchillobator ? 0.28 : isBalaur ? 0.18 : isCitipati || isOstrich ? 0.28 : isDromaeo || isOviraptorosaur || isBeipiao ? 0.24 : 0.26,
+            [side * 0.02, -fLen * (0.18 + f * (isBalaur ? 0.26 : isOstrich ? 0.19 : 0.22)), isBalaur ? -0.10 : -0.13],
             [0.12, 0, 0],
-            (isAchillobator || isAdasaurus || isBalaur || isOviraptorosaur || isBeipiao) && f % 2 === 1 ? m.secondaryMat : m.accentMat
+            (isAchillobator || isAdasaurus || isBalaur || isOviraptorosaur || isBeipiao || isOstrich) && f % 2 === 1 ? m.secondaryMat : m.accentMat
           );
         }
       }
@@ -2190,19 +2289,33 @@ export class DetailedCreatureBuilder {
       // BRACHYLOPHOSAURUS CANADENSIS: Iconic flat paddle-shaped bony crest swept backward flat over skull roof!
       this.addBox(head, 0.38, 0.075, 0.68, [0, 0.26, 0.16], [-0.04, 0, 0], m.plateCrestMat);
       this.addBox(head, 0.42, 0.06, 0.34, [0, 0.27, -0.10], [-0.06, 0, 0], m.secondaryMat);
-    } else if (isEdmonto) {
-      // EDMONTOSAURUS: Fleshy stepped cranial comb rooted flush into cranium top
-      this.addBox(head, 0.16, 0.22, 0.38, [0, 0.24, 0.22], [-0.1, 0, 0], m.plateCrestMat);
-      this.addBox(head, 0.13, 0.15, 0.26, [0, 0.36, 0.14], [-0.18, 0, 0], m.accentMat);
+    }
+    if (isEdmonto) {
+      // 2025 EDMONTOSAURUS SOFT-TISSUE RECONSTRUCTION:
+      // Fleshy midline dorsal crest running continuously from cranium across neck, back, and rump!
+      this.addBox(head, 0.16, 0.22, 0.42, [0, 0.24, 0.22], [-0.1, 0, 0], m.plateCrestMat);
+      this.addBox(head, 0.13, 0.16, 0.28, [0, 0.36, 0.12], [-0.18, 0, 0], m.accentMat);
+      this.addBox(n4, 0.11, 0.18, 0.40, [0, 0.24, 0.14], [0, 0, 0], m.plateCrestMat);
+      this.addBox(n3, 0.11, 0.18, 0.48, [0, 0.26, 0.16], [0, 0, 0], m.plateCrestMat);
+      this.addBox(n2, 0.12, 0.20, 0.52, [0, 0.29, 0.18], [0, 0, 0], m.plateCrestMat);
+      this.addBox(n1, 0.13, 0.21, 0.56, [0, 0.33, 0.20], [0, 0, 0], m.plateCrestMat);
+      for (let i = 0; i < 6; i++) {
+        const zP = 0.16 + i * 0.26;
+        const yP = 0.52 - i * 0.03;
+        this.addBox(chest, 0.13, 0.22, 0.26, [0, yP, zP], [0.06, 0, 0], i % 2 === 0 ? m.plateCrestMat : m.accentMat);
+      }
+      this.addBox(pelvis, 0.13, 0.22, 0.96, [0, 0.64, 0.0], [0, 0, 0], m.plateCrestMat);
     }
 
-    // 4-Segment Digitigrade Hind Legs + Facultative Forelegs (visibly slender shoulders & thin forelimbs on Adynomosaurus!)
+    // 4-Segment Digitigrade Hind Legs + Facultative Forelegs (2025 Edmontosaurus hind hooves & inward-facing hadrosaur palms!)
+    const isTrueHadrosaur = !isPolarBiped;
     const hindDims: LegDims = {
       thighW: isAdynomo ? 0.34 : 0.38, thighH: 0.86, thighD: isAdynomo ? 0.52 : 0.58,
       shinW: isAdynomo ? 0.22 : 0.25, shinH: 0.74, shinD: isAdynomo ? 0.28 : 0.32,
       ankleW: isAdynomo ? 0.17 : 0.19, ankleH: 0.48, ankleD: 0.22,
       footW: isAdynomo ? 0.38 : 0.42, footH: 0.16, footD: 0.5,
       clawLen: 0.14,
+      hasHooves: isEdmonto || isTrueHadrosaur,
     };
     const foreDims = isAdynomo
       ? {
@@ -2211,6 +2324,7 @@ export class DetailedCreatureBuilder {
           footW: 0.15, footH: 0.11, footD: 0.17,
           clawLen: 0.07,
           hasThumbHoof: false,
+          inwardPalms: true,
         }
       : {
           upperW: 0.24, upperH: 0.62, upperD: 0.28,
@@ -2218,13 +2332,15 @@ export class DetailedCreatureBuilder {
           footW: 0.24, footH: 0.14, footD: 0.24,
           clawLen: 0.1,
           hasThumbHoof: isEdmonto || Boolean(species.traits.thumbSpike),
+          inwardPalms: isTrueHadrosaur,
+          hasHooves: isEdmonto || isTrueHadrosaur,
         };
     for (const side of [-1, 1] as const) {
       this.addDigitigradeHindLeg(bones, pelvis, side, [side * (isAdynomo ? 0.38 : 0.45), -0.06, -0.04], hindDims, m.skinMat, m.accentMat, m.clawMat, 'thigh');
       this.addQuadrupedForeleg(bones, chest, side, [side * (isAdynomo ? 0.33 : 0.44), -0.22, 1.28], foreDims, m.skinMat, m.accentMat, m.clawMat);
     }
 
-    // Deep Flat-Sided Tail (extra-long ~3x body-length balanced whip tail on Leaellynasaura!)
+    // Deep Flat-Sided Tail (extra-long ~3x body-length balanced whip tail on Leaellynasaura; midline tail spikes on Edmontosaurus!)
     const tailGroups = this.addTailChain(
       bones,
       pelvis,
@@ -2246,13 +2362,25 @@ export class DetailedCreatureBuilder {
               : [0.86, 0.84, 0.8, 0.76, 0.72],
             pitches: [-0.04, 0.01, 0.03, 0.02, 0.02],
             taper: 0.18,
-            dorsalRidge: true,
+            dorsalRidge: !isEdmonto,
           },
       m.skinMat,
       m.bellyMat,
       m.accentMat,
       m.hornMat
     );
+    if (isEdmonto) {
+      // Interlocking keratinized midline dorsal tail spikes & osteoderm ridge (2025 Edmontosaurus mummy anatomy!)
+      for (let t = 0; t < tailGroups.length; t++) {
+        const tg = tailGroups[t];
+        const segScale = 1.0 - t * 0.15;
+        for (let s = 0; s < 3; s++) {
+          const tz = -0.18 - s * 0.25;
+          const spH = (0.18 - s * 0.015) * segScale;
+          this.addBox(tg, 0.08 * segScale, spH, 0.16 * segScale, [0, 0.42 * segScale + spH * 0.4, tz], [-0.22, 0, 0], m.hornMat);
+        }
+      }
+    }
     if (isLeaellyn && tailGroups[4]) {
       // Extra slender whip-tail extension rooted on tail_05 (strict BoxGeometry)
       this.addBox(tailGroups[4], 0.055, 0.07, 0.88, [0, 0, -1.58], [0, 0, 0], m.skinMat);
@@ -9564,14 +9692,23 @@ export class DetailedCreatureBuilder {
     // Long narrow crocodile-like upper snout with notched premaxilla tip
     this.addBox(head, 0.26, 0.24, 1.24, [0, 0.02, 1.04], [0.03, 0, 0], m.skinMat);
     this.addBox(head, 0.14, 0.12, 1.12, [0, 0.16, 1.00], [0.04, 0, 0], m.secondaryMat);
+    // Posterior extra-oral scaly lip margin (z: 0.48..1.20), leaving anterior terminal rosette fish teeth slightly exposed!
+    for (const side of [-1, 1]) {
+      this.addBox(head, 0.034, 0.068, 0.72, [side * 0.132, -0.10, 0.84], [0.03, 0, 0], m.skinMat);
+    }
     // Swollen fish-grabbing terminal snout rosette + nostrils
     this.addBox(head, 0.32, 0.26, 0.30, [0, -0.02, 1.72], [0.10, 0, 0], m.skinMat);
-    this.addToothRow(head, 8, 0.12, -0.10, 0.54, 1.82, 0.028, 0.095, true, m.teethMat);
+    // Posterior teeth concealed by scaly lips; anterior conical rosette teeth remain slightly exposed
+    this.addToothRow(head, 5, 0.095, -0.09, 0.54, 1.20, 0.024, 0.062, true, m.teethMat);
+    this.addToothRow(head, 3, 0.125, -0.10, 1.32, 1.82, 0.030, 0.102, true, m.teethMat);
 
     const jaw = this.makeBone(bones, 'jaw', head, [0, -0.14, 0.24], [0, 0, 0]);
     this.addBox(jaw, 0.40, 0.16, 0.56, [0, -0.05, 0.24], [0, 0, 0], m.skinMat);
     this.addBox(jaw, 0.24, 0.14, 1.32, [0, -0.05, 0.96], [0, 0, 0], m.bellyMat);
-    this.addToothRow(jaw, 7, 0.10, 0.04, 0.34, 1.56, 0.024, 0.08, false, m.teethMat);
+    for (const side of [-1, 1]) {
+      this.addBox(jaw, 0.030, 0.052, 0.74, [side * 0.118, 0.015, 0.68], [0, 0, 0], m.skinMat);
+    }
+    this.addToothRow(jaw, 7, 0.088, 0.03, 0.34, 1.56, 0.022, 0.068, false, m.teethMat);
 
     // Muscular clawed 3-fingered fishing forelimbs
     for (const side of [-1, 1] as const) {
@@ -9695,22 +9832,28 @@ export class DetailedCreatureBuilder {
       // Heavy sculpted rugose carnosaur brow ridges above eyes
       this.addBox(head, 0.16, 0.16, 0.44, [side * 0.24, 0.40, 0.38], [0.10, side * 0.08, -side * 0.12], m.accentMat);
     }
-    this.addPixelEyes(head, 0.29, 0.20, 0.42, 0.095, m.eyeMat, m.accentMat, m.darkMat);
+    this.addPixelEyes(head, 0.29, 0.20, 0.42, 0.095, m.eyeMat, m.accentMat, m.darkMat, species.id === 'carcharodontosaurus' || isAcro);
     // Tall laterally-compressed shark-toothed upper snout + nasal rugosities
     this.addBox(head, 0.40, 0.48, 0.94, [0, 0.04, 0.90], [0.06, 0, 0], m.skinMat);
     this.addBox(head, 0.24, 0.18, 0.82, [0, 0.30, 0.86], [0.08, 0, 0], m.accentMat);
     this.addBox(head, 0.34, 0.42, 0.24, [0, 0.00, 1.38], [0.12, 0, 0], m.skinMat);
-    // Large serrated shark-blade teeth lining the jaws!
-    this.addToothRow(head, 7, 0.17, -0.22, 0.46, 1.38, 0.042, 0.145, true, m.teethMat);
+    // Scaly extra-oral maxillary lips enclosing resting ziphodont shark-blade teeth
+    for (const side of [-1, 1]) {
+      this.addBox(head, 0.048, 0.085, 0.96, [side * 0.195, -0.20, 0.92], [0.06, 0, 0], m.skinMat);
+    }
+    this.addToothRow(head, 7, 0.135, -0.19, 0.46, 1.36, 0.036, 0.082, true, m.teethMat);
 
     const jaw = this.makeBone(bones, 'jaw', head, [0, -0.24, 0.22], [0.02, 0, 0]);
     this.addBox(jaw, 0.46, 0.20, 0.56, [0, -0.06, 0.24], [0, 0, 0], m.skinMat);
     this.addBox(jaw, 0.34, 0.19, 0.92, [0, -0.06, 0.74], [0, 0, 0], m.bellyMat);
+    for (const side of [-1, 1]) {
+      this.addBox(jaw, 0.042, 0.068, 0.88, [side * 0.165, 0.015, 0.74], [0, 0, 0], m.skinMat);
+    }
     if (isGiga) {
       // Signature downward-jutting Giganotosaurus bony chin keel!
       this.addBox(jaw, 0.26, 0.18, 0.24, [0, -0.18, 1.06], [0.16, 0, 0], m.accentMat);
     }
-    this.addToothRow(jaw, 6, 0.14, 0.04, 0.32, 1.14, 0.036, 0.12, false, m.teethMat);
+    this.addToothRow(jaw, 6, 0.115, 0.03, 0.32, 1.12, 0.030, 0.068, false, m.teethMat);
 
     for (const side of [-1, 1] as const) {
       this.addTheropodArm(bones, chest, side, [side * 0.48, -0.22, 1.18], false, m.skinMat, m.accentMat, m.clawMat);
@@ -10445,12 +10588,19 @@ export class DetailedCreatureBuilder {
       this.addBox(head, 0.09, 0.12, 0.24, [side * 0.15, 0.18, 0.42], [-0.12, side * 0.08, -side * 0.12], m.accentMat);
     }
     this.addPixelEyes(head, skullW * 0.48, 0.12, 0.36, 0.095, m.eyeMat, m.accentMat, m.darkMat);
-    this.addToothRow(head, 7, skullW * 0.28, -skullH * 0.24, 0.48, 0.46 + snoutL * 0.90, 0.038, 0.105, true, m.teethMat);
+    // Extra-oral scaly lip margin enclosing resting ziphodont teeth
+    for (const side of [-1, 1]) {
+      this.addBox(head, 0.038, 0.065, snoutL * 0.94, [side * (skullW * 0.32), -skullH * 0.22, 0.46 + snoutL * 0.44], [0.05, 0, 0], m.skinMat);
+    }
+    this.addToothRow(head, 7, skullW * 0.21, -skullH * 0.21, 0.48, 0.46 + snoutL * 0.88, 0.032, 0.062, true, m.teethMat);
 
     const jaw = this.makeBone(bones, 'jaw', head, [0, -skullH * 0.26, 0.20], [0.04, 0, 0]);
     this.addBox(jaw, skullW * 0.64, skullH * 0.32, 0.40, [0, -0.05, 0.18], [0, 0, 0], m.skinMat);
     this.addBox(jaw, skullW * 0.52, skullH * 0.25, snoutL * 0.94, [0, -0.05, 0.34 + snoutL * 0.44], [0, 0, 0], m.bellyMat);
-    this.addToothRow(jaw, 6, skullW * 0.22, 0.05, 0.34, 0.34 + snoutL * 0.84, 0.032, 0.085, false, m.teethMat);
+    for (const side of [-1, 1]) {
+      this.addBox(jaw, 0.034, 0.054, snoutL * 0.88, [side * (skullW * 0.25), 0.015, 0.34 + snoutL * 0.42], [0, 0, 0], m.skinMat);
+    }
+    this.addToothRow(jaw, 6, skullW * 0.17, 0.035, 0.34, 0.34 + snoutL * 0.82, 0.028, 0.050, false, m.teethMat);
 
     // SIGNATURE ENLARGED MUSCULAR FOREARMS + GIANT CURVED MANUAL CLAWS!
     for (const side of [-1, 1] as const) {

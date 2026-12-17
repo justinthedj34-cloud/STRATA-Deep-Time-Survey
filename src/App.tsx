@@ -1,8 +1,7 @@
 import React, { useState, useRef, Suspense, lazy } from 'react';
 import * as THREE from 'three';
 import { TitleScreen } from './components/TitleScreen';
-import {
-  GameCanvas,
+import type {
   ScannerLockInfo,
   ThermalStatus,
   ActiveToolId,
@@ -128,6 +127,8 @@ import {
   saveUnlockedMuseumSpecimens,
   MuseumSpecimenRecord,
 } from './data/museumSpecimens';
+import { SPECIES_CATALOG } from './data/speciesCatalog';
+import type { ExpeditionSheetExportData } from './engine/GoogleSheetsService';
 import { Plane } from 'lucide-react';
 
 // Lazy-loaded heavy UI modals with Suspense for zero idle RAM
@@ -154,6 +155,10 @@ const PaleoEarthModal = lazy(() =>
 );
 const FieldStorageModal = lazy(() =>
   import('./components/FieldStorageModal').then(m => ({ default: m.FieldStorageModal }))
+);
+const preloadGameCanvas = () => import('./components/GameCanvas');
+const GameCanvas = lazy(() =>
+  preloadGameCanvas().then(m => ({ default: m.GameCanvas }))
 );
 const MultiplayerModal = lazy(() =>
   import('./components/MultiplayerModal').then(m => ({ default: m.MultiplayerModal }))
@@ -794,7 +799,28 @@ export default function App() {
     return id;
   }, []);
   React.useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(() => {
+        void preloadGameCanvas();
+      }, { timeout: 1200 });
+    } else {
+      timerId = window.setTimeout(() => {
+        void preloadGameCanvas();
+      }, 150);
+    }
     return () => {
+      if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
       clearTransitionTimers();
     };
   }, [clearTransitionTimers]);
@@ -1023,6 +1049,11 @@ export default function App() {
       ivory_tusk_shards: craftingSystemRef.current?.inventory.ivory_tusk_shards ?? 0,
       chitin_shell: craftingSystemRef.current?.inventory.chitin_shell ?? 0,
       venom_gland: craftingSystemRef.current?.inventory.venom_gland ?? 0,
+      redwood_heartwood: craftingSystemRef.current?.inventory.redwood_heartwood ?? 0,
+      larch_polar_timber: craftingSystemRef.current?.inventory.larch_polar_timber ?? 0,
+      cedar_shingle_bark: craftingSystemRef.current?.inventory.cedar_shingle_bark ?? 0,
+      ginkgo_nut_oil: craftingSystemRef.current?.inventory.ginkgo_nut_oil ?? 0,
+      czekanowskia_thatch: craftingSystemRef.current?.inventory.czekanowskia_thatch ?? 0,
     };
     const wInv: WeaponInventoryState = snap?.weaponInventory ?? hudData.weaponInventory ?? {
       woodSpears: 1,
@@ -1219,6 +1250,11 @@ export default function App() {
         ivory_tusk_shards: cRes.ivory_tusk_shards ?? 0,
         chitin_shell: cRes.chitin_shell ?? 0,
         venom_gland: cRes.venom_gland ?? 0,
+        redwood_heartwood: cRes.redwood_heartwood ?? 0,
+        larch_polar_timber: cRes.larch_polar_timber ?? 0,
+        cedar_shingle_bark: cRes.cedar_shingle_bark ?? 0,
+        ginkgo_nut_oil: cRes.ginkgo_nut_oil ?? 0,
+        czekanowskia_thatch: cRes.czekanowskia_thatch ?? 0,
       },
       weaponInventory: payload.weapons,
       vehicles: payload.vehiclesByRegion[destRegion],
@@ -1392,6 +1428,133 @@ export default function App() {
     return {
       fileName: `strata_save_${slug}.json`,
       json: JSON.stringify(payload, null, 2),
+    };
+  };
+
+  const handleBuildExpeditionSheetData = (): ExpeditionSheetExportData | null => {
+    const payload =
+      performSaveToSlot('autosave', true) ??
+      SaveManager.readSlot('autosave') ??
+      SaveManager.readSlot('slot_1');
+
+    const activeRegionId = payload?.world.activeRegion ?? getActiveRegion();
+    const spec = getEraWorldSpec(activeRegionId);
+    const timestamp = new Date().toISOString();
+    const cal = WorldCalendar.getDate();
+    const formattedDate = payload?.world.formattedDate ?? cal.formattedDate;
+    const formattedClock = payload?.world.formattedClock ?? cal.formattedClock;
+    const totalDays = payload?.world.totalDays ?? cal.totalDays;
+
+    const scannedIds = payload?.fieldGuide.scannedSpeciesIds ?? Array.from(scannedSpeciesIds);
+    const speciesLookup = new Map<string, Species>();
+    for (const sp of SPECIES_CATALOG) {
+      speciesLookup.set(sp.id, sp);
+    }
+
+    const totalBuildings = payload
+      ? Object.values(payload.buildingsByRegion).reduce(
+          (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+          0
+        )
+      : 0;
+    const sanctuaryCount = payload?.sanctuaryAnimals.length ?? 0;
+    const gateCapturedCount = payload?.gateCaptured.length ?? 0;
+    const museumCount = payload?.fieldGuide.museumSpecimens
+      ? Object.keys(payload.fieldGuide.museumSpecimens).length
+      : Object.keys(unlockedMuseumSpecimens).length;
+    const xpVal = payload?.player.xp ?? 0;
+    const healthStr = payload
+      ? `${Math.round(payload.player.health)} / ${Math.round(payload.player.maxHealth)}`
+      : '—';
+    const staminaStr = payload
+      ? `${Math.round(payload.player.stamina)} / ${Math.round(payload.player.maxStamina)}`
+      : '—';
+
+    const summaryRows: string[][] = [
+      ['Metric', 'Value', 'Notes'],
+      ['Exported At (UTC)', timestamp, 'Live STRATA Expedition Snapshot'],
+      ['Active Expedition Site', spec.name, spec.shortName],
+      ['Geological Era', spec.ageMaLabel, spec.eraCategory],
+      ['Expedition Calendar', formattedDate, `Day ${totalDays} · ${formattedClock}`],
+      ['Explorer XP', String(xpVal), 'Cumulative field research XP'],
+      ['Health / Stamina', healthStr, `Stamina: ${staminaStr}`],
+      ['Scanned Species', String(scannedIds.length), `Out of ${SPECIES_CATALOG.length} cataloged`],
+      ['Museum Specimens', String(museumCount), 'Unlocked fossil gallery pieces'],
+      ['Placed Base Structures', String(totalBuildings), 'Across all expedition regions'],
+      ['Gate Manifest Specimens', String(gateCapturedCount), 'Ready for Costa Rica transfer'],
+      ['Costa Rica Sanctuary Animals', String(sanctuaryCount), 'Living sanctuary residents'],
+    ];
+
+    const speciesRows: string[][] = [
+      ['Species Name', 'Scientific Name', 'Time Period', 'Clade', 'Diet', 'Length (m)', 'Formation'],
+      ...scannedIds.map((id) => {
+        const sp = speciesLookup.get(id);
+        if (!sp) {
+          return [id, '—', '—', '—', '—', '—', '—'];
+        }
+        return [
+          sp.name,
+          sp.scientificName,
+          sp.timePeriod,
+          sp.clade,
+          sp.diet,
+          String(sp.lengthMeters),
+          sp.formation,
+        ];
+      }),
+    ];
+
+    const resourceEntries = Object.entries(
+      payload?.craftingResources ?? {}
+    ).filter(([, qty]) => typeof qty === 'number' && qty > 0);
+    const kitEntries = Object.entries(payload?.craftedKits ?? {}).filter(
+      ([, qty]) => typeof qty === 'number' && qty > 0
+    );
+
+    const inventoryRows: string[][] = [
+      ['Category', 'Item ID', 'Quantity'],
+      ...resourceEntries
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([itemId, qty]) => ['Resource', itemId, String(qty)]),
+      ...kitEntries
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([kitId, qty]) => ['Crafted Kit', kitId, String(qty)]),
+    ];
+
+    const snapshotHeader: string[] = [
+      'Timestamp (UTC)',
+      'Expedition Site',
+      'Era',
+      'In-Game Date',
+      'Clock',
+      'XP',
+      'Scanned Species',
+      'Base Structures',
+      'Sanctuary Animals',
+    ];
+
+    const snapshotRow: string[] = [
+      timestamp,
+      spec.name,
+      spec.ageMaLabel,
+      formattedDate,
+      formattedClock,
+      String(xpVal),
+      String(scannedIds.length),
+      String(totalBuildings),
+      String(sanctuaryCount),
+    ];
+
+    return {
+      spreadsheetTitle: `STRATA Expedition Logbook — ${spec.shortName}`,
+      regionLabel: spec.name,
+      eraLabel: spec.ageMaLabel,
+      expeditionDate: `${formattedDate} (${formattedClock})`,
+      summaryRows,
+      speciesRows,
+      inventoryRows,
+      snapshotHeader,
+      snapshotRow,
     };
   };
 
@@ -2430,121 +2593,123 @@ export default function App() {
         );
       })()}
 
-      {/* Main 3D WebGL Canvas (keyed by activeRegion, sector & saveLoadVersion so old chunks dispose cleanly before streaming new DEM) */}
-      <GameCanvas
-        key={`${activeRegion}_${activeAlbertaHorizon}_${eromangaSlice}_${zealandiaSlice}_${laramidiaSlice}_${isRealDemRegion(activeRegion) ? realSectorVersion : 0}_${saveLoadVersion}`}
-        activeRegion={activeRegion}
-        graphicsQuality={graphicsQuality}
-        isTitleMode={!isPlaying}
-        isSimulationPaused={isSimulationPaused}
-        mouseSensitivity={mouseSensitivity}
-        invertY={invertY}
-        renderDistance={renderDistance}
-        shadowsEnabled={shadowsEnabled}
-        highDpr={highDpr}
-        splitScreenEnabled={splitScreenEnabled}
-        spawnMode={spawnMode}
-        climateSource={climateSource}
-        paleoSeason={paleoSeason}
-        weatherPreset={weatherPreset}
-        seasonMode={seasonMode}
-        activeBeaconLocality={activeBeacon}
-        onUpdateHUD={handleUpdateHud}
-        survivalSystem={survivalSystem}
-        craftingSystemRef={craftingSystemRef}
-        smartSpawnerRef={smartSpawnerRef}
-        buildControlRef={buildControlRef}
-        playerPoseRef={playerPoseRef}
-        isPlayerSwimmingRef={isPlayerSwimmingRef}
-        rescueFnRef={rescueFnRef}
-        restHealFnRef={restHealFnRef}
-        onOpenRestModal={() => {
-          closeAllModals();
-          setIsRestOpen(true);
-        }}
-        onOpenGateModal={() => {
-          closeAllModals();
-          setIsGateOpen(true);
-        }}
-        onOpenChestModal={() => {
-          closeAllModals();
-          setContainerModalMode('chest');
-          setModalTick(t => t + 1);
-        }}
-        onOpenFieldStorage={(pieceId) => {
-          closeAllModals();
-          setFieldStoragePieceId(pieceId);
-          setModalTick(t => t + 1);
-        }}
-        onCloseFieldStorage={() => {
-          setFieldStoragePieceId(null);
-        }}
-        onBuildStateChanged={scheduleBuildAutosave}
-        onOpenVehicleTrunkModal={() => {
-          closeAllModals();
-          setContainerModalMode('trunk');
-          setModalTick(t => t + 1);
-        }}
-        onOpenCampfireModal={() => {
-          closeAllModals();
-          setIsCampfireOpen(true);
-          setModalTick(t => t + 1);
-        }}
-        onOpenTrophyPedestalModal={(pieceId, currentTrophy) => {
-          closeAllModals();
-          setTrophyPedestalModal({ pieceId, currentTrophy });
-          setModalTick(t => t + 1);
-        }}
-        onOutpostsChanged={setPlayerOutposts}
-        onQuestCompleted={handleQuestCompleted}
-        onSpecimenCaptured={handleSpecimenCaptured}
-        onPlayerKnockedOut={(info) => {
-          closeAllModals();
-          setKnockedOutInfo(info);
-        }}
-        scannedSpeciesIds={scannedSpeciesIds}
-        onSpeciesScanned={handleSpeciesScanned}
-        onFloraScanned={handleFloraScanned}
-        onBurrowEcologyLogged={() => setBurrowEcologyLogged(true)}
-        observedBehaviorNotes={observedBehaviorNotes}
-        onBehaviorNoteObserved={handleBehaviorNoteObserved}
-        discoveredPermianEras={discoveredPermianEras}
-        onDiscoverPermianEra={handleDiscoverPermianEra}
-        onSamplePermianFossil={handleSamplePermianFossil}
-        discoveredAlbertaEras={discoveredAlbertaEras}
-        onDiscoverAlbertaEra={handleDiscoverAlbertaEra}
-        onSampleAlbertaFossil={handleSampleAlbertaFossil}
-        discoveredIceAgeZones={discoveredIceAgeZones}
-        onDiscoverIceAgeZone={handleDiscoverIceAgeZone}
-        onSampleIceAgeFossil={handleSampleIceAgeFossil}
-        discoveredKemKemZones={discoveredKemKemZones}
-        onDiscoverKemKemZone={handleDiscoverKemKemZone}
-        onSampleKemKemFossil={handleSampleKemKemFossil}
-        onSamplePaleoOutcrop={handleSamplePaleoOutcrop}
-        initialRestorePayload={pendingRestore}
-        initialSpawnTarget={initialSpawnTarget}
-        onOpenMapFallback={() => {
-          setIsPlaying(true);
-          setIsMapOpen(true);
-        }}
-        onPhotoModeChange={(active, fov, timeScale, watermark) => {
-          setIsPhotoMode(active);
-          setPhotoFov(fov);
-          if (timeScale !== undefined) setPhotoTimeScale(timeScale);
-          if (watermark !== undefined) setPhotoWatermark(watermark);
-        }}
-        onMuseumSpecimenUnlocked={handleMuseumSpecimenUnlocked}
-        onHeadlampChange={setHeadlampOn}
-        touchInputRef={touchInputRef}
-        onPauseRequest={() => {
-          if (document.pointerLockElement) document.exitPointerLock?.();
-          setIsPauseMenuOpen(true);
-        }}
-        onOpenMapRequest={() => {
-          if (document.pointerLockElement) document.exitPointerLock?.();
-          setIsMapOpen(true);
-        }}
-      />
+      {/* Main 3D WebGL Canvas (lazy-loaded with Suspense + preloaded in background for faster Title Screen boot) */}
+      <Suspense fallback={null}>
+        <GameCanvas
+          key={`${activeRegion}_${activeAlbertaHorizon}_${eromangaSlice}_${zealandiaSlice}_${laramidiaSlice}_${isRealDemRegion(activeRegion) ? realSectorVersion : 0}_${saveLoadVersion}`}
+          activeRegion={activeRegion}
+          graphicsQuality={graphicsQuality}
+          isTitleMode={!isPlaying}
+          isSimulationPaused={isSimulationPaused}
+          mouseSensitivity={mouseSensitivity}
+          invertY={invertY}
+          renderDistance={renderDistance}
+          shadowsEnabled={shadowsEnabled}
+          highDpr={highDpr}
+          splitScreenEnabled={splitScreenEnabled}
+          spawnMode={spawnMode}
+          climateSource={climateSource}
+          paleoSeason={paleoSeason}
+          weatherPreset={weatherPreset}
+          seasonMode={seasonMode}
+          activeBeaconLocality={activeBeacon}
+          onUpdateHUD={handleUpdateHud}
+          survivalSystem={survivalSystem}
+          craftingSystemRef={craftingSystemRef}
+          smartSpawnerRef={smartSpawnerRef}
+          buildControlRef={buildControlRef}
+          playerPoseRef={playerPoseRef}
+          isPlayerSwimmingRef={isPlayerSwimmingRef}
+          rescueFnRef={rescueFnRef}
+          restHealFnRef={restHealFnRef}
+          onOpenRestModal={() => {
+            closeAllModals();
+            setIsRestOpen(true);
+          }}
+          onOpenGateModal={() => {
+            closeAllModals();
+            setIsGateOpen(true);
+          }}
+          onOpenChestModal={() => {
+            closeAllModals();
+            setContainerModalMode('chest');
+            setModalTick(t => t + 1);
+          }}
+          onOpenFieldStorage={(pieceId) => {
+            closeAllModals();
+            setFieldStoragePieceId(pieceId);
+            setModalTick(t => t + 1);
+          }}
+          onCloseFieldStorage={() => {
+            setFieldStoragePieceId(null);
+          }}
+          onBuildStateChanged={scheduleBuildAutosave}
+          onOpenVehicleTrunkModal={() => {
+            closeAllModals();
+            setContainerModalMode('trunk');
+            setModalTick(t => t + 1);
+          }}
+          onOpenCampfireModal={() => {
+            closeAllModals();
+            setIsCampfireOpen(true);
+            setModalTick(t => t + 1);
+          }}
+          onOpenTrophyPedestalModal={(pieceId, currentTrophy) => {
+            closeAllModals();
+            setTrophyPedestalModal({ pieceId, currentTrophy });
+            setModalTick(t => t + 1);
+          }}
+          onOutpostsChanged={setPlayerOutposts}
+          onQuestCompleted={handleQuestCompleted}
+          onSpecimenCaptured={handleSpecimenCaptured}
+          onPlayerKnockedOut={(info) => {
+            closeAllModals();
+            setKnockedOutInfo(info);
+          }}
+          scannedSpeciesIds={scannedSpeciesIds}
+          onSpeciesScanned={handleSpeciesScanned}
+          onFloraScanned={handleFloraScanned}
+          onBurrowEcologyLogged={() => setBurrowEcologyLogged(true)}
+          observedBehaviorNotes={observedBehaviorNotes}
+          onBehaviorNoteObserved={handleBehaviorNoteObserved}
+          discoveredPermianEras={discoveredPermianEras}
+          onDiscoverPermianEra={handleDiscoverPermianEra}
+          onSamplePermianFossil={handleSamplePermianFossil}
+          discoveredAlbertaEras={discoveredAlbertaEras}
+          onDiscoverAlbertaEra={handleDiscoverAlbertaEra}
+          onSampleAlbertaFossil={handleSampleAlbertaFossil}
+          discoveredIceAgeZones={discoveredIceAgeZones}
+          onDiscoverIceAgeZone={handleDiscoverIceAgeZone}
+          onSampleIceAgeFossil={handleSampleIceAgeFossil}
+          discoveredKemKemZones={discoveredKemKemZones}
+          onDiscoverKemKemZone={handleDiscoverKemKemZone}
+          onSampleKemKemFossil={handleSampleKemKemFossil}
+          onSamplePaleoOutcrop={handleSamplePaleoOutcrop}
+          initialRestorePayload={pendingRestore}
+          initialSpawnTarget={initialSpawnTarget}
+          onOpenMapFallback={() => {
+            setIsPlaying(true);
+            setIsMapOpen(true);
+          }}
+          onPhotoModeChange={(active, fov, timeScale, watermark) => {
+            setIsPhotoMode(active);
+            setPhotoFov(fov);
+            if (timeScale !== undefined) setPhotoTimeScale(timeScale);
+            if (watermark !== undefined) setPhotoWatermark(watermark);
+          }}
+          onMuseumSpecimenUnlocked={handleMuseumSpecimenUnlocked}
+          onHeadlampChange={setHeadlampOn}
+          touchInputRef={touchInputRef}
+          onPauseRequest={() => {
+            if (document.pointerLockElement) document.exitPointerLock?.();
+            setIsPauseMenuOpen(true);
+          }}
+          onOpenMapRequest={() => {
+            if (document.pointerLockElement) document.exitPointerLock?.();
+            setIsMapOpen(true);
+          }}
+        />
+      </Suspense>
 
       {/* Minimal Diegetic HUD */}
       {isPlaying && (
@@ -3172,6 +3337,7 @@ export default function App() {
             onExportSaveJson={handleExportSaveJson}
             onImportSaveJson={handleImportSaveJson}
             onBuildDriveBackupJson={handleBuildDriveBackupJson}
+            onBuildExpeditionSheetData={handleBuildExpeditionSheetData}
             onResetSave={handleResetSave}
             cloudUser={
               cloudUser

@@ -76,6 +76,9 @@ import {
 } from './CoastalFlightNetwork';
 
 const _preySplashPosScratch = new THREE.Vector3();
+const _EGG_MOUND_GEO = new THREE.BoxGeometry(1.45, 0.24, 1.45);
+const _EGG_RIM_GEO = new THREE.BoxGeometry(1.18, 0.16, 1.18);
+const _EGG_PIECE_GEO = new THREE.BoxGeometry(0.18, 0.26, 0.18);
 import { AssetCache } from './AssetCache';
 
 const SEMI_AQUATIC_SHORELINE_IDS = new Set([
@@ -412,6 +415,8 @@ export class SmartSpawner {
   private _combatHitsScratch: CombatHitEvent[] = [];
   private _remainingEntriesScratch: Array<[string, SpawnedEntry]> = [];
   private _remainingListScratch: SpawnedEntry[] = [];
+  private _activeCreaturesCache: SpawnedEntry[] = [];
+  private _activeCreaturesDirty = true;
   private zzzMesh: THREE.InstancedMesh;
   private zzzDummy = new THREE.Object3D();
   private eyeShineMesh: THREE.InstancedMesh;
@@ -1018,7 +1023,14 @@ export class SmartSpawner {
   }
 
   public getActiveCreatures(): { state: CreatureState; rig: CreatureRig }[] {
-    return Array.from(this.spawnedCreatures.values());
+    if (this._activeCreaturesDirty) {
+      this._activeCreaturesCache.length = 0;
+      for (const entry of this.spawnedCreatures.values()) {
+        this._activeCreaturesCache.push(entry);
+      }
+      this._activeCreaturesDirty = false;
+    }
+    return this._activeCreaturesCache;
   }
 
   /**
@@ -1027,7 +1039,9 @@ export class SmartSpawner {
    */
   public resnapAllCreaturesToTerrain() {
     for (const item of this.spawnedCreatures.values()) {
-      const { state, rig } = item;
+      const { state, rig, motion } = item;
+      motion.lastGroundX = Number.NaN;
+      rig.rootGroup.userData._lastGroundX = Number.NaN;
       if (state.species.habitat === 'terrestrial') {
         const isMicroGround =
           state.species.rigTemplate === 'cynodont_mammaliaform' ||
@@ -1042,7 +1056,7 @@ export class SmartSpawner {
         if (state.species.id === 'spinosaurus') {
           const localWaterY = AquaticBoundaryAI.getEffectiveWaterLevelAt(state.position.x, state.position.z);
           const rawY = RealTerrainDEM.getRawHeight(state.position.x, state.position.z);
-          if (rawY <= localWaterY - 0.52) continue;
+          if (rawY <= localWaterY - 1.45) continue;
         }
         const isSauropod = isSauropodSpecies(state.species);
         const bodyRadius = CollisionSystem.computeCreatureDualCircles(state).frontR;
@@ -2314,6 +2328,7 @@ export class SmartSpawner {
       );
       this.herdManager.removeCreature(st.id);
       this.spawnedCreatures.delete(st.id);
+      this._activeCreaturesDirty = true;
     }
 
     return {
@@ -2427,6 +2442,7 @@ export class SmartSpawner {
       );
       this.herdManager.removeCreature(st.id);
       this.spawnedCreatures.delete(st.id);
+      this._activeCreaturesDirty = true;
     }
 
     return {
@@ -2642,10 +2658,10 @@ export class SmartSpawner {
     const frondMat = AssetCache.getPixelPaintMaterial('#486e33', 0.88, 0.02);
     const eggMat = AssetCache.getPixelPaintMaterial('#efe6d2', 0.55, 0.04);
 
-    const mound = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.24, 1.45), soilMat);
+    const mound = new THREE.Mesh(_EGG_MOUND_GEO, soilMat);
     mound.position.set(0, 0.12, 0);
     g.add(mound);
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 1.18), frondMat);
+    const rim = new THREE.Mesh(_EGG_RIM_GEO, frondMat);
     rim.position.set(0, 0.22, 0);
     g.add(rim);
 
@@ -2657,7 +2673,7 @@ export class SmartSpawner {
       [0, 0],
     ];
     for (const [ex, ez] of eggOffsets) {
-      const egg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.18), eggMat);
+      const egg = new THREE.Mesh(_EGG_PIECE_GEO, eggMat);
       egg.position.set(ex, 0.34, ez);
       egg.rotation.y = (ex + ez) * 2.5;
       g.add(egg);
@@ -2806,6 +2822,7 @@ export class SmartSpawner {
         );
         this.herdManager.removeCreature(prey.id);
         this.spawnedCreatures.delete(prey.id);
+        this._activeCreaturesDirty = true;
 
         options?.onBetaEventToast?.(
           'Ecosystem Hunt',
@@ -3045,6 +3062,7 @@ export class SmartSpawner {
         );
         this.herdManager.removeCreature(st.id);
         this.spawnedCreatures.delete(st.id);
+        this._activeCreaturesDirty = true;
         killedXp += 65;
       }
     }
@@ -3111,35 +3129,38 @@ export class SmartSpawner {
     }
 
     // Tick active Stone-Spear Bleed DoT timers
-    for (const [cid, bleed] of Array.from(this.bleedTimers.entries())) {
-      const target = this.spawnedCreatures.get(cid);
-      if (!target || target.state.isDead) {
-        this.bleedTimers.delete(cid);
-        continue;
-      }
-      bleed.remaining -= delta;
-      bleed.tickAcc += delta;
-      if (bleed.tickAcc >= 1.0) {
-        bleed.tickAcc -= 1.0;
-        target.state.health = Math.max(0, target.state.health - bleed.dps);
-        if (target.state.health <= 0 && !target.state.isDead) {
-          target.state.isDead = true;
-          target.state.behavior = 'dead';
+    if (this.bleedTimers.size > 0) {
+      for (const [cid, bleed] of this.bleedTimers.entries()) {
+        const target = this.spawnedCreatures.get(cid);
+        if (!target || target.state.isDead) {
           this.bleedTimers.delete(cid);
-          this.carcassSystem.createCarcassFromKill(
-            'player',
-            target.rig,
-            target.state.position.x,
-            target.state.position.z,
-            target.state.rotationY,
-            !!target.state.isJuvenile
-          );
-          this.herdManager.removeCreature(cid);
-          this.spawnedCreatures.delete(cid);
+          continue;
         }
-      }
-      if (bleed.remaining <= 0) {
-        this.bleedTimers.delete(cid);
+        bleed.remaining -= delta;
+        bleed.tickAcc += delta;
+        if (bleed.tickAcc >= 1.0) {
+          bleed.tickAcc -= 1.0;
+          target.state.health = Math.max(0, target.state.health - bleed.dps);
+          if (target.state.health <= 0 && !target.state.isDead) {
+            target.state.isDead = true;
+            target.state.behavior = 'dead';
+            this.bleedTimers.delete(cid);
+            this.carcassSystem.createCarcassFromKill(
+              'player',
+              target.rig,
+              target.state.position.x,
+              target.state.position.z,
+              target.state.rotationY,
+              !!target.state.isJuvenile
+            );
+            this.herdManager.removeCreature(cid);
+            this.spawnedCreatures.delete(cid);
+            this._activeCreaturesDirty = true;
+          }
+        }
+        if (bleed.remaining <= 0) {
+          this.bleedTimers.delete(cid);
+        }
       }
     }
 
@@ -3305,6 +3326,7 @@ export class SmartSpawner {
               }
               this.herdManager.removeCreature(prey.id);
               this.spawnedCreatures.delete(prey.id);
+              this._activeCreaturesDirty = true;
               transferredToCarcassIds.add(prey.id);
               return;
             }
@@ -3900,8 +3922,16 @@ export class SmartSpawner {
       activeCount: this.spawnedCreatures.size,
       maxActiveRigs: SmartSpawner.MAX_ACTIVE_FAUNA_RIGS,
       getCandidateSpecies: (px, pz) => this.getEventCandidateSpeciesPool(px, pz),
-      getActiveCreatures: () =>
-        Array.from(this.spawnedCreatures.values()).map((e) => ({ state: e.state, motion: e.motion })),
+      getActiveCreatures: () => {
+        if (this._activeCreaturesDirty) {
+          this._activeCreaturesCache.length = 0;
+          for (const entry of this.spawnedCreatures.values()) {
+            this._activeCreaturesCache.push(entry);
+          }
+          this._activeCreaturesDirty = false;
+        }
+        return this._activeCreaturesCache;
+      },
       recycleDistantRigs: (neededSlots, px, pz, minDist = 132) => {
         let freed = 0;
         const cands: Array<{ id: string; dist: number }> = [];
@@ -4969,7 +4999,7 @@ export class SmartSpawner {
       if (species.habitat === 'terrestrial') {
         const surf = AquaticBoundaryAI.classifySurfaceMedium(testX, testZ);
         if (surf.medium === 'OCEAN') continue;
-        if (sample.slope > (isMicro ? 0.52 : 0.45)) continue;
+        if (sample.normalY < (isMicro ? 0.55 : 0.72)) continue;
         if (sample.y < effWaterY + 0.42) continue;
       }
 
@@ -4994,7 +5024,7 @@ export class SmartSpawner {
     const effFallbackWaterY = AquaticBoundaryAI.getEffectiveWaterLevelAt(fallbackX, fallbackZ);
     if (species.habitat === 'terrestrial') {
       const fbSurf = AquaticBoundaryAI.classifySurfaceMedium(fallbackX, fallbackZ);
-      if (fbSurf.medium === 'OCEAN' || dem.y < effFallbackWaterY + 0.42 || dem.slope > (isMicro ? 0.52 : 0.45)) {
+      if (fbSurf.medium === 'OCEAN' || dem.y < effFallbackWaterY + 0.42 || dem.normalY < (isMicro ? 0.55 : 0.72)) {
         return null;
       }
     }
@@ -5182,8 +5212,9 @@ export class SmartSpawner {
     if (!candidate) {
       if (species.habitat === 'aquatic') return '';
       if (species.habitat === 'terrestrial') {
+        const isMicroSpecies = species.lengthMeters <= 1.25;
         const fbSurf = AquaticBoundaryAI.classifySurfaceMedium(x, z);
-        if (fbSurf.medium === 'OCEAN' || fbSurf.terrainY < fbSurf.waterY + 0.42 || fbSurf.slope > 0.45) {
+        if (fbSurf.medium === 'OCEAN' || fbSurf.terrainY < fbSurf.waterY + 0.42 || fbSurf.slope > (isMicroSpecies ? 0.45 : 0.28)) {
           return '';
         }
       }
@@ -5207,8 +5238,9 @@ export class SmartSpawner {
       }
     }
     if (species.habitat === 'terrestrial') {
+      const isMicroSpecies = species.lengthMeters <= 1.25;
       const spawnSurf = AquaticBoundaryAI.classifySurfaceMedium(spawnX, spawnZ);
-      if (spawnSurf.medium === 'OCEAN' || spawnSurf.terrainY < spawnSurf.waterY + 0.40 || spawnSurf.slope > 0.48) {
+      if (spawnSurf.medium === 'OCEAN' || spawnSurf.terrainY < spawnSurf.waterY + 0.42 || spawnSurf.slope > (isMicroSpecies ? 0.45 : 0.28)) {
         return '';
       }
     }
@@ -5227,13 +5259,13 @@ export class SmartSpawner {
     if (isUniversalRoam) {
       this.universalRoamSpawnIds.add(id);
     }
+    const isJuvenile = !!opts?.isJuvenile;
     const initialHeading = opts?.rotationY ?? Math.random() * Math.PI * 2;
-    const rig = BlockbenchPBRFactory.createRig(species);
+    const rig = BlockbenchPBRFactory.createRig(species, isJuvenile);
     rig.rootGroup.rotation.order = 'YXZ';
     rig.rootGroup.position.set(spawnX, spawnY, spawnZ);
     rig.rootGroup.rotation.y = initialHeading;
 
-    const isJuvenile = !!opts?.isJuvenile;
     if (isJuvenile) {
       // 0.45x juvenile scale with slightly larger cute head & eyes!
       rig.rootGroup.scale.multiplyScalar(0.45);
@@ -5382,6 +5414,7 @@ export class SmartSpawner {
     }
 
     this.spawnedCreatures.set(id, { state, rig, motion });
+    this._activeCreaturesDirty = true;
     return id;
   }
 
@@ -5407,6 +5440,7 @@ export class SmartSpawner {
         item.rig.sailMaterial.dispose();
       }
       this.spawnedCreatures.delete(id);
+      this._activeCreaturesDirty = true;
       this.multiRegionSpawnIds.delete(id);
       this.universalRoamSpawnIds.delete(id);
     }

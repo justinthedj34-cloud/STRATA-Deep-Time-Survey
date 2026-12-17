@@ -38,6 +38,7 @@ import {
   saveUnlockedMuseumSpecimens,
   resetUnlockedMuseumSpecimens,
 } from '../data/museumSpecimens';
+import { PhotoAlbumService, type PhotoAlbumMeta } from './PhotoAlbumService';
 
 export type SaveSlotId = 'autosave' | 'slot_1' | 'slot_2' | 'slot_3';
 
@@ -112,6 +113,7 @@ export interface UnifiedSavePayload {
     discoveredKemKemZones: string[];
     collectedKemKemSpecimens: string[];
     museumSpecimens?: Record<string, number>;
+    photoAlbumMeta?: PhotoAlbumMeta[];
   };
   // Prehistoric Gate Manifest & Costa Rica Sanctuary animals
   gateCaptured: CapturedSpecimen[];
@@ -335,6 +337,7 @@ export class SaveManager {
         discoveredKemKemZones: [...ctx.discoveredKemKemZones],
         collectedKemKemSpecimens: [...ctx.collectedKemKemSpecimens],
         museumSpecimens: loadUnlockedMuseumSpecimens(),
+        photoAlbumMeta: PhotoAlbumService.getPhotoMetaForCloudSave(),
       },
       gateCaptured: PrehistoricGateSystem.getCapturedSpecimens(),
       sanctuaryAnimals: PrehistoricGateSystem.getSanctuaryAnimals(),
@@ -593,6 +596,9 @@ export class SaveManager {
         // Ignore
       }
       saveUnlockedMuseumSpecimens(fg.museumSpecimens ?? {});
+      if (Array.isArray(fg.photoAlbumMeta) && fg.photoAlbumMeta.length > 0) {
+        PhotoAlbumService.mergeCloudPhotoMeta(fg.photoAlbumMeta);
+      }
     }
 
     // 8. Prehistoric Gate Capture Manifest & Costa Rica Sanctuary animals
@@ -703,6 +709,9 @@ export class SaveManager {
           discoveredKemKemZones: parsed.fieldGuide?.discoveredKemKemZones ?? ['taouz_oasis_flats'],
           collectedKemKemSpecimens: parsed.fieldGuide?.collectedKemKemSpecimens ?? [],
           museumSpecimens: parsed.fieldGuide?.museumSpecimens ?? {},
+          photoAlbumMeta: Array.isArray(parsed.fieldGuide?.photoAlbumMeta)
+            ? parsed.fieldGuide.photoAlbumMeta
+            : [],
         },
         gateCaptured: Array.isArray(parsed.gateCaptured) ? parsed.gateCaptured : [],
         sanctuaryAnimals: Array.isArray(parsed.sanctuaryAnimals) ? parsed.sanctuaryAnimals : [],

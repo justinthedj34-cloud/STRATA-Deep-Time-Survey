@@ -60,7 +60,27 @@ export type PrehistoricFloraKind =
   | 'silurian_horn_coral_crinoid'
   | 'leefructus_mirus'
   | 'archaeanthus_linnenbergeri'
-  | 'montsechia_vidalii';
+  | 'montsechia_vidalii'
+  | 'elatocladus_albertaensis'
+  | 'sequoites_dakotensis'
+  | 'athrotaxites_berryi'
+  | 'elatides_curvifolia'
+  | 'glyptostrobus_nordenskioldii'
+  | 'metasequoia_foxii'
+  | 'mesocyparis_borealis'
+  | 'ginkgo_adiantoides'
+  | 'ginkgo_dissecta'
+  | 'larix_altoborealis'
+  | 'liaoningocladus_boii'
+  | 'ginkgo_apodes'
+  | 'ginkgo_neimengensis'
+  | 'czekanowskia_rigida'
+  | 'sphenobaiera_longifolia'
+  | 'yanliaoa_sinensis'
+  | 'pseudotorellia_longifolia'
+  | 'parataxodium_jacutensis'
+  | 'piceoxylon_burejense'
+  | 'sequoioxylon_dimyense';
 
 export type BrowseTier = 'low' | 'high' | 'none';
 
@@ -143,6 +163,26 @@ const CHOPPABLE_TREE_KINDS = new Set<PrehistoricFloraKind>([
   'ginkgo_australis',
   'ginkgo_digitata',
   'pinus_mundayi',
+  'elatocladus_albertaensis',
+  'sequoites_dakotensis',
+  'athrotaxites_berryi',
+  'elatides_curvifolia',
+  'glyptostrobus_nordenskioldii',
+  'metasequoia_foxii',
+  'mesocyparis_borealis',
+  'ginkgo_adiantoides',
+  'ginkgo_dissecta',
+  'larix_altoborealis',
+  'liaoningocladus_boii',
+  'ginkgo_apodes',
+  'ginkgo_neimengensis',
+  'czekanowskia_rigida',
+  'sphenobaiera_longifolia',
+  'yanliaoa_sinensis',
+  'pseudotorellia_longifolia',
+  'parataxodium_jacutensis',
+  'piceoxylon_burejense',
+  'sequoioxylon_dimyense',
 ]);
 
 const GATHERABLE_AUSTRALIAN_FLORA_KINDS = new Set<PrehistoricFloraKind>([
@@ -156,6 +196,14 @@ const GATHERABLE_AUSTRALIAN_FLORA_KINDS = new Set<PrehistoricFloraKind>([
   'dicroidium',
   'cylomeia',
   'ginkgo_digitata',
+  'ginkgo_adiantoides',
+  'ginkgo_dissecta',
+  'ginkgo_apodes',
+  'ginkgo_neimengensis',
+  'sphenobaiera_longifolia',
+  'pseudotorellia_longifolia',
+  'czekanowskia_rigida',
+  'glyptostrobus_nordenskioldii',
 ]);
 
 const CANOPY_SHEDDING_TREE_KINDS = new Set<PrehistoricFloraKind>([
@@ -177,6 +225,26 @@ const CANOPY_SHEDDING_TREE_KINDS = new Set<PrehistoricFloraKind>([
   'ginkgo_australis',
   'ginkgo_digitata',
   'pinus_mundayi',
+  'elatocladus_albertaensis',
+  'sequoites_dakotensis',
+  'athrotaxites_berryi',
+  'elatides_curvifolia',
+  'glyptostrobus_nordenskioldii',
+  'metasequoia_foxii',
+  'mesocyparis_borealis',
+  'ginkgo_adiantoides',
+  'ginkgo_dissecta',
+  'larix_altoborealis',
+  'liaoningocladus_boii',
+  'ginkgo_apodes',
+  'ginkgo_neimengensis',
+  'czekanowskia_rigida',
+  'sphenobaiera_longifolia',
+  'yanliaoa_sinensis',
+  'pseudotorellia_longifolia',
+  'parataxodium_jacutensis',
+  'piceoxylon_burejense',
+  'sequoioxylon_dimyense',
 ]);
 
 export interface TreeCanopyAnchor {
@@ -591,10 +659,32 @@ class FloraLifecycleManager {
             n.kind !== 'podocarp' &&
             n.kind !== 'angiosperm_tree' &&
             n.kind !== 'austrosequoia' &&
-            n.kind !== 'ginkgo_australis' &&
-            n.kind !== 'ginkgo_digitata' &&
-            n.kind !== 'lovellea'
-          ) continue;
+            n.kind === 'ginkgo_australis' ||
+            n.kind === 'ginkgo_digitata' ||
+            n.kind === 'lovellea' ||
+            n.kind === 'elatocladus_albertaensis' ||
+            n.kind === 'sequoites_dakotensis' ||
+            n.kind === 'athrotaxites_berryi' ||
+            n.kind === 'elatides_curvifolia' ||
+            n.kind === 'glyptostrobus_nordenskioldii' ||
+            n.kind === 'metasequoia_foxii' ||
+            n.kind === 'mesocyparis_borealis' ||
+            n.kind === 'ginkgo_adiantoides' ||
+            n.kind === 'ginkgo_dissecta' ||
+            n.kind === 'larix_altoborealis' ||
+            n.kind === 'liaoningocladus_boii' ||
+            n.kind === 'ginkgo_apodes' ||
+            n.kind === 'ginkgo_neimengensis' ||
+            n.kind === 'czekanowskia_rigida' ||
+            n.kind === 'sphenobaiera_longifolia' ||
+            n.kind === 'yanliaoa_sinensis' ||
+            n.kind === 'pseudotorellia_longifolia' ||
+            n.kind === 'parataxodium_jacutensis' ||
+            n.kind === 'piceoxylon_burejense' ||
+            n.kind === 'sequoioxylon_dimyense'
+          ) {
+            /* perch candidate */
+          } else continue;
         } else {
           if (
             n.kind !== 'equisetum' &&
@@ -676,6 +766,26 @@ class FloraLifecycleManager {
       case 'pinus_mundayi': return 'Pinus mundayi (Oldest Pine)';
       case 'gunflint_stromatolite': return 'Gunflint Stromatolite Mound';
       case 'silurian_horn_coral_crinoid': return 'Silurian Horn Coral & Crinoid Reef';
+      case 'elatocladus_albertaensis': return 'Elatocladus albertaensis';
+      case 'sequoites_dakotensis': return 'Sequoites dakotensis';
+      case 'athrotaxites_berryi': return 'Athrotaxites berryi';
+      case 'elatides_curvifolia': return 'Elatides curvifolia';
+      case 'glyptostrobus_nordenskioldii': return 'Glyptostrobus nordenskioldii';
+      case 'metasequoia_foxii': return 'Metasequoia foxii';
+      case 'mesocyparis_borealis': return 'Mesocyparis borealis';
+      case 'ginkgo_adiantoides': return 'Ginkgo adiantoides';
+      case 'ginkgo_dissecta': return 'Ginkgo dissecta';
+      case 'larix_altoborealis': return 'Larix altoborealis';
+      case 'liaoningocladus_boii': return 'Liaoningocladus boii';
+      case 'ginkgo_apodes': return 'Ginkgo apodes';
+      case 'ginkgo_neimengensis': return 'Ginkgo neimengensis';
+      case 'czekanowskia_rigida': return 'Czekanowskia rigida';
+      case 'sphenobaiera_longifolia': return 'Sphenobaiera longifolia';
+      case 'yanliaoa_sinensis': return 'Yanliaoa sinensis';
+      case 'pseudotorellia_longifolia': return 'Pseudotorellia longifolia';
+      case 'parataxodium_jacutensis': return 'Parataxodium jacutensis';
+      case 'piceoxylon_burejense': return 'Piceoxylon burejense';
+      case 'sequoioxylon_dimyense': return 'Sequoioxylon dimyense';
       default: return 'Timber Tree';
     }
   }
@@ -724,7 +834,16 @@ class FloraLifecycleManager {
       node.y + (node.browseTier === 'high' ? 1.8 : 0.7),
       node.z,
       10,
-      node.kind === 'ginkgo_australis' ? 0xdde648 : node.kind === 'lovellea' ? 0xf5d45b : 0x3eb460,
+      node.kind === 'ginkgo_australis' ||
+        node.kind === 'ginkgo_adiantoides' ||
+        node.kind === 'ginkgo_dissecta' ||
+        node.kind === 'ginkgo_apodes' ||
+        node.kind === 'ginkgo_neimengensis' ||
+        node.kind === 'sphenobaiera_longifolia'
+        ? 0xdde648
+        : node.kind === 'lovellea'
+          ? 0xf5d45b
+          : 0x3eb460,
       2.2
     );
     return true;
@@ -827,9 +946,19 @@ class FloraLifecycleManager {
     let st = this.treeChopStates.get(node.id);
     if (!st) {
       const maxHits =
-        node.kind === 'cycad' || node.kind === 'tree_fern' || node.kind === 'psaronius' || node.kind === 'calamites'
+        node.kind === 'cycad' ||
+        node.kind === 'tree_fern' ||
+        node.kind === 'psaronius' ||
+        node.kind === 'calamites' ||
+        node.kind === 'czekanowskia_rigida'
           ? 3
-          : node.scale > 1.12 || node.kind === 'metasequoia' || node.kind === 'araucaria' || node.kind === 'austrosequoia'
+          : node.scale > 1.12 ||
+              node.kind === 'metasequoia' ||
+              node.kind === 'araucaria' ||
+              node.kind === 'austrosequoia' ||
+              node.kind === 'sequoites_dakotensis' ||
+              node.kind === 'sequoioxylon_dimyense' ||
+              node.kind === 'metasequoia_foxii'
             ? 5
             : 4;
       st = {
@@ -903,15 +1032,26 @@ class FloraLifecycleManager {
 
     // Emit pooled pixel leaf-scrap shower right around the dinosaur's mouth / rustled canopy!
     const leafColor =
-      node.kind === 'ginkgo' || node.kind === 'ginkgo_australis'
+      node.kind === 'ginkgo' ||
+      node.kind === 'ginkgo_australis' ||
+      node.kind === 'ginkgo_adiantoides' ||
+      node.kind === 'ginkgo_dissecta' ||
+      node.kind === 'ginkgo_apodes' ||
+      node.kind === 'ginkgo_neimengensis' ||
+      node.kind === 'sphenobaiera_longifolia'
         ? 0xd4df44
-        : node.kind === 'swamp_cypress'
+        : node.kind === 'swamp_cypress' || node.kind === 'glyptostrobus_nordenskioldii' || node.kind === 'parataxodium_jacutensis'
           ? 0x6f944b
-          : node.kind === 'metasequoia' || node.kind === 'austrosequoia'
+          : node.kind === 'metasequoia' ||
+              node.kind === 'austrosequoia' ||
+              node.kind === 'sequoites_dakotensis' ||
+              node.kind === 'sequoioxylon_dimyense' ||
+              node.kind === 'metasequoia_foxii' ||
+              node.kind === 'larix_altoborealis'
             ? 0x4b773b
             : node.kind === 'lovellea'
               ? 0xf5d45b
-              : node.kind === 'cycad' || node.kind === 'taeniopteris'
+              : node.kind === 'cycad' || node.kind === 'taeniopteris' || node.kind === 'czekanowskia_rigida'
                 ? 0x79aa42
                 : node.kind === 'calamites' || node.kind === 'phyllotheca'
                   ? 0x3cb870
@@ -1050,6 +1190,14 @@ class FloraLifecycleManager {
       const releafDays =
         node.kind === 'ginkgo' ||
         node.kind === 'ginkgo_australis' ||
+        node.kind === 'ginkgo_adiantoides' ||
+        node.kind === 'ginkgo_dissecta' ||
+        node.kind === 'ginkgo_apodes' ||
+        node.kind === 'ginkgo_neimengensis' ||
+        node.kind === 'sphenobaiera_longifolia' ||
+        node.kind === 'metasequoia_foxii' ||
+        node.kind === 'larix_altoborealis' ||
+        node.kind === 'parataxodium_jacutensis' ||
         node.kind === 'angiosperm_tree' ||
         node.kind === 'lovellea'
           ? 7.0

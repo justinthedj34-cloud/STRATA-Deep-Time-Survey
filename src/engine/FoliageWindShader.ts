@@ -33,6 +33,12 @@ const sharedBenders: THREE.Vector4[] = Array.from(
   { length: MAX_FOLIAGE_BENDERS },
   () => new THREE.Vector4(0, -99999, 0, 0)
 );
+const _maxBenderSlots = MAX_FOLIAGE_BENDERS - 1;
+const _topBenderDistSq = new Float64Array(_maxBenderSlots);
+const _topBenderX = new Float64Array(_maxBenderSlots);
+const _topBenderY = new Float64Array(_maxBenderSlots);
+const _topBenderZ = new Float64Array(_maxBenderSlots);
+const _topBenderR = new Float64Array(_maxBenderSlots);
 
 /**
  * FoliageWindShader.ts
@@ -63,31 +69,46 @@ export class FoliageWindShader {
     // Slot 0: Explorer (or vehicle)
     sharedBenders[0].set(playerPos.x, playerPos.y, playerPos.z, playerRadius);
 
-    // Collect nearest terrestrial creatures within 48m so close-up fern-scurrying critters aren't crowded out
-    const candidates: { x: number; y: number; z: number; dSq: number; r: number }[] = [];
+    // Collect up to 7 nearest terrestrial creatures within 48m with zero heap allocations
+    let topCount = 0;
+    const maxDistSq = 48 * 48;
     for (let i = 0; i < creatures.length; i++) {
       const st = creatures[i].state;
       if (st.isDead || st.species.habitat !== 'terrestrial') continue;
       const dx = st.position.x - playerPos.x;
       const dz = st.position.z - playerPos.z;
       const dSq = dx * dx + dz * dz;
-      if (dSq > 48 * 48) continue;
+      if (dSq > maxDistSq) continue;
+      if (topCount === _maxBenderSlots && dSq >= _topBenderDistSq[_maxBenderSlots - 1]) continue;
+
       const scale = st.isJuvenile ? 0.52 : 1.0;
       const radius =
         st.species.rigTemplate === 'cynodont_mammaliaform'
           ? 0.34
           : THREE.MathUtils.clamp(st.species.lengthMeters * 0.24 * scale, 0.9, 3.2);
-      candidates.push({ x: st.position.x, y: st.position.y, z: st.position.z, dSq, r: radius });
-    }
-    candidates.sort((a, b) => a.dSq - b.dSq);
 
-    const count = Math.min(candidates.length, MAX_FOLIAGE_BENDERS - 1);
-    for (let i = 0; i < count; i++) {
-      const c = candidates[i];
-      sharedBenders[i + 1].set(c.x, c.y, c.z, c.r);
+      let insertIdx = topCount < _maxBenderSlots ? topCount : _maxBenderSlots - 1;
+      if (topCount < _maxBenderSlots) topCount++;
+      while (insertIdx > 0 && _topBenderDistSq[insertIdx - 1] > dSq) {
+        _topBenderDistSq[insertIdx] = _topBenderDistSq[insertIdx - 1];
+        _topBenderX[insertIdx] = _topBenderX[insertIdx - 1];
+        _topBenderY[insertIdx] = _topBenderY[insertIdx - 1];
+        _topBenderZ[insertIdx] = _topBenderZ[insertIdx - 1];
+        _topBenderR[insertIdx] = _topBenderR[insertIdx - 1];
+        insertIdx--;
+      }
+      _topBenderDistSq[insertIdx] = dSq;
+      _topBenderX[insertIdx] = st.position.x;
+      _topBenderY[insertIdx] = st.position.y;
+      _topBenderZ[insertIdx] = st.position.z;
+      _topBenderR[insertIdx] = radius;
     }
 
-    for (let i = count + 1; i < MAX_FOLIAGE_BENDERS; i++) {
+    for (let i = 0; i < topCount; i++) {
+      sharedBenders[i + 1].set(_topBenderX[i], _topBenderY[i], _topBenderZ[i], _topBenderR[i]);
+    }
+
+    for (let i = topCount + 1; i < MAX_FOLIAGE_BENDERS; i++) {
       sharedBenders[i].set(0, -99999, 0, 0);
     }
   }

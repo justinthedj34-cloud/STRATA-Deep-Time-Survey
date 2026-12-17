@@ -1544,7 +1544,7 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.floor(viewportSize.width));
     const h = Math.max(1, Math.floor(viewportSize.height));
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {

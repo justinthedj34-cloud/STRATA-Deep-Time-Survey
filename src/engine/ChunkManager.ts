@@ -6,6 +6,7 @@ import { RegionalFloraInstancer } from './RegionalFloraInstancer';
 import { FossilNode } from '../types/paleo';
 import { FloraBiomeMapper } from './FloraBiomeMapper';
 import { CircleCollider, CollisionSystem, FloraFootprint } from './CollisionSystem';
+import { AquaticBoundaryAI } from './AquaticBoundaryAI';
 import { FloraLifecycleSystem } from './FloraLifecycleSystem';
 import { TreeToppleSystem } from './TreeToppleSystem';
 import { BlockbenchBurrows } from './BlockbenchBurrows';
@@ -939,15 +940,16 @@ export class ChunkManager {
       const validCoastalMarineDepth =
         isCoastalMarineSeafloorRegion &&
         minEdgeY > WATER_LEVEL - 16.5;
+      const effOutcropWaterY = Math.max(WATER_LEVEL, AquaticBoundaryAI.getEffectiveWaterLevelAt(nodeX, nodeZ));
       if (
-        g.maxSlope <= 0.34 &&
+        g.maxSlope <= 0.28 &&
         (validSolomonDepth ||
           validEdiacaranDepth ||
           validZealandiaDepth ||
           validPngShelfDepth ||
           isCoastalWaOrMaryboroughOutcrop ||
           validCoastalMarineDepth ||
-          (!isSolomon && !isEdiacaran && !isZealandia && !isPngShelf && !isCoastalMarineSeafloorRegion && minEdgeY > WATER_LEVEL + minWaterClearance))
+          (!isSolomon && !isEdiacaran && !isZealandia && !isPngShelf && !isCoastalMarineSeafloorRegion && minEdgeY > effOutcropWaterY + minWaterClearance))
       ) {
         const nodeId = `fossil_${chunkKey}`;
         let fNode: FossilNode;

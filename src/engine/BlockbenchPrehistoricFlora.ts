@@ -153,6 +153,107 @@ export interface PrehistoricFloraBundle {
   horseshoeCoalMat: THREE.MeshStandardMaterial;
   scollardDinoSkeletonGeo: THREE.BufferGeometry;
   scollardSkeletonMat: THREE.MeshStandardMaterial;
+
+  // Phase 1: Boreal Conifers, Redwoods & Ginkgophytes (Canada/Arctic & Asia/Siberia)
+  elatocladusAlbertaensisTrunkGeo: THREE.BufferGeometry;
+  elatocladusAlbertaensisCanopyGeo: THREE.BufferGeometry;
+  elatocladusAlbertaensisTrunkMat: THREE.MeshStandardMaterial;
+  elatocladusAlbertaensisCanopyMat: THREE.MeshStandardMaterial;
+
+  sequoitesDakotensisTrunkGeo: THREE.BufferGeometry;
+  sequoitesDakotensisCanopyGeo: THREE.BufferGeometry;
+  sequoitesDakotensisTrunkMat: THREE.MeshStandardMaterial;
+  sequoitesDakotensisCanopyMat: THREE.MeshStandardMaterial;
+
+  athrotaxitesBerryiTrunkGeo: THREE.BufferGeometry;
+  athrotaxitesBerryiCanopyGeo: THREE.BufferGeometry;
+  athrotaxitesBerryiTrunkMat: THREE.MeshStandardMaterial;
+  athrotaxitesBerryiCanopyMat: THREE.MeshStandardMaterial;
+
+  elatidesCurvifoliaTrunkGeo: THREE.BufferGeometry;
+  elatidesCurvifoliaCanopyGeo: THREE.BufferGeometry;
+  elatidesCurvifoliaTrunkMat: THREE.MeshStandardMaterial;
+  elatidesCurvifoliaCanopyMat: THREE.MeshStandardMaterial;
+
+  glyptostrobusNordenskioldiiTrunkGeo: THREE.BufferGeometry;
+  glyptostrobusNordenskioldiiCanopyGeo: THREE.BufferGeometry;
+  glyptostrobusNordenskioldiiTrunkMat: THREE.MeshStandardMaterial;
+  glyptostrobusNordenskioldiiCanopyMat: THREE.MeshStandardMaterial;
+
+  metasequoiaFoxiiTrunkGeo: THREE.BufferGeometry;
+  metasequoiaFoxiiCanopyGeo: THREE.BufferGeometry;
+  metasequoiaFoxiiTrunkMat: THREE.MeshStandardMaterial;
+  metasequoiaFoxiiCanopyMat: THREE.MeshStandardMaterial;
+
+  mesocyparisBorealisTrunkGeo: THREE.BufferGeometry;
+  mesocyparisBorealisCanopyGeo: THREE.BufferGeometry;
+  mesocyparisBorealisTrunkMat: THREE.MeshStandardMaterial;
+  mesocyparisBorealisCanopyMat: THREE.MeshStandardMaterial;
+
+  ginkgoAdiantoidesTrunkGeo: THREE.BufferGeometry;
+  ginkgoAdiantoidesCanopyGeo: THREE.BufferGeometry;
+  ginkgoAdiantoidesTrunkMat: THREE.MeshStandardMaterial;
+  ginkgoAdiantoidesCanopyMat: THREE.MeshStandardMaterial;
+
+  ginkgoDissectaTrunkGeo: THREE.BufferGeometry;
+  ginkgoDissectaCanopyGeo: THREE.BufferGeometry;
+  ginkgoDissectaTrunkMat: THREE.MeshStandardMaterial;
+  ginkgoDissectaCanopyMat: THREE.MeshStandardMaterial;
+
+  larixAltoborealisTrunkGeo: THREE.BufferGeometry;
+  larixAltoborealisCanopyGeo: THREE.BufferGeometry;
+  larixAltoborealisTrunkMat: THREE.MeshStandardMaterial;
+  larixAltoborealisCanopyMat: THREE.MeshStandardMaterial;
+
+  liaoningocladusBoiiTrunkGeo: THREE.BufferGeometry;
+  liaoningocladusBoiiCanopyGeo: THREE.BufferGeometry;
+  liaoningocladusBoiiTrunkMat: THREE.MeshStandardMaterial;
+  liaoningocladusBoiiCanopyMat: THREE.MeshStandardMaterial;
+
+  ginkgoApodesTrunkGeo: THREE.BufferGeometry;
+  ginkgoApodesCanopyGeo: THREE.BufferGeometry;
+  ginkgoApodesTrunkMat: THREE.MeshStandardMaterial;
+  ginkgoApodesCanopyMat: THREE.MeshStandardMaterial;
+
+  ginkgoNeimengensisTrunkGeo: THREE.BufferGeometry;
+  ginkgoNeimengensisCanopyGeo: THREE.BufferGeometry;
+  ginkgoNeimengensisTrunkMat: THREE.MeshStandardMaterial;
+  ginkgoNeimengensisCanopyMat: THREE.MeshStandardMaterial;
+
+  czekanowskiaRigidaTrunkGeo: THREE.BufferGeometry;
+  czekanowskiaRigidaCanopyGeo: THREE.BufferGeometry;
+  czekanowskiaRigidaTrunkMat: THREE.MeshStandardMaterial;
+  czekanowskiaRigidaCanopyMat: THREE.MeshStandardMaterial;
+
+  sphenobaieraLongifoliaTrunkGeo: THREE.BufferGeometry;
+  sphenobaieraLongifoliaCanopyGeo: THREE.BufferGeometry;
+  sphenobaieraLongifoliaTrunkMat: THREE.MeshStandardMaterial;
+  sphenobaieraLongifoliaCanopyMat: THREE.MeshStandardMaterial;
+
+  yanliaoaSinensisTrunkGeo: THREE.BufferGeometry;
+  yanliaoaSinensisCanopyGeo: THREE.BufferGeometry;
+  yanliaoaSinensisTrunkMat: THREE.MeshStandardMaterial;
+  yanliaoaSinensisCanopyMat: THREE.MeshStandardMaterial;
+
+  pseudotorelliaLongifoliaTrunkGeo: THREE.BufferGeometry;
+  pseudotorelliaLongifoliaCanopyGeo: THREE.BufferGeometry;
+  pseudotorelliaLongifoliaTrunkMat: THREE.MeshStandardMaterial;
+  pseudotorelliaLongifoliaCanopyMat: THREE.MeshStandardMaterial;
+
+  parataxodiumJacutensisTrunkGeo: THREE.BufferGeometry;
+  parataxodiumJacutensisCanopyGeo: THREE.BufferGeometry;
+  parataxodiumJacutensisTrunkMat: THREE.MeshStandardMaterial;
+  parataxodiumJacutensisCanopyMat: THREE.MeshStandardMaterial;
+
+  piceoxylonBurejenseTrunkGeo: THREE.BufferGeometry;
+  piceoxylonBurejenseCanopyGeo: THREE.BufferGeometry;
+  piceoxylonBurejenseTrunkMat: THREE.MeshStandardMaterial;
+  piceoxylonBurejenseCanopyMat: THREE.MeshStandardMaterial;
+
+  sequoioxylonDimyenseTrunkGeo: THREE.BufferGeometry;
+  sequoioxylonDimyenseCanopyGeo: THREE.BufferGeometry;
+  sequoioxylonDimyenseTrunkMat: THREE.MeshStandardMaterial;
+  sequoioxylonDimyenseCanopyMat: THREE.MeshStandardMaterial;
 }
 
 /**
@@ -611,14 +712,12 @@ export class BlockbenchPrehistoricFlora {
           ctx.fillStyle = '#4f944f';
           ctx.fillRect(lx, ly, 2, 1);
         }
-        // Cream-gold star blossoms (3 clusters)
+        // Subtle ~1 cm cream-ivory blossom flecks (#D9C89E, zero neon/oversized yellow patches)
         const flowers = [[7, 8], [21, 12], [13, 24]];
         for (const [fx, fy] of flowers) {
-          ctx.fillStyle = '#fff5cc';
-          ctx.fillRect(fx - 1, fy, 3, 1);
-          ctx.fillRect(fx, fy - 1, 1, 3);
-          ctx.fillStyle = '#f5c73b';
+          ctx.fillStyle = '#D9C89E';
           ctx.fillRect(fx, fy, 1, 1);
+          ctx.fillRect(fx + 1, fy, 1, 1);
         }
         // Small plum-purple berry-like fruits
         const berries = [[15, 6], [25, 22], [6, 20]];
@@ -1433,7 +1532,7 @@ export class BlockbenchPrehistoricFlora {
       { size: [1.45, 0.88, 1.38], pos: [0.12, 2.48, -0.62], rot: [-0.06, 0.4, 0], color: '#26572b', leafWeight: 1.0, bendScale: 0.86 },
       { size: [1.75, 1.05, 1.65], pos: [0.0, 2.88, 0.0], rot: [0, 0.3, 0], color: '#397b3d', leafWeight: 1.0, bendScale: 0.96 },
     ];
-    // Delicate cream-gold star blossoms & small dark-purple berry fruits perched across outer twigs
+    // Subtle ~1 cm-scale cream-ivory Lovellea blossom accents (#D9C89E) perched lightly on outer twigs
     const blossoms: [number, number, number][] = [
       [1.24, 2.52, 0.55],
       [-1.18, 2.48, -0.45],
@@ -1442,8 +1541,7 @@ export class BlockbenchPrehistoricFlora {
       [0.92, 2.95, -0.45],
     ];
     for (const [bx, by, bz] of blossoms) {
-      parts.push({ size: [0.28, 0.08, 0.28], pos: [bx, by, bz], rot: [0.2, 0.6, 0.1], color: '#fff5cc', leafWeight: 0.6, bendScale: 0.92 });
-      parts.push({ size: [0.12, 0.12, 0.12], pos: [bx, by + 0.05, bz], color: '#f5c73b', leafWeight: 0.6, bendScale: 0.92 });
+      parts.push({ size: [0.10, 0.04, 0.10], pos: [bx, by, bz], rot: [0.2, 0.6, 0.1], color: '#D9C89E', leafWeight: 0.6, bendScale: 0.92 });
     }
     const berries: [number, number, number][] = [
       [0.85, 1.98, 0.74],
@@ -1714,6 +1812,561 @@ export class BlockbenchPrehistoricFlora {
       // Heavy femur bone resting alongside ribcage
       { size: [1.15, 0.20, 0.22], pos: [0.58, 0.36, -0.34], rot: [0, 0.32, 0.04], color: '#ece5d4', bendScale: 0.0 },
     ];
+    return this.mergeBoxes(parts);
+  }
+
+  // =========================================================================
+  // PHASE 1: BOREAL CONIFERS, REDWOODS & GINKGOPHYTES (CANADA & ASIA)
+  // Strict 100% Blockbench BoxGeometry · Deep Root Anchors · Split Trunk/Canopy
+  // =========================================================================
+
+  /** C1. Elatocladus albertaensis — Flat-Needled Dinosaur Park Evergreen Conifer (~11m) */
+  private static buildElatocladusAlbertaensisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.92, 1.9, 0.92], pos: [0, -0.35, 0], color: '#5d3e2c', bendScale: 0.0 },
+      { size: [0.72, 3.2, 0.72], pos: [0, 2.1, 0], color: '#6b4733', bendScale: 0.16 },
+      { size: [0.54, 3.4, 0.54], pos: [0, 5.2, 0], color: '#754e38', bendScale: 0.42 },
+      { size: [0.36, 2.8, 0.36], pos: [0, 8.1, 0], color: '#7c533b', bendScale: 0.72 },
+    ]);
+  }
+  private static buildElatocladusAlbertaensisCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 3.4, span: 2.6, col: '#315430', bs: 0.35 },
+      { y: 5.2, span: 2.4, col: '#3b6338', bs: 0.52 },
+      { y: 7.0, span: 2.0, col: '#457140', bs: 0.70 },
+      { y: 8.6, span: 1.5, col: '#508048', bs: 0.88 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.48;
+        parts.push({
+          size: [t.span, 0.38, t.span * 0.58],
+          pos: [Math.sin(a) * (t.span * 0.48), t.y + (i % 2) * 0.16, Math.cos(a) * (t.span * 0.48)],
+          rot: [0.04, a, -0.04],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.0, 1.15, 1.0], pos: [0, 9.9, 0], color: '#5c8f52', leafWeight: 1.0, bendScale: 1.0 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** C2. Sequoites dakotensis — Towering Horseshoe Canyon Swamp Redwood (~19m) */
+  private static buildSequoitesDakotensisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.05, 2.5, 2.05], pos: [0, -0.45, 0], color: '#592c1d', bendScale: 0.0 },
+      { size: [0.72, 2.2, 1.65], pos: [0, 0.25, 0.92], rot: [-0.36, 0, 0], color: '#643222', bendScale: 0.0 },
+      { size: [0.72, 2.2, 1.65], pos: [0, 0.25, -0.92], rot: [0.36, 0, 0], color: '#643222', bendScale: 0.0 },
+      { size: [1.65, 2.2, 0.72], pos: [0.92, 0.25, 0], rot: [0, 0, 0.36], color: '#5e2e1f', bendScale: 0.0 },
+      { size: [1.65, 2.2, 0.72], pos: [-0.92, 0.25, 0], rot: [0, 0, -0.36], color: '#5e2e1f', bendScale: 0.0 },
+      { size: [1.38, 4.2, 1.38], pos: [0, 2.75, 0], color: '#753b28', bendScale: 0.14 },
+      { size: [1.10, 4.4, 1.10], pos: [0, 6.95, 0], color: '#7f412c', bendScale: 0.32 },
+      { size: [0.84, 4.2, 0.84], pos: [0, 11.15, 0], color: '#874630', bendScale: 0.54 },
+      { size: [0.56, 3.8, 0.56], pos: [0, 14.95, 0], color: '#8e4b34', bendScale: 0.78 },
+      { size: [0.34, 2.2, 0.34], pos: [0, 17.75, 0], color: '#945038', bendScale: 0.96 },
+    ]);
+  }
+  private static buildSequoitesDakotensisCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 6.2, r: 3.6, h: 0.95, col: '#2b4a2b', bs: 0.38 },
+      { y: 8.8, r: 3.9, h: 1.0, col: '#335732', bs: 0.50 },
+      { y: 11.4, r: 3.4, h: 0.95, col: '#3b6438', bs: 0.64 },
+      { y: 13.8, r: 2.7, h: 0.90, col: '#457340', bs: 0.78 },
+      { y: 16.0, r: 2.0, h: 0.85, col: '#4f8248', bs: 0.92 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.38;
+        parts.push({
+          size: [t.r * 0.92, t.h, t.r * 0.80],
+          pos: [Math.sin(a) * (t.r * 0.56), t.y + (i % 2) * 0.28, Math.cos(a) * (t.r * 0.56)],
+          rot: [0.06, a, -0.04],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.45, 1.85, 1.45], pos: [0, 18.2, 0], color: '#588c50', leafWeight: 1.0, bendScale: 1.08 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** C3. Athrotaxites berryi — Scale-Leafed Coal-Swamp Conifer (~9.5m) */
+  private static buildAthrotaxitesBerryiTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.10, 1.9, 1.10], pos: [0, -0.32, 0], color: '#3b332b', bendScale: 0.0 },
+      { size: [0.78, 2.5, 0.78], pos: [0.06, 1.75, -0.04], rot: [0.04, 0.1, -0.05], color: '#473d34', bendScale: 0.18 },
+      { size: [0.58, 2.5, 0.58], pos: [-0.08, 4.05, 0.06], rot: [-0.05, 0.2, 0.06], color: '#50453b', bendScale: 0.42 },
+      { size: [0.40, 2.2, 0.40], pos: [0.04, 6.15, -0.02], rot: [0.04, 0.3, -0.04], color: '#584c41', bendScale: 0.68 },
+    ]);
+  }
+  private static buildAthrotaxitesBerryiCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.8, 1.15, 2.6], pos: [1.25, 4.6, 0.4], color: '#385c36', leafWeight: 1.0, bendScale: 0.55 },
+      { size: [2.6, 1.10, 2.5], pos: [-1.18, 5.1, -0.45], color: '#426b3f', leafWeight: 1.0, bendScale: 0.62 },
+      { size: [2.4, 1.15, 2.4], pos: [0.32, 6.1, -1.05], color: '#355633', leafWeight: 1.0, bendScale: 0.74 },
+      { size: [2.5, 1.15, 2.4], pos: [-0.28, 6.5, 0.98], color: '#4c7847', leafWeight: 1.0, bendScale: 0.80 },
+      { size: [2.7, 1.35, 2.6], pos: [0.0, 7.6, 0.0], color: '#55844e', leafWeight: 1.0, bendScale: 0.95 },
+      { size: [1.5, 0.95, 1.5], pos: [0.0, 8.6, 0.0], color: '#5f9056', leafWeight: 1.0, bendScale: 1.05 },
+    ]);
+  }
+
+  /** C4. Elatides curvifolia — Cold-Hardy Upland Falcate Conifer (~10m) */
+  private static buildElatidesCurvifoliaTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.96, 1.8, 0.96], pos: [0, -0.35, 0], color: '#463b33', bendScale: 0.0 },
+      { size: [0.70, 2.8, 0.70], pos: [0, 1.9, 0], color: '#53473e', bendScale: 0.16 },
+      { size: [0.50, 3.0, 0.50], pos: [0, 4.65, 0], color: '#5c4f46', bendScale: 0.40 },
+      { size: [0.32, 2.6, 0.32], pos: [0, 7.35, 0], color: '#65574d', bendScale: 0.70 },
+    ]);
+  }
+  private static buildElatidesCurvifoliaCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const cones = [
+      { y: 3.1, w: 3.8, h: 1.15, col: '#2a4a36', bs: 0.42 },
+      { y: 4.6, w: 3.3, h: 1.15, col: '#31563f', bs: 0.58 },
+      { y: 6.1, w: 2.7, h: 1.10, col: '#3a6349', bs: 0.74 },
+      { y: 7.5, w: 2.0, h: 1.05, col: '#447254', bs: 0.90 },
+      { y: 8.8, w: 1.2, h: 1.15, col: '#4e805e', bs: 1.04 },
+    ];
+    cones.forEach((c, idx) => {
+      parts.push({
+        size: [c.w, c.h, c.w],
+        pos: [0, c.y, 0],
+        rot: [0, idx * 0.39, 0],
+        color: c.col,
+        leafWeight: 1.0,
+        bendScale: c.bs,
+      });
+    });
+    return this.mergeBoxes(parts);
+  }
+
+  /** C5. Glyptostrobus nordenskioldii — Boreal Swamp Cypress with Knees (~11.5m) */
+  private static buildGlyptostrobusNordenskioldiiTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.45, 2.2, 1.45], pos: [0, -0.35, 0], color: '#4d4035', bendScale: 0.0 },
+      { size: [0.54, 1.75, 1.35], pos: [0, 0.1, 0.80], rot: [-0.38, 0, 0], color: '#584a3d', bendScale: 0.0 },
+      { size: [0.54, 1.75, 1.35], pos: [0, 0.1, -0.80], rot: [0.38, 0, 0], color: '#584a3d', bendScale: 0.0 },
+      { size: [0.22, 0.95, 0.22], pos: [1.28, -0.08, 0.72], color: '#5e4f42', bendScale: 0.0 },
+      { size: [0.20, 0.85, 0.20], pos: [-1.18, -0.10, -0.82], color: '#57483c', bendScale: 0.0 },
+      { size: [0.88, 3.1, 0.88], pos: [0, 2.15, 0], color: '#615244', bendScale: 0.20 },
+      { size: [0.64, 3.2, 0.64], pos: [0, 5.15, 0], color: '#69594a', bendScale: 0.45 },
+      { size: [0.42, 2.8, 0.42], pos: [0, 7.95, 0], color: '#705f4f', bendScale: 0.75 },
+    ]);
+  }
+  private static buildGlyptostrobusNordenskioldiiCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [3.6, 0.82, 3.2], pos: [1.35, 6.1, 0.3], rot: [0.02, 0.2, 0.04], color: '#5a8044', leafWeight: 1.0, bendScale: 0.76 },
+      { size: [3.4, 0.82, 3.0], pos: [-1.25, 6.7, -0.35], rot: [-0.02, -0.2, -0.04], color: '#648b4c', leafWeight: 1.0, bendScale: 0.82 },
+      { size: [3.2, 0.85, 3.4], pos: [0.15, 7.5, 1.15], rot: [0.03, 0.12, 0], color: '#6e9654', leafWeight: 1.0, bendScale: 0.90 },
+      { size: [3.8, 0.95, 3.6], pos: [0, 8.6, 0], rot: [0, 0.35, 0], color: '#78a25c', leafWeight: 1.0, bendScale: 0.98 },
+      { size: [2.2, 0.82, 2.2], pos: [0, 9.6, 0], rot: [0, 0.1, 0], color: '#84af65', leafWeight: 1.0, bendScale: 1.06 },
+    ]);
+  }
+
+  /** C6. Metasequoia foxii — Paskapoo Deciduous Dawn Redwood (~16m, Autumn Copper-Gold!) */
+  private static buildMetasequoiaFoxiiTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.48, 2.2, 1.48], pos: [0, -0.38, 0], color: '#6b3828', bendScale: 0.0 },
+      { size: [1.14, 3.2, 1.14], pos: [0, 2.2, 0], color: '#78402e', bendScale: 0.15 },
+      { size: [0.90, 3.6, 0.90], pos: [0, 5.4, 0], color: '#824632', bendScale: 0.35 },
+      { size: [0.68, 3.4, 0.68], pos: [0, 8.7, 0], color: '#8a4c36', bendScale: 0.56 },
+      { size: [0.46, 3.0, 0.46], pos: [0, 11.8, 0], color: '#92523b', bendScale: 0.78 },
+      { size: [0.28, 2.0, 0.28], pos: [0, 14.1, 0], color: '#96563e', bendScale: 0.96 },
+    ]);
+  }
+  private static buildMetasequoiaFoxiiCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 4.5, r: 2.9, h: 0.78, col: '#5a8f3b', bs: 0.44 },
+      { y: 6.5, r: 3.1, h: 0.80, col: '#669d42', bs: 0.56 },
+      { y: 8.5, r: 2.7, h: 0.78, col: '#71aa48', bs: 0.68 },
+      { y: 10.5, r: 2.2, h: 0.75, col: '#7cb74f', bs: 0.82 },
+      { y: 12.4, r: 1.7, h: 0.72, col: '#87c357', bs: 0.94 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.44;
+        parts.push({
+          size: [t.r * 0.86, t.h, t.r * 0.72],
+          pos: [Math.sin(a) * (t.r * 0.50), t.y + (i % 2) * 0.18, Math.cos(a) * (t.r * 0.50)],
+          rot: [0.04, a, -0.04],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.05, 1.45, 1.05], pos: [0, 14.3, 0], color: '#93ce60', leafWeight: 1.0, bendScale: 1.08 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** C7. Mesocyparis borealis — Ravenscrag Opposite-Branched Boreal Cedar (~10m) */
+  private static buildMesocyparisBorealisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.90, 1.8, 0.90], pos: [0, -0.35, 0], color: '#6b4230', bendScale: 0.0 },
+      { size: [0.64, 2.9, 0.64], pos: [0, 1.9, 0], color: '#784b36', bendScale: 0.18 },
+      { size: [0.46, 3.0, 0.46], pos: [0, 4.7, 0], color: '#83533c', bendScale: 0.44 },
+      { size: [0.30, 2.4, 0.30], pos: [0, 7.2, 0], color: '#8c5a42', bendScale: 0.72 },
+    ]);
+  }
+  private static buildMesocyparisBorealisCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [3.6, 5.2, 6.7, 8.0];
+    tiers.forEach((y, idx) => {
+      const w = 3.2 - idx * 0.55;
+      const rotY = (idx % 2) * (Math.PI * 0.5);
+      parts.push({
+        size: [w, 0.55, w * 0.44],
+        pos: [0, y, 0],
+        rot: [0.05, rotY, 0],
+        color: idx % 2 === 0 ? '#376138' : '#437041',
+        leafWeight: 1.0,
+        bendScale: 0.5 + idx * 0.16,
+      });
+      parts.push({
+        size: [w * 0.85, 0.50, w * 0.44],
+        pos: [0, y + 0.45, 0],
+        rot: [0.05, rotY + 0.75, 0],
+        color: '#4c7c48',
+        leafWeight: 1.0,
+        bendScale: 0.55 + idx * 0.16,
+      });
+    });
+    parts.push({ size: [1.1, 1.05, 1.1], pos: [0, 9.1, 0], color: '#588c52', leafWeight: 1.0, bendScale: 1.04 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** C8. Ginkgo adiantoides — Broad-Fan Northern Ginkgo (~11.5m, Radiant Autumn Gold!) */
+  private static buildGinkgoAdiantoidesTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.02, 2.0, 1.02], pos: [0, -0.35, 0], color: '#6b655c', bendScale: 0.0 },
+      { size: [0.78, 2.8, 0.78], pos: [0, 1.9, 0], color: '#787167', bendScale: 0.18 },
+      { size: [0.50, 3.0, 0.50], pos: [0.68, 4.3, 0.28], rot: [0.16, 0.15, -0.38], color: '#827b70', bendScale: 0.46 },
+      { size: [0.48, 2.9, 0.48], pos: [-0.66, 4.4, -0.26], rot: [-0.15, -0.18, 0.38], color: '#7c756b', bendScale: 0.48 },
+      { size: [0.40, 2.6, 0.40], pos: [0.12, 4.8, -0.62], rot: [-0.34, 0.2, 0.08], color: '#857e73', bendScale: 0.56 },
+    ]);
+  }
+  private static buildGinkgoAdiantoidesCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [3.4, 1.75, 3.2], pos: [1.55, 6.4, 0.55], rot: [0.04, 0.2, -0.04], color: '#6d9b3c', leafWeight: 1.0, bendScale: 0.72 },
+      { size: [3.3, 1.70, 3.1], pos: [-1.48, 6.6, -0.52], rot: [-0.04, -0.2, 0.04], color: '#79a844', leafWeight: 1.0, bendScale: 0.76 },
+      { size: [2.9, 1.55, 2.8], pos: [0.28, 7.2, -1.35], rot: [-0.05, 0.4, 0], color: '#618f35', leafWeight: 1.0, bendScale: 0.84 },
+      { size: [3.0, 1.55, 2.9], pos: [-0.25, 7.0, 1.25], rot: [0.05, -0.35, 0], color: '#84b54b', leafWeight: 1.0, bendScale: 0.82 },
+      { size: [3.5, 1.85, 3.4], pos: [0, 8.3, 0], rot: [0, 0.25, 0], color: '#91c254', leafWeight: 1.0, bendScale: 0.96 },
+    ]);
+  }
+
+  /** C9. Ginkgo dissecta — Deeply Multi-Lobed Okanagan Ginkgo (~10m, Autumn Gold!) */
+  private static buildGinkgoDissectaTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.88, 1.8, 0.88], pos: [0, -0.32, 0], color: '#5f5950', bendScale: 0.0 },
+      { size: [0.64, 2.4, 0.64], pos: [0, 1.65, 0], color: '#6c655c', bendScale: 0.20 },
+      { size: [0.40, 2.5, 0.40], pos: [0.56, 3.7, 0.22], rot: [0.18, 0.2, -0.40], color: '#766f65', bendScale: 0.48 },
+      { size: [0.38, 2.4, 0.38], pos: [-0.54, 3.8, -0.22], rot: [-0.18, -0.2, 0.40], color: '#716a60', bendScale: 0.50 },
+    ]);
+  }
+  private static buildGinkgoDissectaCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.6, 1.4, 2.5], pos: [1.28, 5.4, 0.44], rot: [0.06, 0.3, 0], color: '#689c3b', leafWeight: 1.0, bendScale: 0.74 },
+      { size: [2.5, 1.4, 2.4], pos: [-1.22, 5.5, -0.44], rot: [-0.06, -0.3, 0], color: '#75aa43', leafWeight: 1.0, bendScale: 0.78 },
+      { size: [2.2, 1.3, 2.2], pos: [0, 6.2, 1.05], rot: [0.08, 0.1, 0], color: '#81b64c', leafWeight: 1.0, bendScale: 0.85 },
+      { size: [2.2, 1.3, 2.2], pos: [0, 6.2, -1.05], rot: [-0.08, -0.1, 0], color: '#5d9034', leafWeight: 1.0, bendScale: 0.85 },
+      { size: [2.6, 1.5, 2.5], pos: [0, 7.2, 0], rot: [0, 0.4, 0], color: '#8ec455', leafWeight: 1.0, bendScale: 0.98 },
+    ]);
+  }
+
+  /** C10. Larix altoborealis — Axel Heiberg Polar Deciduous Larch (~9.5m, Golden Needles!) */
+  private static buildLarixAltoborealisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.84, 1.8, 0.84], pos: [0, -0.35, 0], color: '#4f463e', bendScale: 0.0 },
+      { size: [0.58, 2.8, 0.58], pos: [0.04, 1.85, 0], rot: [0.02, 0, -0.03], color: '#5d5249', bendScale: 0.20 },
+      { size: [0.40, 2.9, 0.40], pos: [-0.04, 4.55, 0.02], rot: [-0.02, 0.1, 0.04], color: '#675b51', bendScale: 0.48 },
+      { size: [0.26, 2.3, 0.26], pos: [0.02, 6.95, 0], color: '#706358', bendScale: 0.78 },
+      // Gnarled spur-bearing horizontal larch arms
+      { size: [2.8, 0.18, 0.20], pos: [1.1, 3.6, 0.15], rot: [0, 0.2, 0.08], color: '#5e534a', bendScale: 0.42 },
+      { size: [2.6, 0.18, 0.20], pos: [-1.0, 4.9, -0.18], rot: [0, -0.2, -0.08], color: '#5e534a', bendScale: 0.58 },
+      { size: [2.2, 0.16, 0.18], pos: [0.1, 6.1, 0.95], rot: [-0.08, 1.5, 0], color: '#64584e', bendScale: 0.72 },
+    ]);
+  }
+  private static buildLarixAltoborealisCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.55, 0.65, 1.35], pos: [1.85, 3.85, 0.3], color: '#68993e', leafWeight: 1.0, bendScale: 0.48 },
+      { size: [1.45, 0.65, 1.35], pos: [-1.70, 5.15, -0.32], color: '#74a646', leafWeight: 1.0, bendScale: 0.62 },
+      { size: [1.45, 0.65, 1.45], pos: [0.15, 6.35, 1.55], color: '#80b34e', leafWeight: 1.0, bendScale: 0.76 },
+      { size: [1.40, 0.65, 1.40], pos: [-0.20, 5.75, -1.35], color: '#6ea042', leafWeight: 1.0, bendScale: 0.68 },
+      { size: [2.10, 0.75, 2.00], pos: [0, 7.25, 0], color: '#88bc54', leafWeight: 1.0, bendScale: 0.88 },
+      { size: [1.15, 0.85, 1.15], pos: [0, 8.25, 0], color: '#94c95c', leafWeight: 1.0, bendScale: 1.02 },
+    ]);
+  }
+
+  /** A1. Liaoningocladus boii — Jehol Broad-Needled Volcanic Conifer (~9.5m) */
+  private static buildLiaoningocladusBoiiTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.84, 1.8, 0.84], pos: [0, -0.32, 0], color: '#4d3a2c', bendScale: 0.0 },
+      { size: [0.60, 2.7, 0.60], pos: [0, 1.8, 0], color: '#5c4636', bendScale: 0.18 },
+      { size: [0.42, 2.8, 0.42], pos: [0, 4.4, 0], color: '#674f3d', bendScale: 0.46 },
+      { size: [0.28, 2.1, 0.28], pos: [0, 6.7, 0], color: '#705643', bendScale: 0.74 },
+    ]);
+  }
+  private static buildLiaoningocladusBoiiCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    for (let tier = 0; tier < 3; tier++) {
+      const y = 3.6 + tier * 1.65;
+      const len = 2.8 - tier * 0.52;
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + tier * 0.52;
+        parts.push({
+          size: [len, 0.34, 1.05],
+          pos: [Math.sin(a) * (len * 0.46), y, Math.cos(a) * (len * 0.46)],
+          rot: [0.06, a, -0.10],
+          color: tier === 0 ? '#375c32' : tier === 1 ? '#44703c' : '#528447',
+          leafWeight: 1.0,
+          bendScale: 0.48 + tier * 0.22,
+        });
+      }
+    }
+    parts.push({ size: [1.35, 0.95, 1.35], pos: [0, 8.15, 0], color: '#5e9452', leafWeight: 1.0, bendScale: 1.04 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** A2. Ginkgo apodes — Yixian Lakeshore Ginkgo (~10.5m, Autumn Gold!) */
+  private static buildGinkgoApodesTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.94, 1.9, 0.94], pos: [0, -0.35, 0], color: '#696258', bendScale: 0.0 },
+      { size: [0.70, 2.5, 0.70], pos: [0, 1.7, 0], color: '#766e63', bendScale: 0.18 },
+      { size: [0.44, 2.7, 0.44], pos: [0.62, 3.9, 0.22], rot: [0.15, 0.2, -0.38], color: '#80786c', bendScale: 0.48 },
+      { size: [0.44, 2.6, 0.44], pos: [-0.58, 4.0, -0.24], rot: [-0.15, -0.15, 0.36], color: '#7a7266', bendScale: 0.50 },
+      { size: [0.34, 2.2, 0.34], pos: [-0.14, 4.3, 0.56], rot: [0.34, 0.1, 0.1], color: '#827a6e', bendScale: 0.58 },
+    ]);
+  }
+  private static buildGinkgoApodesCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.9, 1.45, 2.8], pos: [1.35, 5.7, 0.45], color: '#6a983a', leafWeight: 1.0, bendScale: 0.74 },
+      { size: [2.8, 1.45, 2.7], pos: [-1.28, 5.8, -0.46], color: '#76a542', leafWeight: 1.0, bendScale: 0.78 },
+      { size: [2.5, 1.35, 2.4], pos: [-0.24, 6.1, 1.25], color: '#82b34a', leafWeight: 1.0, bendScale: 0.84 },
+      { size: [3.1, 1.60, 2.9], pos: [0, 7.2, 0], color: '#8ec052', leafWeight: 1.0, bendScale: 0.96 },
+    ]);
+  }
+
+  /** A3. Ginkgo neimengensis — Rugged Gobi-Margin Cleft Ginkgo (~9m, Autumn Gold!) */
+  private static buildGinkgoNeimengensisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.96, 1.8, 0.96], pos: [0, -0.35, 0], color: '#746757', bendScale: 0.0 },
+      { size: [0.68, 2.1, 0.68], pos: [0.08, 1.45, -0.05], rot: [0.06, 0.1, -0.08], color: '#817362', bendScale: 0.18 },
+      { size: [0.44, 2.2, 0.44], pos: [0.58, 3.3, 0.18], rot: [0.12, 0.2, -0.42], color: '#8b7c6a', bendScale: 0.44 },
+      { size: [0.42, 2.1, 0.42], pos: [-0.48, 3.35, -0.18], rot: [-0.14, -0.2, 0.40], color: '#857766', bendScale: 0.46 },
+    ]);
+  }
+  private static buildGinkgoNeimengensisCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.7, 1.35, 2.6], pos: [1.2, 4.7, 0.35], color: '#709c40', leafWeight: 1.0, bendScale: 0.68 },
+      { size: [2.6, 1.35, 2.5], pos: [-1.1, 4.8, -0.35], color: '#7ba948', leafWeight: 1.0, bendScale: 0.72 },
+      { size: [2.9, 1.45, 2.8], pos: [0, 5.9, 0], color: '#87b550', leafWeight: 1.0, bendScale: 0.92 },
+    ]);
+  }
+
+  /** A4. Czekanowskia rigida — Low Multi-Stemmed Bundle-Needle Ginkgophyte Thicket (~2.7m, Autumn Bronze-Gold!) */
+  private static buildCzekanowskiaRigidaTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.55, 0.85, 0.55], pos: [0, -0.22, 0], color: '#4d3b2b', bendScale: 0.0 },
+      { size: [0.20, 1.15, 0.20], pos: [0.24, 0.52, 0.16], rot: [0.22, 0.1, -0.28], color: '#5c4633', bendScale: 0.35 },
+      { size: [0.20, 1.10, 0.20], pos: [-0.26, 0.50, 0.14], rot: [0.20, -0.2, 0.30], color: '#574230', bendScale: 0.35 },
+      { size: [0.20, 1.12, 0.20], pos: [0.04, 0.54, -0.28], rot: [-0.30, 0.1, 0.04], color: '#614a36', bendScale: 0.35 },
+    ]);
+  }
+  private static buildCzekanowskiaRigidaCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.45, 0.82, 1.35], pos: [0.55, 1.35, 0.35], rot: [0.12, 0.2, -0.15], color: '#59823c', leafWeight: 1.0, bendScale: 0.78 },
+      { size: [1.40, 0.82, 1.35], pos: [-0.55, 1.32, 0.32], rot: [0.10, -0.2, 0.16], color: '#649044', leafWeight: 1.0, bendScale: 0.80 },
+      { size: [1.40, 0.85, 1.35], pos: [0.06, 1.38, -0.58], rot: [-0.15, 0.1, 0], color: '#4f7635', leafWeight: 1.0, bendScale: 0.82 },
+      { size: [1.55, 0.92, 1.50], pos: [0, 1.95, 0], rot: [0, 0.45, 0], color: '#709e4d', leafWeight: 1.0, bendScale: 1.0 },
+    ]);
+  }
+
+  /** A5. Sphenobaiera longifolia — Strap-Leaved Multi-Forked Ginkgophyte Tree (~8m, Autumn Amber!) */
+  private static buildSphenobaieraLongifoliaTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.76, 1.6, 0.76], pos: [0, -0.32, 0], color: '#594b3d', bendScale: 0.0 },
+      { size: [0.46, 2.5, 0.46], pos: [0.36, 1.75, 0.12], rot: [0.12, 0.1, -0.26], color: '#665646', bendScale: 0.28 },
+      { size: [0.44, 2.4, 0.44], pos: [-0.34, 1.70, -0.14], rot: [-0.12, -0.1, 0.26], color: '#615142', bendScale: 0.28 },
+      { size: [0.32, 2.2, 0.32], pos: [0.72, 3.6, 0.28], rot: [0.16, 0.2, -0.32], color: '#705f4d', bendScale: 0.56 },
+      { size: [0.30, 2.1, 0.30], pos: [-0.68, 3.55, -0.28], rot: [-0.16, -0.2, 0.32], color: '#6a5a49', bendScale: 0.56 },
+    ]);
+  }
+  private static buildSphenobaieraLongifoliaCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.4, 1.25, 2.2], pos: [1.05, 4.9, 0.38], rot: [0.08, 0.3, 0], color: '#648f38', leafWeight: 1.0, bendScale: 0.78 },
+      { size: [2.3, 1.25, 2.1], pos: [-1.02, 4.85, -0.38], rot: [-0.08, -0.3, 0], color: '#709e40', leafWeight: 1.0, bendScale: 0.78 },
+      { size: [2.1, 1.20, 2.1], pos: [0.1, 5.4, -0.85], rot: [-0.06, 0.1, 0], color: '#588231', leafWeight: 1.0, bendScale: 0.86 },
+      { size: [2.4, 1.35, 2.3], pos: [0, 6.1, 0.2], rot: [0, 0.5, 0], color: '#7cac48', leafWeight: 1.0, bendScale: 0.98 },
+    ]);
+  }
+
+  /** A6. Yanliaoa sinensis — Slender Yanliao Evergreen Cypress-Pine (~13m) */
+  private static buildYanliaoaSinensisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.98, 1.9, 0.98], pos: [0, -0.35, 0], color: '#593d2c', bendScale: 0.0 },
+      { size: [0.70, 3.4, 0.70], pos: [0, 2.2, 0], color: '#684733', bendScale: 0.16 },
+      { size: [0.50, 3.6, 0.50], pos: [0, 5.6, 0], color: '#734f39', bendScale: 0.42 },
+      { size: [0.32, 3.2, 0.32], pos: [0, 8.8, 0], color: '#7d563e', bendScale: 0.72 },
+    ]);
+  }
+  private static buildYanliaoaSinensisCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 4.5, r: 2.8, h: 0.85, col: '#2c4f31', bs: 0.42 },
+      { y: 6.4, r: 2.5, h: 0.82, col: '#345c39', bs: 0.58 },
+      { y: 8.2, r: 2.1, h: 0.78, col: '#3d6942', bs: 0.74 },
+      { y: 9.8, r: 1.6, h: 0.75, col: '#47784c', bs: 0.90 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.45;
+        parts.push({
+          size: [t.r * 0.95, t.h, t.r * 0.72],
+          pos: [Math.sin(a) * (t.r * 0.48), t.y, Math.cos(a) * (t.r * 0.48)],
+          rot: [0.06, a, -0.05],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.05, 1.35, 1.05], pos: [0, 11.4, 0], color: '#528757', leafWeight: 1.0, bendScale: 1.06 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** A7. Pseudotorellia longifolia — Siberian Ribbon-Needled Ginkgophyte (~6.8m) */
+  private static buildPseudotorelliaLongifoliaTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [0.64, 1.5, 0.64], pos: [0, -0.30, 0], color: '#52493f', bendScale: 0.0 },
+      { size: [0.44, 2.2, 0.44], pos: [0, 1.45, 0], color: '#61564a', bendScale: 0.22 },
+      { size: [0.30, 2.1, 0.30], pos: [0.22, 3.4, 0.10], rot: [0.08, 0.1, -0.18], color: '#6b5f52', bendScale: 0.54 },
+      { size: [0.28, 2.0, 0.28], pos: [-0.20, 3.35, -0.12], rot: [-0.08, -0.1, 0.18], color: '#665a4e', bendScale: 0.54 },
+    ]);
+  }
+  private static buildPseudotorelliaLongifoliaCanopyGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.3, 0.62, 1.2], pos: [0.75, 4.4, 0.25], rot: [0.05, 0.3, -0.12], color: '#4c7538', leafWeight: 1.0, bendScale: 0.72 },
+      { size: [2.2, 0.62, 1.2], pos: [-0.72, 4.35, -0.25], rot: [-0.05, -0.3, 0.12], color: '#588342', leafWeight: 1.0, bendScale: 0.72 },
+      { size: [1.2, 0.62, 2.2], pos: [0.1, 4.8, 0.68], rot: [0.12, 0.1, 0], color: '#63914b', leafWeight: 1.0, bendScale: 0.84 },
+      { size: [1.2, 0.62, 2.1], pos: [-0.1, 4.85, -0.68], rot: [-0.12, -0.1, 0], color: '#517b3c', leafWeight: 1.0, bendScale: 0.84 },
+      { size: [1.9, 0.85, 1.8], pos: [0, 5.55, 0], rot: [0, 0.4, 0], color: '#6fa054', leafWeight: 1.0, bendScale: 1.02 },
+    ]);
+  }
+
+  /** A8. Parataxodium jacutensis — Siberian Deciduous Swamp-Redwood (~13.5m, Copper-Gold Autumn!) */
+  private static buildParataxodiumJacutensisTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.18, 2.0, 1.18], pos: [0, -0.38, 0], color: '#5c3c2e', bendScale: 0.0 },
+      { size: [0.84, 3.1, 0.84], pos: [0, 2.0, 0], color: '#6a4636', bendScale: 0.16 },
+      { size: [0.62, 3.3, 0.62], pos: [0, 5.1, 0], color: '#754e3c', bendScale: 0.40 },
+      { size: [0.42, 3.0, 0.42], pos: [0, 8.1, 0], color: '#805643', bendScale: 0.68 },
+      { size: [0.24, 2.0, 0.24], pos: [0, 10.5, 0], color: '#875c48', bendScale: 0.92 },
+    ]);
+  }
+  private static buildParataxodiumJacutensisCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 4.3, r: 2.7, h: 0.70, col: '#5c8a3d', bs: 0.46 },
+      { y: 6.2, r: 2.6, h: 0.72, col: '#679844', bs: 0.60 },
+      { y: 8.1, r: 2.1, h: 0.70, col: '#74a74c', bs: 0.76 },
+      { y: 9.9, r: 1.5, h: 0.68, col: '#82b655', bs: 0.92 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.48;
+        parts.push({
+          size: [t.r * 0.88, t.h, t.r * 0.68],
+          pos: [Math.sin(a) * (t.r * 0.48), t.y, Math.cos(a) * (t.r * 0.48)],
+          rot: [0.04, a, -0.04],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.0, 1.25, 1.0], pos: [0, 11.4, 0], color: '#8fc45d', leafWeight: 1.0, bendScale: 1.06 });
+    return this.mergeBoxes(parts);
+  }
+
+  /** A9. Piceoxylon burejense — Bureya Dark Boreal Evergreen Spruce (~14m) */
+  private static buildPiceoxylonBurejenseTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [1.05, 2.0, 1.05], pos: [0, -0.35, 0], color: '#3b322b', bendScale: 0.0 },
+      { size: [0.78, 3.2, 0.78], pos: [0, 2.1, 0], color: '#473d34', bendScale: 0.14 },
+      { size: [0.56, 3.4, 0.56], pos: [0, 5.3, 0], color: '#52463c', bendScale: 0.36 },
+      { size: [0.36, 3.2, 0.36], pos: [0, 8.5, 0], color: '#5c4e43', bendScale: 0.66 },
+      { size: [0.22, 2.2, 0.22], pos: [0, 11.0, 0], color: '#635448', bendScale: 0.90 },
+    ]);
+  }
+  private static buildPiceoxylonBurejenseCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const skirts = [
+      { y: 3.6, w: 4.1, h: 1.25, col: '#223f2b', bs: 0.38 },
+      { y: 5.3, w: 3.6, h: 1.25, col: '#274730', bs: 0.50 },
+      { y: 7.0, w: 3.0, h: 1.20, col: '#2e5237', bs: 0.64 },
+      { y: 8.6, w: 2.3, h: 1.15, col: '#355e3f', bs: 0.78 },
+      { y: 10.2, w: 1.6, h: 1.10, col: '#3e6c49', bs: 0.92 },
+      { y: 11.7, w: 0.95, h: 1.35, col: '#477a53', bs: 1.06 },
+    ];
+    skirts.forEach((s, i) => {
+      parts.push({
+        size: [s.w, s.h, s.w],
+        pos: [0, s.y, 0],
+        rot: [0, i * 0.41, 0],
+        color: s.col,
+        leafWeight: 1.0,
+        bendScale: s.bs,
+      });
+    });
+    return this.mergeBoxes(parts);
+  }
+
+  /** A10. Sequoioxylon dimyense — Colossal Amur Basin Fossil Redwood (~20m) */
+  private static buildSequoioxylonDimyenseTrunkGeo(): THREE.BufferGeometry {
+    return this.mergeBoxes([
+      { size: [2.20, 2.6, 2.20], pos: [0, -0.48, 0], color: '#54291c', bendScale: 0.0 },
+      { size: [0.78, 2.3, 1.75], pos: [0, 0.25, 0.98], rot: [-0.34, 0, 0], color: '#613021', bendScale: 0.0 },
+      { size: [0.78, 2.3, 1.75], pos: [0, 0.25, -0.98], rot: [0.34, 0, 0], color: '#613021', bendScale: 0.0 },
+      { size: [1.75, 2.3, 0.78], pos: [0.98, 0.25, 0], rot: [0, 0, 0.34], color: '#5c2d1f', bendScale: 0.0 },
+      { size: [1.75, 2.3, 0.78], pos: [-0.98, 0.25, 0], rot: [0, 0, -0.34], color: '#5c2d1f', bendScale: 0.0 },
+      { size: [1.46, 4.5, 1.46], pos: [0, 2.9, 0], color: '#703725', bendScale: 0.12 },
+      { size: [1.18, 4.6, 1.18], pos: [0, 7.3, 0], color: '#7c3e2a', bendScale: 0.28 },
+      { size: [0.90, 4.4, 0.90], pos: [0, 11.7, 0], color: '#85442f', bendScale: 0.48 },
+      { size: [0.62, 4.0, 0.62], pos: [0, 15.8, 0], color: '#8e4b34', bendScale: 0.72 },
+      { size: [0.36, 2.4, 0.36], pos: [0, 18.8, 0], color: '#945038', bendScale: 0.92 },
+    ]);
+  }
+  private static buildSequoioxylonDimyenseCanopyGeo(): THREE.BufferGeometry {
+    const parts: BoxPartSpec[] = [];
+    const tiers = [
+      { y: 7.4, r: 3.8, h: 1.0, col: '#2c4d2e', bs: 0.38 },
+      { y: 10.2, r: 4.1, h: 1.05, col: '#345a36', bs: 0.50 },
+      { y: 12.9, r: 3.6, h: 1.0, col: '#3d683f', bs: 0.64 },
+      { y: 15.4, r: 2.9, h: 0.95, col: '#467647', bs: 0.78 },
+      { y: 17.6, r: 2.1, h: 0.90, col: '#508450', bs: 0.92 },
+    ];
+    tiers.forEach((t, ti) => {
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + ti * 0.42;
+        parts.push({
+          size: [t.r * 0.94, t.h, t.r * 0.82],
+          pos: [Math.sin(a) * (t.r * 0.58), t.y + (i % 2) * 0.25, Math.cos(a) * (t.r * 0.58)],
+          rot: [0.05, a, -0.04],
+          color: t.col,
+          leafWeight: 1.0,
+          bendScale: t.bs,
+        });
+      }
+    });
+    parts.push({ size: [1.55, 1.95, 1.55], pos: [0, 19.6, 0], color: '#5b925a', leafWeight: 1.0, bendScale: 1.08 });
     return this.mergeBoxes(parts);
   }
 
@@ -2416,6 +3069,98 @@ export class BlockbenchPrehistoricFlora {
       cacheKey: 'prehist_silurian_reef',
     });
 
+    // 10. Phase 1: Boreal Conifers, Redwoods & Ginkgophytes (Canada/Arctic & Asia/Siberia)
+    const borealSequoiaBarkTex = this.createBarkTexture(701, ['#53271a', '#6b3423', '#82412d', '#5e2d1e'], true);
+    const borealLarchBarkTex = this.createBarkTexture(709, ['#3c342e', '#4d433b', '#5d5147', '#453b34'], true);
+    const borealCedarBarkTex = this.createBarkTexture(719, ['#5a3a29', '#6e4733', '#7f543d', '#62402d'], true);
+    const borealConiferNeedleTex = this.createCanopyPixelTexture(727, ['#264227', '#325632', '#3f6a3e', '#2c4c2c'], false);
+    const borealLarchNeedleTex = this.createCanopyPixelTexture(733, ['#538237', '#679b44', '#7ab052', '#5b8c3d'], true);
+    const borealGinkgoLeafTex = this.createCanopyPixelTexture(739, ['#618c35', '#76a440', '#8bb94b', '#577e2f'], false);
+
+    const makeWindTrunkMat = (
+      map: THREE.Texture,
+      cacheKey: string,
+      bendScale = 0.020
+    ): THREE.MeshStandardMaterial => {
+      const m = new THREE.MeshStandardMaterial({
+        map,
+        vertexColors: true,
+        roughness: 0.93,
+        metalness: 0.0,
+      });
+      FoliageWindShader.apply(m, windUniforms, {
+        bendScale,
+        flutterAmp: 0.0,
+        enableParting: false,
+        cacheKey,
+      });
+      return m;
+    };
+    const makeWindCanopyMat = (
+      map: THREE.Texture,
+      cacheKey: string,
+      bendScale = 0.020,
+      flutterAmp = 0.055,
+      enableParting = false
+    ): THREE.MeshStandardMaterial => {
+      const m = new THREE.MeshStandardMaterial({
+        map,
+        vertexColors: true,
+        roughness: 0.84,
+        metalness: 0.0,
+      });
+      FoliageWindShader.apply(m, windUniforms, {
+        bendScale,
+        flutterAmp,
+        enableParting,
+        partingStrength: enableParting ? 0.9 : 0.0,
+        cacheKey,
+      });
+      return m;
+    };
+
+    const elatocladusAlbertaensisTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_elatocladus_t', 0.022);
+    const elatocladusAlbertaensisCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_elatocladus_c', 0.022, 0.052);
+    const sequoitesDakotensisTrunkMat = makeWindTrunkMat(borealSequoiaBarkTex, 'p1_sequoites_t', 0.016);
+    const sequoitesDakotensisCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_sequoites_c', 0.016, 0.050);
+    const athrotaxitesBerryiTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_athrotaxites_t', 0.022);
+    const athrotaxitesBerryiCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_athrotaxites_c', 0.022, 0.052);
+    const elatidesCurvifoliaTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_elatides_t', 0.022);
+    const elatidesCurvifoliaCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_elatides_c', 0.022, 0.050);
+    const glyptostrobusNordenskioldiiTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_glyptostrobus_t', 0.022);
+    const glyptostrobusNordenskioldiiCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_glyptostrobus_c', 0.022, 0.058);
+    const metasequoiaFoxiiTrunkMat = makeWindTrunkMat(borealSequoiaBarkTex, 'p1_meta_foxii_t', 0.018);
+    const metasequoiaFoxiiCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_meta_foxii_c', 0.018, 0.054);
+    const mesocyparisBorealisTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_mesocyparis_t', 0.024);
+    const mesocyparisBorealisCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_mesocyparis_c', 0.024, 0.054);
+    const ginkgoAdiantoidesTrunkMat = makeWindTrunkMat(ginkgoBarkTex, 'p1_ginkgo_adi_t', 0.022);
+    const ginkgoAdiantoidesCanopyMat = makeWindCanopyMat(borealGinkgoLeafTex, 'p1_ginkgo_adi_c', 0.022, 0.062);
+    const ginkgoDissectaTrunkMat = makeWindTrunkMat(ginkgoBarkTex, 'p1_ginkgo_dis_t', 0.024);
+    const ginkgoDissectaCanopyMat = makeWindCanopyMat(borealGinkgoLeafTex, 'p1_ginkgo_dis_c', 0.024, 0.062);
+    const larixAltoborealisTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_larix_alto_t', 0.024);
+    const larixAltoborealisCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_larix_alto_c', 0.024, 0.060);
+
+    const liaoningocladusBoiiTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_liaoning_t', 0.024);
+    const liaoningocladusBoiiCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_liaoning_c', 0.024, 0.054);
+    const ginkgoApodesTrunkMat = makeWindTrunkMat(ginkgoBarkTex, 'p1_ginkgo_apodes_t', 0.024);
+    const ginkgoApodesCanopyMat = makeWindCanopyMat(borealGinkgoLeafTex, 'p1_ginkgo_apodes_c', 0.024, 0.062);
+    const ginkgoNeimengensisTrunkMat = makeWindTrunkMat(ginkgoBarkTex, 'p1_ginkgo_neim_t', 0.024);
+    const ginkgoNeimengensisCanopyMat = makeWindCanopyMat(borealGinkgoLeafTex, 'p1_ginkgo_neim_c', 0.024, 0.060);
+    const czekanowskiaRigidaTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_czekanowskia_t', 0.045);
+    const czekanowskiaRigidaCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_czekanowskia_c', 0.055, 0.068, true);
+    const sphenobaieraLongifoliaTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_sphenobaiera_t', 0.028);
+    const sphenobaieraLongifoliaCanopyMat = makeWindCanopyMat(borealGinkgoLeafTex, 'p1_sphenobaiera_c', 0.028, 0.062);
+    const yanliaoaSinensisTrunkMat = makeWindTrunkMat(borealCedarBarkTex, 'p1_yanliaoa_t', 0.020);
+    const yanliaoaSinensisCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_yanliaoa_c', 0.020, 0.052);
+    const pseudotorelliaLongifoliaTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_pseudotorellia_t', 0.028);
+    const pseudotorelliaLongifoliaCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_pseudotorellia_c', 0.028, 0.058);
+    const parataxodiumJacutensisTrunkMat = makeWindTrunkMat(borealSequoiaBarkTex, 'p1_parataxodium_t', 0.020);
+    const parataxodiumJacutensisCanopyMat = makeWindCanopyMat(borealLarchNeedleTex, 'p1_parataxodium_c', 0.020, 0.056);
+    const piceoxylonBurejenseTrunkMat = makeWindTrunkMat(borealLarchBarkTex, 'p1_piceoxylon_t', 0.018);
+    const piceoxylonBurejenseCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_piceoxylon_c', 0.018, 0.048);
+    const sequoioxylonDimyenseTrunkMat = makeWindTrunkMat(borealSequoiaBarkTex, 'p1_sequoioxylon_t', 0.015);
+    const sequoioxylonDimyenseCanopyMat = makeWindCanopyMat(borealConiferNeedleTex, 'p1_sequoioxylon_c', 0.015, 0.048);
+
     this.cache = {
       waterLilyGeo: this.buildWaterLilyGeo(),
       waterLilyMat,
@@ -2514,6 +3259,88 @@ export class BlockbenchPrehistoricFlora {
       horseshoeCoalMat,
       scollardDinoSkeletonGeo: this.buildScollardDinoSkeletonGeo(),
       scollardSkeletonMat,
+
+      // Phase 1 Boreal Conifers, Redwoods & Ginkgophytes
+      elatocladusAlbertaensisTrunkGeo: this.buildElatocladusAlbertaensisTrunkGeo(),
+      elatocladusAlbertaensisCanopyGeo: this.buildElatocladusAlbertaensisCanopyGeo(),
+      elatocladusAlbertaensisTrunkMat,
+      elatocladusAlbertaensisCanopyMat,
+      sequoitesDakotensisTrunkGeo: this.buildSequoitesDakotensisTrunkGeo(),
+      sequoitesDakotensisCanopyGeo: this.buildSequoitesDakotensisCanopyGeo(),
+      sequoitesDakotensisTrunkMat,
+      sequoitesDakotensisCanopyMat,
+      athrotaxitesBerryiTrunkGeo: this.buildAthrotaxitesBerryiTrunkGeo(),
+      athrotaxitesBerryiCanopyGeo: this.buildAthrotaxitesBerryiCanopyGeo(),
+      athrotaxitesBerryiTrunkMat,
+      athrotaxitesBerryiCanopyMat,
+      elatidesCurvifoliaTrunkGeo: this.buildElatidesCurvifoliaTrunkGeo(),
+      elatidesCurvifoliaCanopyGeo: this.buildElatidesCurvifoliaCanopyGeo(),
+      elatidesCurvifoliaTrunkMat,
+      elatidesCurvifoliaCanopyMat,
+      glyptostrobusNordenskioldiiTrunkGeo: this.buildGlyptostrobusNordenskioldiiTrunkGeo(),
+      glyptostrobusNordenskioldiiCanopyGeo: this.buildGlyptostrobusNordenskioldiiCanopyGeo(),
+      glyptostrobusNordenskioldiiTrunkMat,
+      glyptostrobusNordenskioldiiCanopyMat,
+      metasequoiaFoxiiTrunkGeo: this.buildMetasequoiaFoxiiTrunkGeo(),
+      metasequoiaFoxiiCanopyGeo: this.buildMetasequoiaFoxiiCanopyGeo(),
+      metasequoiaFoxiiTrunkMat,
+      metasequoiaFoxiiCanopyMat,
+      mesocyparisBorealisTrunkGeo: this.buildMesocyparisBorealisTrunkGeo(),
+      mesocyparisBorealisCanopyGeo: this.buildMesocyparisBorealisCanopyGeo(),
+      mesocyparisBorealisTrunkMat,
+      mesocyparisBorealisCanopyMat,
+      ginkgoAdiantoidesTrunkGeo: this.buildGinkgoAdiantoidesTrunkGeo(),
+      ginkgoAdiantoidesCanopyGeo: this.buildGinkgoAdiantoidesCanopyGeo(),
+      ginkgoAdiantoidesTrunkMat,
+      ginkgoAdiantoidesCanopyMat,
+      ginkgoDissectaTrunkGeo: this.buildGinkgoDissectaTrunkGeo(),
+      ginkgoDissectaCanopyGeo: this.buildGinkgoDissectaCanopyGeo(),
+      ginkgoDissectaTrunkMat,
+      ginkgoDissectaCanopyMat,
+      larixAltoborealisTrunkGeo: this.buildLarixAltoborealisTrunkGeo(),
+      larixAltoborealisCanopyGeo: this.buildLarixAltoborealisCanopyGeo(),
+      larixAltoborealisTrunkMat,
+      larixAltoborealisCanopyMat,
+      liaoningocladusBoiiTrunkGeo: this.buildLiaoningocladusBoiiTrunkGeo(),
+      liaoningocladusBoiiCanopyGeo: this.buildLiaoningocladusBoiiCanopyGeo(),
+      liaoningocladusBoiiTrunkMat,
+      liaoningocladusBoiiCanopyMat,
+      ginkgoApodesTrunkGeo: this.buildGinkgoApodesTrunkGeo(),
+      ginkgoApodesCanopyGeo: this.buildGinkgoApodesCanopyGeo(),
+      ginkgoApodesTrunkMat,
+      ginkgoApodesCanopyMat,
+      ginkgoNeimengensisTrunkGeo: this.buildGinkgoNeimengensisTrunkGeo(),
+      ginkgoNeimengensisCanopyGeo: this.buildGinkgoNeimengensisCanopyGeo(),
+      ginkgoNeimengensisTrunkMat,
+      ginkgoNeimengensisCanopyMat,
+      czekanowskiaRigidaTrunkGeo: this.buildCzekanowskiaRigidaTrunkGeo(),
+      czekanowskiaRigidaCanopyGeo: this.buildCzekanowskiaRigidaCanopyGeo(),
+      czekanowskiaRigidaTrunkMat,
+      czekanowskiaRigidaCanopyMat,
+      sphenobaieraLongifoliaTrunkGeo: this.buildSphenobaieraLongifoliaTrunkGeo(),
+      sphenobaieraLongifoliaCanopyGeo: this.buildSphenobaieraLongifoliaCanopyGeo(),
+      sphenobaieraLongifoliaTrunkMat,
+      sphenobaieraLongifoliaCanopyMat,
+      yanliaoaSinensisTrunkGeo: this.buildYanliaoaSinensisTrunkGeo(),
+      yanliaoaSinensisCanopyGeo: this.buildYanliaoaSinensisCanopyGeo(),
+      yanliaoaSinensisTrunkMat,
+      yanliaoaSinensisCanopyMat,
+      pseudotorelliaLongifoliaTrunkGeo: this.buildPseudotorelliaLongifoliaTrunkGeo(),
+      pseudotorelliaLongifoliaCanopyGeo: this.buildPseudotorelliaLongifoliaCanopyGeo(),
+      pseudotorelliaLongifoliaTrunkMat,
+      pseudotorelliaLongifoliaCanopyMat,
+      parataxodiumJacutensisTrunkGeo: this.buildParataxodiumJacutensisTrunkGeo(),
+      parataxodiumJacutensisCanopyGeo: this.buildParataxodiumJacutensisCanopyGeo(),
+      parataxodiumJacutensisTrunkMat,
+      parataxodiumJacutensisCanopyMat,
+      piceoxylonBurejenseTrunkGeo: this.buildPiceoxylonBurejenseTrunkGeo(),
+      piceoxylonBurejenseCanopyGeo: this.buildPiceoxylonBurejenseCanopyGeo(),
+      piceoxylonBurejenseTrunkMat,
+      piceoxylonBurejenseCanopyMat,
+      sequoioxylonDimyenseTrunkGeo: this.buildSequoioxylonDimyenseTrunkGeo(),
+      sequoioxylonDimyenseCanopyGeo: this.buildSequoioxylonDimyenseCanopyGeo(),
+      sequoioxylonDimyenseTrunkMat,
+      sequoioxylonDimyenseCanopyMat,
     };
 
     return this.cache;
@@ -2584,6 +3411,86 @@ export class BlockbenchPrehistoricFlora {
         break;
       case 'silurian_horn_coral_crinoid':
         addMesh(b.silurianReefGeo, b.silurianReefMat, false);
+        break;
+      case 'elatocladus_albertaensis':
+        addMesh(b.elatocladusAlbertaensisTrunkGeo, b.elatocladusAlbertaensisTrunkMat, true);
+        addMesh(b.elatocladusAlbertaensisCanopyGeo, b.elatocladusAlbertaensisCanopyMat, true);
+        break;
+      case 'sequoites_dakotensis':
+        addMesh(b.sequoitesDakotensisTrunkGeo, b.sequoitesDakotensisTrunkMat, true);
+        addMesh(b.sequoitesDakotensisCanopyGeo, b.sequoitesDakotensisCanopyMat, true);
+        break;
+      case 'athrotaxites_berryi':
+        addMesh(b.athrotaxitesBerryiTrunkGeo, b.athrotaxitesBerryiTrunkMat, true);
+        addMesh(b.athrotaxitesBerryiCanopyGeo, b.athrotaxitesBerryiCanopyMat, true);
+        break;
+      case 'elatides_curvifolia':
+        addMesh(b.elatidesCurvifoliaTrunkGeo, b.elatidesCurvifoliaTrunkMat, true);
+        addMesh(b.elatidesCurvifoliaCanopyGeo, b.elatidesCurvifoliaCanopyMat, true);
+        break;
+      case 'glyptostrobus_nordenskioldii':
+        addMesh(b.glyptostrobusNordenskioldiiTrunkGeo, b.glyptostrobusNordenskioldiiTrunkMat, true);
+        addMesh(b.glyptostrobusNordenskioldiiCanopyGeo, b.glyptostrobusNordenskioldiiCanopyMat, true);
+        break;
+      case 'metasequoia_foxii':
+        addMesh(b.metasequoiaFoxiiTrunkGeo, b.metasequoiaFoxiiTrunkMat, true);
+        addMesh(b.metasequoiaFoxiiCanopyGeo, b.metasequoiaFoxiiCanopyMat, true);
+        break;
+      case 'mesocyparis_borealis':
+        addMesh(b.mesocyparisBorealisTrunkGeo, b.mesocyparisBorealisTrunkMat, true);
+        addMesh(b.mesocyparisBorealisCanopyGeo, b.mesocyparisBorealisCanopyMat, true);
+        break;
+      case 'ginkgo_adiantoides':
+        addMesh(b.ginkgoAdiantoidesTrunkGeo, b.ginkgoAdiantoidesTrunkMat, true);
+        addMesh(b.ginkgoAdiantoidesCanopyGeo, b.ginkgoAdiantoidesCanopyMat, true);
+        break;
+      case 'ginkgo_dissecta':
+        addMesh(b.ginkgoDissectaTrunkGeo, b.ginkgoDissectaTrunkMat, true);
+        addMesh(b.ginkgoDissectaCanopyGeo, b.ginkgoDissectaCanopyMat, true);
+        break;
+      case 'larix_altoborealis':
+        addMesh(b.larixAltoborealisTrunkGeo, b.larixAltoborealisTrunkMat, true);
+        addMesh(b.larixAltoborealisCanopyGeo, b.larixAltoborealisCanopyMat, true);
+        break;
+      case 'liaoningocladus_boii':
+        addMesh(b.liaoningocladusBoiiTrunkGeo, b.liaoningocladusBoiiTrunkMat, true);
+        addMesh(b.liaoningocladusBoiiCanopyGeo, b.liaoningocladusBoiiCanopyMat, true);
+        break;
+      case 'ginkgo_apodes':
+        addMesh(b.ginkgoApodesTrunkGeo, b.ginkgoApodesTrunkMat, true);
+        addMesh(b.ginkgoApodesCanopyGeo, b.ginkgoApodesCanopyMat, true);
+        break;
+      case 'ginkgo_neimengensis':
+        addMesh(b.ginkgoNeimengensisTrunkGeo, b.ginkgoNeimengensisTrunkMat, true);
+        addMesh(b.ginkgoNeimengensisCanopyGeo, b.ginkgoNeimengensisCanopyMat, true);
+        break;
+      case 'czekanowskia_rigida':
+        addMesh(b.czekanowskiaRigidaTrunkGeo, b.czekanowskiaRigidaTrunkMat, false);
+        addMesh(b.czekanowskiaRigidaCanopyGeo, b.czekanowskiaRigidaCanopyMat, false);
+        break;
+      case 'sphenobaiera_longifolia':
+        addMesh(b.sphenobaieraLongifoliaTrunkGeo, b.sphenobaieraLongifoliaTrunkMat, true);
+        addMesh(b.sphenobaieraLongifoliaCanopyGeo, b.sphenobaieraLongifoliaCanopyMat, true);
+        break;
+      case 'yanliaoa_sinensis':
+        addMesh(b.yanliaoaSinensisTrunkGeo, b.yanliaoaSinensisTrunkMat, true);
+        addMesh(b.yanliaoaSinensisCanopyGeo, b.yanliaoaSinensisCanopyMat, true);
+        break;
+      case 'pseudotorellia_longifolia':
+        addMesh(b.pseudotorelliaLongifoliaTrunkGeo, b.pseudotorelliaLongifoliaTrunkMat, true);
+        addMesh(b.pseudotorelliaLongifoliaCanopyGeo, b.pseudotorelliaLongifoliaCanopyMat, true);
+        break;
+      case 'parataxodium_jacutensis':
+        addMesh(b.parataxodiumJacutensisTrunkGeo, b.parataxodiumJacutensisTrunkMat, true);
+        addMesh(b.parataxodiumJacutensisCanopyGeo, b.parataxodiumJacutensisCanopyMat, true);
+        break;
+      case 'piceoxylon_burejense':
+        addMesh(b.piceoxylonBurejenseTrunkGeo, b.piceoxylonBurejenseTrunkMat, true);
+        addMesh(b.piceoxylonBurejenseCanopyGeo, b.piceoxylonBurejenseCanopyMat, true);
+        break;
+      case 'sequoioxylon_dimyense':
+        addMesh(b.sequoioxylonDimyenseTrunkGeo, b.sequoioxylonDimyenseTrunkMat, true);
+        addMesh(b.sequoioxylonDimyenseCanopyGeo, b.sequoioxylonDimyenseCanopyMat, true);
         break;
       case 'ephedra':
       case 'welwitschiophyllum':
@@ -2763,6 +3670,39 @@ export class BlockbenchPrehistoricFlora {
     return group;
   }
 
+  private static readonly _seasonSummerWhite = new THREE.Color(0xffffff);
+  private static readonly _seasonAutumnOchre = new THREE.Color('#7E6B32');
+  private static readonly _seasonGinkgoGold = new THREE.Color('#e0b13a');
+  private static readonly _seasonRedwoodCopper = new THREE.Color('#c87638');
+  private static readonly _seasonScratch = new THREE.Color();
+
+  /**
+   * Drives seasonal senescence on deciduous Cretaceous taxa (angiosperms, ginkgos, dawn redwoods & larches)
+   * while keeping Gondwanan/Laramidian/Boreal evergreen conifers deep green.
+   */
+  public static syncSeasonalTint(autumnWeight: number): void {
+    const b = this.cache;
+    if (!b) return;
+    const t = THREE.MathUtils.clamp(autumnWeight, 0, 1);
+    this._seasonScratch.copy(this._seasonSummerWhite).lerp(this._seasonAutumnOchre, t * 0.68);
+    b.angiospermTreeCanopyMat.color.copy(this._seasonScratch);
+    b.lovelleaCanopyMat.color.copy(this._seasonSummerWhite).lerp(this._seasonAutumnOchre, t * 0.42);
+    this._seasonScratch.copy(this._seasonSummerWhite).lerp(this._seasonGinkgoGold, t * 0.85);
+    b.ginkgoCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoAustralisCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoDigitataCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoAdiantoidesCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoDissectaCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoApodesCanopyMat.color.copy(this._seasonScratch);
+    b.ginkgoNeimengensisCanopyMat.color.copy(this._seasonScratch);
+    b.larixAltoborealisCanopyMat.color.copy(this._seasonScratch);
+    b.sphenobaieraLongifoliaCanopyMat.color.copy(this._seasonScratch);
+    this._seasonScratch.copy(this._seasonSummerWhite).lerp(this._seasonRedwoodCopper, t * 0.82);
+    b.metasequoiaFoxiiCanopyMat.color.copy(this._seasonScratch);
+    b.parataxodiumJacutensisCanopyMat.color.copy(this._seasonScratch);
+    b.czekanowskiaRigidaCanopyMat.color.copy(this._seasonScratch);
+  }
+
   public static dispose(): void {
     if (!this.cache) return;
     const b = this.cache;
@@ -2863,6 +3803,86 @@ export class BlockbenchPrehistoricFlora {
     b.horseshoeCoalMat.dispose();
     b.scollardDinoSkeletonGeo.dispose();
     b.scollardSkeletonMat.dispose();
+    b.elatocladusAlbertaensisTrunkGeo.dispose();
+    b.elatocladusAlbertaensisCanopyGeo.dispose();
+    b.elatocladusAlbertaensisTrunkMat.dispose();
+    b.elatocladusAlbertaensisCanopyMat.dispose();
+    b.sequoitesDakotensisTrunkGeo.dispose();
+    b.sequoitesDakotensisCanopyGeo.dispose();
+    b.sequoitesDakotensisTrunkMat.dispose();
+    b.sequoitesDakotensisCanopyMat.dispose();
+    b.athrotaxitesBerryiTrunkGeo.dispose();
+    b.athrotaxitesBerryiCanopyGeo.dispose();
+    b.athrotaxitesBerryiTrunkMat.dispose();
+    b.athrotaxitesBerryiCanopyMat.dispose();
+    b.elatidesCurvifoliaTrunkGeo.dispose();
+    b.elatidesCurvifoliaCanopyGeo.dispose();
+    b.elatidesCurvifoliaTrunkMat.dispose();
+    b.elatidesCurvifoliaCanopyMat.dispose();
+    b.glyptostrobusNordenskioldiiTrunkGeo.dispose();
+    b.glyptostrobusNordenskioldiiCanopyGeo.dispose();
+    b.glyptostrobusNordenskioldiiTrunkMat.dispose();
+    b.glyptostrobusNordenskioldiiCanopyMat.dispose();
+    b.metasequoiaFoxiiTrunkGeo.dispose();
+    b.metasequoiaFoxiiCanopyGeo.dispose();
+    b.metasequoiaFoxiiTrunkMat.dispose();
+    b.metasequoiaFoxiiCanopyMat.dispose();
+    b.mesocyparisBorealisTrunkGeo.dispose();
+    b.mesocyparisBorealisCanopyGeo.dispose();
+    b.mesocyparisBorealisTrunkMat.dispose();
+    b.mesocyparisBorealisCanopyMat.dispose();
+    b.ginkgoAdiantoidesTrunkGeo.dispose();
+    b.ginkgoAdiantoidesCanopyGeo.dispose();
+    b.ginkgoAdiantoidesTrunkMat.dispose();
+    b.ginkgoAdiantoidesCanopyMat.dispose();
+    b.ginkgoDissectaTrunkGeo.dispose();
+    b.ginkgoDissectaCanopyGeo.dispose();
+    b.ginkgoDissectaTrunkMat.dispose();
+    b.ginkgoDissectaCanopyMat.dispose();
+    b.larixAltoborealisTrunkGeo.dispose();
+    b.larixAltoborealisCanopyGeo.dispose();
+    b.larixAltoborealisTrunkMat.dispose();
+    b.larixAltoborealisCanopyMat.dispose();
+    b.liaoningocladusBoiiTrunkGeo.dispose();
+    b.liaoningocladusBoiiCanopyGeo.dispose();
+    b.liaoningocladusBoiiTrunkMat.dispose();
+    b.liaoningocladusBoiiCanopyMat.dispose();
+    b.ginkgoApodesTrunkGeo.dispose();
+    b.ginkgoApodesCanopyGeo.dispose();
+    b.ginkgoApodesTrunkMat.dispose();
+    b.ginkgoApodesCanopyMat.dispose();
+    b.ginkgoNeimengensisTrunkGeo.dispose();
+    b.ginkgoNeimengensisCanopyGeo.dispose();
+    b.ginkgoNeimengensisTrunkMat.dispose();
+    b.ginkgoNeimengensisCanopyMat.dispose();
+    b.czekanowskiaRigidaTrunkGeo.dispose();
+    b.czekanowskiaRigidaCanopyGeo.dispose();
+    b.czekanowskiaRigidaTrunkMat.dispose();
+    b.czekanowskiaRigidaCanopyMat.dispose();
+    b.sphenobaieraLongifoliaTrunkGeo.dispose();
+    b.sphenobaieraLongifoliaCanopyGeo.dispose();
+    b.sphenobaieraLongifoliaTrunkMat.dispose();
+    b.sphenobaieraLongifoliaCanopyMat.dispose();
+    b.yanliaoaSinensisTrunkGeo.dispose();
+    b.yanliaoaSinensisCanopyGeo.dispose();
+    b.yanliaoaSinensisTrunkMat.dispose();
+    b.yanliaoaSinensisCanopyMat.dispose();
+    b.pseudotorelliaLongifoliaTrunkGeo.dispose();
+    b.pseudotorelliaLongifoliaCanopyGeo.dispose();
+    b.pseudotorelliaLongifoliaTrunkMat.dispose();
+    b.pseudotorelliaLongifoliaCanopyMat.dispose();
+    b.parataxodiumJacutensisTrunkGeo.dispose();
+    b.parataxodiumJacutensisCanopyGeo.dispose();
+    b.parataxodiumJacutensisTrunkMat.dispose();
+    b.parataxodiumJacutensisCanopyMat.dispose();
+    b.piceoxylonBurejenseTrunkGeo.dispose();
+    b.piceoxylonBurejenseCanopyGeo.dispose();
+    b.piceoxylonBurejenseTrunkMat.dispose();
+    b.piceoxylonBurejenseCanopyMat.dispose();
+    b.sequoioxylonDimyenseTrunkGeo.dispose();
+    b.sequoioxylonDimyenseCanopyGeo.dispose();
+    b.sequoioxylonDimyenseTrunkMat.dispose();
+    b.sequoioxylonDimyenseCanopyMat.dispose();
     for (const tex of this.textures) tex.dispose();
     this.textures = [];
     this.cache = null;

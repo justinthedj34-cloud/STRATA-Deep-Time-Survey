@@ -291,34 +291,34 @@ function synthesizeGroundLayer(
       } else if (kind === 'floodplain') {
         const soilMacro = tileFbm(u, v, 6, 4, 211);
         const mossPatch = tileFbm(u, v, 10, 3, 241);
-        const blade = tileFbm(u * 2.0, v * 0.7, 32, 2, 269);
+        const rosette = tileFbm(u, v, 24, 3, 269);
         const litter = tileNoise(u, v, 64, 283);
-        const needle = litter > 0.86 ? 1.0 : 0.0;
-        const mossMix = THREE.MathUtils.smoothstep(mossPatch, 0.36, 0.68);
-        const h = soilMacro * 0.38 + mossMix * 0.25 + blade * 0.25 + needle * 0.12;
+        const needle = litter > 0.84 ? 1.0 : 0.0;
+        const mossMix = THREE.MathUtils.smoothstep(mossPatch, 0.42, 0.72) * 0.72;
+        const h = soilMacro * 0.44 + mossMix * 0.24 + rosette * 0.18 + needle * 0.14;
         height[i] = h;
 
-        // Humus soil blended with lush mossy micro-grass & warm conifer needle litter
-        const soilR = 88 + soilMacro * 34;
-        const soilG = 72 + soilMacro * 28;
-        const soilB = 48 + soilMacro * 18;
-        const grassR = 64 + blade * 36;
-        const grassG = 104 + blade * 46;
-        const grassB = 48 + blade * 20;
+        // Humic silt/loam blended with patchy cushion moss & warm conifer/fern litter (ZERO turf grass blades)
+        const soilR = 92 + soilMacro * 36;
+        const soilG = 78 + soilMacro * 30;
+        const soilB = 56 + soilMacro * 20;
+        const mossR = 66 + rosette * 28;
+        const mossG = 86 + rosette * 34;
+        const mossB = 46 + rosette * 18;
 
-        let r = soilR + (grassR - soilR) * mossMix;
-        let g = soilG + (grassG - soilG) * mossMix;
-        let b = soilB + (grassB - soilB) * mossMix;
+        let r = soilR + (mossR - soilR) * mossMix;
+        let g = soilG + (mossG - soilG) * mossMix;
+        let b = soilB + (mossB - soilB) * mossMix;
         if (needle > 0.5) {
-          r = r * 0.55 + 116 * 0.45;
-          g = g * 0.55 + 78 * 0.45;
-          b = b * 0.55 + 42 * 0.45;
+          r = r * 0.52 + 114 * 0.48;
+          g = g * 0.52 + 78 * 0.48;
+          b = b * 0.52 + 44 * 0.48;
         }
         px[p4] = clampByte(r);
         px[p4 + 1] = clampByte(g);
         px[p4 + 2] = clampByte(b);
         px[p4 + 3] = 255;
-        rough[i] = 0.82 - mossMix * 0.08 + soilMacro * 0.1;
+        rough[i] = 0.86 - mossMix * 0.06 + soilMacro * 0.08;
       } else {
         // Sandstone cliffs & layered Cretaceous strata
         const warp = tileFbm(u, v, 4, 3, 307) * 0.07;
@@ -466,9 +466,93 @@ type SkinStyle =
   | 'ediacaran_quilted'
   | 'fungi_gills';
 
+type LightingRegime = 'open_floodplain' | 'closed_canopy' | 'balanced';
+
+const OPEN_FLOODPLAIN_TAXA = new Set<string>([
+  'carcharodontosaurus',
+  'acrocanthosaurus',
+  'deltadromeus',
+  'ornithomimus',
+  'spinosaurus',
+  'rugops',
+  'utahraptor',
+  'deinonychus',
+  'albertosaurus',
+  'gorgosaurus',
+  'daspletosaurus',
+  'tyrannosaurus',
+  'bistahieversor_sealeyi',
+  'albertaceratops',
+  'tenontosaurus',
+  'cedarpelta',
+  'iguanodon',
+  'camarasaurus',
+  'rebbachisaurus',
+  'aegyptosaurus',
+  'paralititan',
+]);
+
+const CLOSED_CANOPY_TAXA = new Set<string>([
+  'leaellynasaura',
+  'qantassaurus',
+  'atlascopcosaurus',
+  'fostoria',
+  'weewarrasaurus',
+  'muttaburrasaurus',
+  'australovenator',
+  'lightning_claw',
+  'kunbarrasaurus',
+  'minmi',
+  'borealopelta',
+  'anoplosaurus',
+  'pachyrhinosaurus_perotorum',
+  'edmontosaurus',
+  'chasmosaurus',
+  'corythosaurus',
+  'parasaurolophus',
+  'nz_theropod',
+  'nz_ornithopod',
+  'nz_ankylosaur',
+  'nz_sauropod',
+  'trinisaura',
+  'morrosaurus',
+  'antarctopelta',
+]);
+
+const NON_FEATHERED_TYRANNOSAURIDS = new Set<string>([
+  'tyrannosaurus',
+  'gorgosaurus',
+  'daspletosaurus',
+  'albertosaurus',
+  'appalachiosaurus',
+  'bistahieversor_sealeyi',
+  'chingkankousaurus_fragilis',
+  'tarbosaurus',
+]);
+
+function classifyLightingRegime(species: Species): LightingRegime {
+  if (OPEN_FLOODPLAIN_TAXA.has(species.id)) return 'open_floodplain';
+  if (CLOSED_CANOPY_TAXA.has(species.id)) return 'closed_canopy';
+  if (species.regionId === 'kem_kem' || species.regionId === 'laramidia_cedar_mountain') {
+    return 'open_floodplain';
+  }
+  if (
+    species.regionId === 'zealandia' ||
+    species.regionId === 'eromanga_winton' ||
+    species.regionId === 'flat_rocks_victoria' ||
+    species.regionId === 'antarctica_james_ross'
+  ) {
+    return 'closed_canopy';
+  }
+  return 'balanced';
+}
+
 function classifySkinStyle(species: Species): SkinStyle {
   const id = species.id;
   const tmpl = species.rigTemplate ?? '';
+  if (NON_FEATHERED_TYRANNOSAURIDS.has(id)) {
+    return 'scales_theropod';
+  }
   if (
     id === 'dickinsonia' ||
     id === 'tribrachidium' ||
@@ -643,12 +727,14 @@ export function getCreaturePBRTextures(species: Species): PBRTextureBundle {
   const height = new Float32Array(size * size);
   const rough = new Float32Array(size * size);
 
-  const [pR, pG, pB] = parseHexRGB(species.colorPalette.primary);
-  const [sR, sG, sB] = parseHexRGB(species.colorPalette.secondary);
-  const [aR, aG, aB] = parseHexRGB(species.colorPalette.accent);
-  const [uR, uG, uB] = parseHexRGB(species.colorPalette.underbelly);
+  const isBorealopelta = species.id === 'borealopelta';
+  const [pR, pG, pB] = isBorealopelta ? parseHexRGB('#6f291c') : parseHexRGB(species.colorPalette.primary);
+  const [sR, sG, sB] = isBorealopelta ? parseHexRGB('#8a3824') : parseHexRGB(species.colorPalette.secondary);
+  const [aR, aG, aB] = isBorealopelta ? parseHexRGB('#a8593c') : parseHexRGB(species.colorPalette.accent);
+  const [uR, uG, uB] = isBorealopelta ? parseHexRGB('#d8c29d') : parseHexRGB(species.colorPalette.underbelly);
 
   const style = classifySkinStyle(species);
+  const lightingRegime = classifyLightingRegime(species);
   let seed = 7919;
   for (let i = 0; i < species.id.length; i++) {
     seed = (seed * 31 + species.id.charCodeAt(i)) & 0xffff;
@@ -656,8 +742,16 @@ export function getCreaturePBRTextures(species: Species): PBRTextureBundle {
 
   for (let y = 0; y < size; y++) {
     const v = y / size; // 0 = dorsal top, 1 = ventral belly
-    const bellyMix = THREE.MathUtils.smoothstep(v, 0.58, 0.94);
-    const dorsalShade = 0.78 + 0.22 * THREE.MathUtils.smoothstep(v, 0.0, 0.36);
+    const bellyMix =
+      lightingRegime === 'open_floodplain'
+        ? THREE.MathUtils.smoothstep(v, 0.44, 0.60)
+        : lightingRegime === 'closed_canopy'
+          ? THREE.MathUtils.smoothstep(v, 0.64, 0.96)
+          : THREE.MathUtils.smoothstep(v, 0.58, 0.94);
+    const dorsalShade =
+      lightingRegime === 'closed_canopy'
+        ? 0.72 + 0.28 * THREE.MathUtils.smoothstep(v, 0.0, 0.42)
+        : 0.78 + 0.22 * THREE.MathUtils.smoothstep(v, 0.0, 0.36);
 
     for (let x = 0; x < size; x++) {
       const u = x / size;
@@ -667,14 +761,18 @@ export function getCreaturePBRTextures(species: Species): PBRTextureBundle {
       const macro = tileFbm(u, v, 6, 3, seed);
       const mid = tileFbm(u, v, 18, 3, seed + 41);
       const pore = tileNoise(u, v, 84, seed + 199);
+      const canopyDapple =
+        lightingRegime === 'closed_canopy' && v > 0.25 && v < 0.75
+          ? 0.88 + 0.16 * THREE.MathUtils.smoothstep(macro, 0.35, 0.72)
+          : 1.0;
       // Anatomical rib / shoulder muscle fold undulation + fine skin creases
       const foldWave = Math.sin((u * 14 + macro * 1.45) * Math.PI * 2) * 0.5 + 0.5;
       const muscleBell = Math.sin((u * 5 + v * 2.2 + macro * 0.9) * Math.PI * 2) * 0.5 + 0.5;
-      const skinFold = 0.85 + 0.11 * foldWave + 0.04 * muscleBell;
+      const skinFold = (0.85 + 0.11 * foldWave + 0.04 * muscleBell) * canopyDapple;
 
-      let r = pR * dorsalShade;
-      let g = pG * dorsalShade;
-      let b = pB * dorsalShade;
+      let r = pR * dorsalShade * canopyDapple;
+      let g = pG * dorsalShade * canopyDapple;
+      let b = pB * dorsalShade * canopyDapple;
       let h = 0.5;
       let rg = 0.72;
 
@@ -860,22 +958,24 @@ export function getCreaturePBRTextures(species: Species): PBRTextureBundle {
         h = 0.3 + ring * 0.45 + mid * 0.25;
         rg = 0.66 + (1.0 - ring) * 0.18;
       } else {
-        // Sculpted theropod / ornithopod skin with beaded scales, muscle/rib relief & organic striping
-        const sx = (u * 72) % 1;
-        const sy = (v * 72 + (Math.floor(u * 72) & 1) * 0.5) % 1;
+        // Sculpted theropod / ornithopod skin with beaded/pebbly scales, muscle/rib relief & organic striping
+        const isGiantTyrannosaur = NON_FEATHERED_TYRANNOSAURIDS.has(species.id);
+        const scaleFreq = isGiantTyrannosaur ? 104 : 72;
+        const sx = (u * scaleFreq) % 1;
+        const sy = (v * scaleFreq + (Math.floor(u * scaleFreq) & 1) * 0.5) % 1;
         const scale = Math.max(0, 1.0 - Math.hypot(sx - 0.5, sy - 0.5) * 2.1);
         const stripeWave = Math.sin((u * 12 + macro * 2.4) * Math.PI * 2) * 0.5 + 0.5;
         const stripeMask = THREE.MathUtils.smoothstep(stripeWave, 0.52, 0.84) * (1.0 - bellyMix * 0.85);
         r = (r * (1 - stripeMask * 0.54) + sR * stripeMask * 0.54) * skinFold;
         g = (g * (1 - stripeMask * 0.54) + sG * stripeMask * 0.54) * skinFold;
         b = (b * (1 - stripeMask * 0.54) + sB * stripeMask * 0.54) * skinFold;
-        if (v < 0.22 && mid > 0.62) {
+        if (!isGiantTyrannosaur && v < 0.22 && mid > 0.62) {
           r = r * 0.72 + aR * 0.28;
           g = g * 0.72 + aG * 0.28;
           b = b * 0.72 + aB * 0.28;
         }
-        h = 0.22 + scale * 0.44 + foldWave * 0.18 + muscleBell * 0.08 + mid * 0.08;
-        rg = 0.72 - scale * 0.14 + (pore - 0.5) * 0.05;
+        h = 0.22 + scale * (isGiantTyrannosaur ? 0.48 : 0.44) + foldWave * 0.18 + muscleBell * 0.08 + mid * 0.08;
+        rg = (isGiantTyrannosaur ? 0.76 : 0.72) - scale * 0.14 + (pore - 0.5) * 0.05;
       }
 
       if (style !== 'ediacaran_quilted' && style !== 'fungi_gills') {

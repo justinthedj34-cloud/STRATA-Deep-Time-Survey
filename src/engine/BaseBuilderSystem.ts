@@ -122,7 +122,131 @@ export type BuildPieceId =
   | 'rebar_razor_barricade'
   | 'rebar_snap_clamp_trap'
   | 'crystal_thermal_pylon'
-  | 'dna_sequencer_bench';
+  | 'dna_sequencer_bench'
+  | 'field_bunk'
+  | 'apothecary_mortar'
+  | 'bio_dome_greenhouse'
+  | 'redwood_swamp_stilt_deck'
+  | 'cedar_shingle_pitched_roof'
+  | 'polar_larch_cabin_wall'
+  | 'ginkgo_oil_lantern'
+  | 'conifer_curing_rack'
+  | 'boreal_sapling_planter';
+
+export type ChestCategoryTag =
+  | 'all'
+  | 'ores_gems'
+  | 'fossils_amber'
+  | 'hide_bone_chitin'
+  | 'food_herbs';
+
+export const CHEST_CATEGORY_OPTIONS: Array<{ id: ChestCategoryTag; label: string; shortLabel: string }> = [
+  { id: 'all', label: 'All / General', shortLabel: 'All' },
+  { id: 'ores_gems', label: 'Ores & Gems', shortLabel: 'Ores' },
+  { id: 'fossils_amber', label: 'Fossils & Amber', shortLabel: 'Fossils' },
+  { id: 'hide_bone_chitin', label: 'Hide, Bone & Chitin', shortLabel: 'Hide/Bone' },
+  { id: 'food_herbs', label: 'Food & Herbs', shortLabel: 'Food/Herbs' },
+];
+
+export function itemMatchesChestCategory(itemId: string, tag?: ChestCategoryTag): boolean {
+  if (!tag || tag === 'all') return true;
+  if (tag === 'ores_gems') {
+    return (
+      itemId === 'flint_stone' ||
+      itemId === 'scrap_metal' ||
+      itemId === 'cut_stone_bricks' ||
+      itemId === 'sandstone_slate' ||
+      itemId === 'titanium_bauxite_ore' ||
+      itemId === 'amber_quartz_crystal' ||
+      itemId === 'magma_sun_crystal' ||
+      itemId === 'deep_tunnel_prism' ||
+      itemId === 'coal_ore' ||
+      itemId === 'metal_rebar_frame' ||
+      itemId === 'sulfur_ore' ||
+      itemId === 'obsidian_shard' ||
+      itemId === 'saltpeter_ore' ||
+      itemId === 'trophyOpals' ||
+      itemId === 'trophyQuartz'
+    );
+  }
+  if (tag === 'fossils_amber') {
+    return (
+      itemId === 'amber_resin' ||
+      itemId === 'amber_quartz_crystal' ||
+      itemId === 'fossil_bone' ||
+      itemId === 'ivory_tusk_shards' ||
+      itemId === 'trophyOpals' ||
+      itemId === 'trophyGlendonites' ||
+      itemId === 'trophyChimbuites' ||
+      itemId === 'trophyQuartz'
+    );
+  }
+  if (tag === 'hide_bone_chitin') {
+    return (
+      itemId === 'hide' ||
+      itemId === 'thick_fur_pelt' ||
+      itemId === 'fossil_bone' ||
+      itemId === 'sharp_claws_fangs' ||
+      itemId === 'armor_plate_shards' ||
+      itemId === 'blubber_oil' ||
+      itemId === 'ivory_tusk_shards' ||
+      itemId === 'chitin_shell' ||
+      itemId === 'venom_gland' ||
+      itemId === 'feathers'
+    );
+  }
+  if (tag === 'food_herbs') {
+    return (
+      itemId === 'plant_fiber' ||
+      itemId === 'lovellea_seeds' ||
+      itemId === 'fern_spores' ||
+      itemId === 'horsetail_shoots' ||
+      itemId === 'ginkgo_seeds' ||
+      itemId === 'cycad_bulb' ||
+      itemId === 'lotus_tuber' ||
+      itemId === 'podocarp_cutting' ||
+      itemId === 'paleo_fertilizer' ||
+      itemId === 'amber_herb_poultice' ||
+      itemId === 'scorpion_antivenom' ||
+      itemId === 'spiced_hearth_broth' ||
+      itemId === 'ginkgo_focus_tonic' ||
+      itemId.startsWith('cooked') ||
+      itemId.startsWith('raw') ||
+      itemId.startsWith('fish') ||
+      itemId === 'primeMeat' ||
+      itemId === 'marineFillet' ||
+      itemId === 'skeweredFish' ||
+      itemId === 'billabongFishChowder' ||
+      itemId === 'smokedFlindersichthys' ||
+      itemId === 'ginkgoPolarFishRoast' ||
+      itemId === 'gondwanaHarvestStew' ||
+      itemId === 'spicedPodocarpTonic' ||
+      itemId === 'roastedGinkgoNuts' ||
+      itemId === 'glazedFishPlatter' ||
+      itemId === 'roastedKernelMix' ||
+      itemId === 'algalRation' ||
+      itemId === 'polarBerryTea' ||
+      itemId === 'tropicalRefresher' ||
+      itemId === 'ginkgoNuts' ||
+      itemId === 'cycadHeart' ||
+      itemId === 'lotusRoot' ||
+      itemId === 'lovelleaBerries' ||
+      itemId === 'podocarpArils' ||
+      itemId === 'bunyaNuts' ||
+      itemId === 'fernShoots' ||
+      itemId === 'ginkgoSeeds' ||
+      itemId === 'cycadSeeds' ||
+      itemId === 'waterLilyTubers' ||
+      itemId === 'polarBerries' ||
+      itemId === 'wildFigsDates' ||
+      itemId === 'coconuts' ||
+      itemId === 'tropicalFruits' ||
+      itemId === 'ginkgo_nut_oil' ||
+      itemId === 'czekanowskia_thatch'
+    );
+  }
+  return true;
+}
 
 export type FarmCropType =
   | 'lovellea'
@@ -160,7 +284,8 @@ export function isFarmPlotPiece(type: BuildPieceId): boolean {
   return (
     type === 'timber_garden_plot' ||
     type === 'deep_orchard_planter' ||
-    type === 'aquatic_hydro_trough'
+    type === 'aquatic_hydro_trough' ||
+    type === 'boreal_sapling_planter'
   );
 }
 
@@ -172,7 +297,8 @@ export function isInteractiveLightPiece(type: BuildPieceId): boolean {
     type === 'solar_path_bollard' ||
     type === 'iron_fire_brazier' ||
     type === 'iron_candle_chandelier' ||
-    type === 'iron_candle_sconce'
+    type === 'iron_candle_sconce' ||
+    type === 'ginkgo_oil_lantern'
   );
 }
 
@@ -180,7 +306,8 @@ export function isManualFlameLightPiece(type: BuildPieceId): boolean {
   return (
     type === 'iron_fire_brazier' ||
     type === 'iron_candle_chandelier' ||
-    type === 'iron_candle_sconce'
+    type === 'iron_candle_sconce' ||
+    type === 'ginkgo_oil_lantern'
   );
 }
 
@@ -1094,6 +1221,96 @@ export const BUILD_PIECES: BuildPieceDef[] = [
     craftIngredients: { scrap_metal: 2, amber_quartz_crystal: 1, amber_resin: 2, timber: 2 },
     description: 'BETA v1.2 bio-lab bench ([E]) converting Amber Resin, Fossil Bone & Venom/Chitin into Bio-Taming Kibble & Apex Scent Lures.',
   },
+  {
+    id: 'field_bunk',
+    name: 'Expedition Field Bunk',
+    shortName: 'Field Bunk',
+    category: 'interior',
+    timberCost: 4,
+    stoneCost: 0,
+    craftIngredients: { timber: 4, hide: 2 },
+    description: 'Timber & pelt field bunk ([E] Time-of-Day Rest Dial: Dawn/Midday/Dusk). Restores HP/Stamina/Warmth & advances farm timers.',
+  },
+  {
+    id: 'apothecary_mortar',
+    name: 'Apothecary Mortar',
+    shortName: 'Apothecary',
+    category: 'station',
+    timberCost: 2,
+    stoneCost: 3,
+    craftIngredients: { flint_stone: 3, amber_quartz_crystal: 1, timber: 2 },
+    description: 'Carved basalt & quartz brewing station ([E]) for Prehistoric Remedies & Buff Tonics. +35% bonus brew inside a Bio-Dome!',
+  },
+  {
+    id: 'bio_dome_greenhouse',
+    name: 'Bio-Dome Greenhouse Frame',
+    shortName: 'Bio-Dome',
+    category: 'farming',
+    timberCost: 4,
+    stoneCost: 0,
+    craftIngredients: { scrap_metal: 4, timber: 4, amber_quartz_crystal: 1 },
+    description: 'Geodesic glass & steel greenhouse enclosure. Doubles enclosed Farm Plot growth speed (2×) & boosts Apothecary Mortar yield (+35%).',
+  },
+  {
+    id: 'redwood_swamp_stilt_deck',
+    name: 'Redwood Swamp Stilt Foundation',
+    shortName: 'Swamp Stilt Deck',
+    category: 'structure',
+    timberCost: 2,
+    stoneCost: 0,
+    craftIngredients: { redwood_heartwood: 3, timber: 2 },
+    description: 'Elevated rot-resistant Sequoites redwood pilings snapping cleanly to peat mudflats & shallow swamp edges (-0.6m to +2.1m).',
+  },
+  {
+    id: 'cedar_shingle_pitched_roof',
+    name: 'Cedar-Shingle Pitched Roof',
+    shortName: 'Cedar Roof',
+    category: 'structure',
+    timberCost: 2,
+    stoneCost: 0,
+    craftIngredients: { cedar_shingle_bark: 3, stick: 2, czekanowskia_thatch: 2 },
+    description: 'Weatherproof split-bark shingle pitched roof with Czekanowskia needle thatch ridge sealing northern shelters from rain & chill.',
+  },
+  {
+    id: 'polar_larch_cabin_wall',
+    name: 'Polar Larch Insulated Cabin Wall',
+    shortName: 'Larch Wall',
+    category: 'structure',
+    timberCost: 2,
+    stoneCost: 0,
+    craftIngredients: { larch_polar_timber: 3, amber_resin: 1, plant_fiber: 2 },
+    description: 'Heavy resin-caulked high-latitude larch log wall granting cabin shelter and nearby cold-biome warmth.',
+  },
+  {
+    id: 'ginkgo_oil_lantern',
+    name: 'Ginkgo-Oil Field Beacon Lantern',
+    shortName: 'Ginkgo Lantern',
+    category: 'decor',
+    timberCost: 1,
+    stoneCost: 0,
+    craftIngredients: { ginkgo_nut_oil: 2, scrap_metal: 1, stick: 2 },
+    description: 'Standalone amber Ginkgo-Oil beacon lantern ([E] light/extinguish) radiating warm light & cold-weather comfort.',
+  },
+  {
+    id: 'conifer_curing_rack',
+    name: 'Resin & Bark Curing Rack',
+    shortName: 'Curing Rack',
+    category: 'station',
+    timberCost: 2,
+    stoneCost: 0,
+    craftIngredients: { cedar_shingle_bark: 2, czekanowskia_thatch: 2, stick: 3 },
+    description: 'Boreal drying trestle & copper press ([E]) pressing Ginkgo Seeds + Sticks into Ginkgo Nut Oil & curing Cedar Bark into Amber Resin.',
+  },
+  {
+    id: 'boreal_sapling_planter',
+    name: 'Cold-Frame Boreal Sapling Planter',
+    shortName: 'Boreal Planter',
+    category: 'farming',
+    timberCost: 2,
+    stoneCost: 0,
+    craftIngredients: { larch_polar_timber: 2, redwood_heartwood: 2, paleo_fertilizer: 1 },
+    description: 'Insulated cold-frame conifer & ginkgo nursery bed ([E]) granting +25% faster growth & +1 bonus harvest yield.',
+  },
 ];
 
 export const BUILD_PIECE_BY_ID: Record<BuildPieceId, BuildPieceDef> = BUILD_PIECES.reduce(
@@ -1143,6 +1360,7 @@ export interface PlacedBuildPiece {
   trophyMount?: THREE.Group;
   /** For Craftable Storage Containers */
   label?: string;
+  categoryTag?: ChestCategoryTag;
   storageItems?: Record<string, number>;
   /** For Cretaceous Farming Plots */
   cropType?: FarmCropType | null;
@@ -1203,6 +1421,7 @@ export interface SerializedBuildPiece {
   waterSips?: number;
   trophyId?: TrophySpecimenId | null;
   label?: string;
+  categoryTag?: ChestCategoryTag;
   storageItems?: Record<string, number>;
   cropType?: FarmCropType | null;
   growthStage?: number;
@@ -1392,6 +1611,9 @@ export class BaseBuilderSystem {
   private thermalArcMat!: THREE.MeshBasicMaterial;
   private emberMat!: THREE.MeshBasicMaterial;
   private flameMat!: THREE.MeshBasicMaterial;
+  private redwoodTimberMat!: THREE.MeshStandardMaterial;
+  private polarLarchMat!: THREE.MeshStandardMaterial;
+  private cedarShingleMat!: THREE.MeshStandardMaterial;
   private ghostValidMat!: THREE.MeshStandardMaterial;
   private ghostInvalidMat!: THREE.MeshStandardMaterial;
   private ownedMaterials: THREE.Material[] = [];
@@ -1710,6 +1932,9 @@ export class BaseBuilderSystem {
     this.ginkgoGoldMat = AssetCache.getPixelPaintMaterial('#c99a32', 0.78, 0.03);
     this.lotusPinkMat = AssetCache.getPixelPaintMaterial('#d67a93', 0.74, 0.03);
     this.podocarpCrimsonMat = AssetCache.getPixelPaintMaterial('#a82e3b', 0.64, 0.04);
+    this.redwoodTimberMat = AssetCache.getPixelPaintMaterial('#6e2f23', 0.86, 0.03);
+    this.polarLarchMat = AssetCache.getPixelPaintMaterial('#8f6d46', 0.85, 0.03);
+    this.cedarShingleMat = AssetCache.getPixelPaintMaterial('#5e432c', 0.90, 0.02);
 
     const rugTex = this.createPixelTexture((ctx, s) => {
       ctx.fillStyle = '#9c4c2e';
@@ -3911,6 +4136,199 @@ export class BaseBuilderSystem {
         add(group, 0.44, 0.38, 0.12, [0.34, 1.05, -0.14], [-0.14, 0, 0], this.labSteelMat);
         add(group, 0.36, 0.26, 0.04, [0.34, 1.06, -0.07], [-0.14, 0, 0], this.solarLedDayMat);
       });
+    } else if (type === 'field_bunk') {
+      // ONE merged wood+pelt Expedition Field Bunk mesh (castShadow = false on bedding, zero plain white)
+      this.buildOrCloneCachedProp(`prop_${type}_body`, group, isGhost, false, () => {
+        // 4 stout timber corner legs & frame rails
+        for (const [lx, lz] of [[-0.46, -0.94], [0.46, -0.94], [-0.46, 0.94], [0.46, 0.94]] as [number, number][]) {
+          add(group, 0.10, 0.48, 0.10, [lx, 0.24, lz], [0, 0, 0], this.darkTimberMat);
+        }
+        add(group, 1.06, 0.10, 2.02, [0, 0.36, 0], [0, 0, 0], this.plankMat);
+        // Headboard & footboard slats
+        add(group, 1.04, 0.44, 0.09, [0, 0.62, -0.94], [0, 0, 0], this.darkTimberMat);
+        add(group, 1.04, 0.22, 0.08, [0, 0.48, 0.94], [0, 0, 0], this.darkTimberMat);
+        // Hide/pelt mattress pad + warm folded blanket + rolled travel pillow
+        add(group, 0.94, 0.14, 1.80, [0, 0.48, 0], [0, 0, 0], this.hideCushionMat);
+        add(group, 0.96, 0.09, 1.18, [0, 0.56, 0.26], [0, 0, 0], this.blanketMat);
+        add(group, 0.68, 0.13, 0.32, [0, 0.59, -0.66], [0.06, 0, 0], this.canvasMat);
+      });
+    } else if (type === 'apothecary_mortar') {
+      // ONE merged Stone+Quartz+Herb Apothecary Mortar mesh (castShadow = false on small parts)
+      this.buildOrCloneCachedProp(`prop_${type}_body`, group, isGhost, false, () => {
+        // Timber apothecary workbench stand
+        for (const [lx, lz] of [[-0.48, -0.30], [0.48, -0.30], [-0.48, 0.30], [0.48, 0.30]] as [number, number][]) {
+          add(group, 0.09, 0.78, 0.09, [lx, 0.39, lz], [0, 0, 0], this.darkTimberMat);
+        }
+        add(group, 1.12, 0.08, 0.72, [0, 0.80, 0], [0, 0, 0], this.plankMat);
+        add(group, 0.96, 0.05, 0.56, [0, 0.24, 0], [0, 0, 0], this.darkTimberMat);
+        // Carved basalt mortar bowl (4 rim segments + base)
+        add(group, 0.34, 0.08, 0.34, [-0.14, 0.88, 0.02], [0, 0, 0], this.basaltMat);
+        add(group, 0.34, 0.16, 0.06, [-0.14, 0.98, -0.12], [0, 0, 0], this.basaltTrimMat);
+        add(group, 0.34, 0.16, 0.06, [-0.14, 0.98, 0.16], [0, 0, 0], this.basaltTrimMat);
+        add(group, 0.06, 0.16, 0.24, [-0.28, 0.98, 0.02], [0, 0, 0], this.basaltTrimMat);
+        add(group, 0.06, 0.16, 0.24, [0.00, 0.98, 0.02], [0, 0, 0], this.basaltTrimMat);
+        // Crushed emerald herb mash + angled quartz pestle
+        add(group, 0.20, 0.06, 0.20, [-0.14, 0.94, 0.02], [0, 0, 0], this.foliageMat);
+        add(group, 0.07, 0.32, 0.07, [-0.08, 1.06, 0.02], [0.22, 0.2, -0.42], this.quartzMat);
+        // Amber resin jar + bundled herbs on right side of bench
+        add(group, 0.14, 0.20, 0.14, [0.28, 0.94, -0.10], [0, 0, 0], this.amberCrystalMat);
+        add(group, 0.11, 0.17, 0.11, [0.42, 0.92, 0.10], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 0.24, 0.07, 0.14, [0.24, 0.88, 0.16], [0, 0.25, 0], this.foliageMat);
+      });
+    } else if (type === 'bio_dome_greenhouse') {
+      // ONE merged Geodesic Bio-Dome Greenhouse enclosure (castShadow = false on glass panes, walkthrough front entry)
+      this.buildOrCloneCachedProp(`prop_${type}_body`, group, isGhost, false, () => {
+        // Perimeter stone curb footing (front gap for player walkthrough)
+        add(group, 4.4, 0.22, 0.22, [0, 0.11, -2.1], [0, 0, 0], this.basaltMat);
+        add(group, 0.22, 0.22, 4.2, [-2.1, 0.11, 0], [0, 0, 0], this.basaltMat);
+        add(group, 0.22, 0.22, 4.2, [2.1, 0.11, 0], [0, 0, 0], this.basaltMat);
+        add(group, 1.35, 0.22, 0.22, [-1.52, 0.11, 2.1], [0, 0, 0], this.basaltMat);
+        add(group, 1.35, 0.22, 0.22, [1.52, 0.11, 2.1], [0, 0, 0], this.basaltMat);
+        // Corner & ridge lab-steel ribs
+        for (const [rx, rz] of [[-2.06, -2.06], [2.06, -2.06], [-2.06, 2.06], [2.06, 2.06], [-0.88, 2.06], [0.88, 2.06]] as [number, number][]) {
+          add(group, 0.14, 2.55, 0.14, [rx, 1.38, rz], [0, 0, 0], this.labSteelMat);
+        }
+        // Horizontal eaves & apex ridge ring
+        add(group, 4.28, 0.12, 0.12, [0, 2.62, -2.06], [0, 0, 0], this.labTrimMat);
+        add(group, 4.28, 0.12, 0.12, [0, 2.62, 2.06], [0, 0, 0], this.labTrimMat);
+        add(group, 0.12, 0.12, 4.28, [-2.06, 2.62, 0], [0, 0, 0], this.labTrimMat);
+        add(group, 0.12, 0.12, 4.28, [2.06, 2.62, 0], [0, 0, 0], this.labTrimMat);
+        add(group, 2.2, 0.14, 2.2, [0, 3.42, 0], [0, Math.PI * 0.25, 0], this.labSteelMat);
+        // Sloped roof rafters
+        add(group, 0.12, 1.75, 0.12, [-1.35, 3.04, 0], [0, 0, -0.78], this.labTrimMat);
+        add(group, 0.12, 1.75, 0.12, [1.35, 3.04, 0], [0, 0, 0.78], this.labTrimMat);
+        add(group, 0.12, 1.75, 0.12, [0, 3.04, -1.35], [0.78, 0, 0], this.labTrimMat);
+        add(group, 0.12, 1.75, 0.12, [0, 3.04, 1.35], [-0.78, 0, 0], this.labTrimMat);
+        // Emerald-tinted greenhouse glass skylight & side panes
+        add(group, 4.0, 2.25, 0.06, [0, 1.40, -2.06], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 0.06, 2.25, 4.0, [-2.06, 1.40, 0], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 0.06, 2.25, 4.0, [2.06, 1.40, 0], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 1.15, 2.25, 0.06, [-1.48, 1.40, 2.06], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 1.15, 2.25, 0.06, [1.48, 1.40, 2.06], [0, 0, 0], this.opalGlassEmeraldMat);
+        add(group, 3.6, 0.08, 3.6, [0, 3.22, 0], [0, 0, 0], this.opalGlassEmeraldMat);
+      });
+    } else if (type === 'redwood_swamp_stilt_deck') {
+      // 2m x 2m deep-redwood peat-bog deck with heavy corner pilings & mud-footings (100% BoxGeometry)
+      add(group, 2.0, FOUNDATION_DECK_THICKNESS, 2.0, [0, -FOUNDATION_DECK_THICKNESS * 0.5, 0], [0, 0, 0], this.redwoodTimberMat);
+      add(group, 2.06, 0.22, 0.14, [0, -0.18, 0.95], [0, 0, 0], this.darkTimberMat);
+      add(group, 2.06, 0.22, 0.14, [0, -0.18, -0.95], [0, 0, 0], this.darkTimberMat);
+      add(group, 0.14, 0.22, 1.84, [0.95, -0.18, 0], [0, 0, 0], this.darkTimberMat);
+      add(group, 0.14, 0.22, 1.84, [-0.95, -0.18, 0], [0, 0, 0], this.darkTimberMat);
+      add(group, 1.84, 0.16, 0.14, [0, -0.22, 0], [0, 0, 0], this.darkTimberMat);
+      const cosY = Math.cos(yaw);
+      const sinY = Math.sin(yaw);
+      for (const [lx, lz] of [[-0.84, -0.84], [0.84, -0.84], [-0.84, 0.84], [0.84, 0.84]] as [number, number][]) {
+        add(group, 0.20, 0.08, 0.20, [lx, 0.01, lz], [0, 0, 0], this.copperMat);
+        const wx = worldX + lx * cosY + lz * sinY;
+        const wz = worldZ - lx * sinY + lz * cosY;
+        const groundY = isGhost ? worldY - 1.6 : RealTerrainDEM.getTerrainHeight(wx, wz);
+        const drop = THREE.MathUtils.clamp(worldY - groundY + 0.65, 0.85, 12.0);
+        add(group, 0.26, drop, 0.26, [lx, -FOUNDATION_DECK_THICKNESS - drop * 0.5 + 0.06, lz], [0, 0, 0], this.redwoodTimberMat);
+        add(group, 0.36, 0.28, 0.36, [lx, -FOUNDATION_DECK_THICKNESS - drop + 0.32, lz], [0, 0, 0], this.stoneTrimMat);
+      }
+      // Diagonal swamp-sway cross-brace struts
+      add(group, 1.72, 0.12, 0.10, [0, -0.68, 0.84], [0, 0, 0.38], this.redwoodTimberMat);
+      add(group, 1.72, 0.12, 0.10, [0, -0.68, -0.84], [0, 0, -0.38], this.redwoodTimberMat);
+    } else if (type === 'cedar_shingle_pitched_roof') {
+      // Stepped aromatic cedar-bark shingle slope rising +1.25m from +Z eave to -Z ridge with thatch crest (100% BoxGeometry)
+      this.buildOrCloneCachedProp(`prop_${type}`, group, isGhost, true, () => {
+        const steps = 6;
+        const spanZ = 2.38;
+        const stepD = spanZ / steps + 0.08;
+        for (let i = 0; i < steps; i++) {
+          const f = i / (steps - 1);
+          const z = THREE.MathUtils.lerp(1.06, -0.98, f);
+          const y = THREE.MathUtils.lerp(0.06, 1.24, f);
+          add(group, 2.28, 0.18, stepD, [0, y, z], [-0.46, 0, 0], i % 2 === 0 ? this.cedarShingleMat : this.shingleMat);
+        }
+        // Exposed polar larch rafters & ridge thatch bundle
+        for (const rx of [-0.90, 0, 0.90]) {
+          add(group, 0.14, 0.18, 2.52, [rx, 0.56, 0.04], [-0.48, 0, 0], this.polarLarchMat);
+        }
+        add(group, 2.32, 0.18, 0.22, [0, 1.30, -0.96], [0, 0, 0], this.wovenFiberMat);
+        add(group, 2.30, 0.16, 0.16, [0, 0.04, 1.08], [0, 0, 0], this.redwoodTimberMat);
+      });
+    } else if (type === 'polar_larch_cabin_wall') {
+      // Thick high-latitude polar larch log wall with resin-fiber chinking & corner redwood posts (100% BoxGeometry)
+      this.buildOrCloneCachedProp(`prop_${type}`, group, isGhost, true, () => {
+        const courses = 7;
+        const logH = WALL_HEIGHT / courses;
+        for (let i = 0; i < courses; i++) {
+          const ly = (i + 0.5) * logH;
+          add(group, 2.04, logH - 0.045, 0.28, [0, ly, 0], [0, 0, 0], this.polarLarchMat);
+          if (i < courses - 1) {
+            add(group, 1.98, 0.045, 0.23, [0, (i + 1) * logH, 0], [0, 0, 0], this.wovenFiberMat);
+          }
+        }
+        add(group, 0.24, WALL_HEIGHT + 0.04, 0.32, [-0.94, WALL_HEIGHT * 0.5, 0], [0, 0, 0], this.redwoodTimberMat);
+        add(group, 0.24, WALL_HEIGHT + 0.04, 0.32, [0.94, WALL_HEIGHT * 0.5, 0], [0, 0, 0], this.redwoodTimberMat);
+        add(group, 2.08, 0.14, 0.32, [0, WALL_HEIGHT - 0.07, 0], [0, 0, 0], this.darkTimberMat);
+        add(group, 2.08, 0.12, 0.32, [0, 0.06, 0], [0, 0, 0], this.darkTimberMat);
+        // Interior insulating fur-batten strip
+        add(group, 1.66, 0.78, 0.06, [0, 1.15, -0.15], [0, 0, 0], this.hideCushionMat);
+      });
+    } else if (type === 'ginkgo_oil_lantern') {
+      // Standalone golden Ginkgo-Oil beacon lantern post (pooled PointLight, castShadow = false, 100% BoxGeometry)
+      this.buildOrCloneCachedProp(`prop_${type}_body`, group, isGhost, false, () => {
+        add(group, 0.44, 0.12, 0.44, [0, 0.06, 0], [0, 0, 0], this.stoneTrimMat);
+        add(group, 0.16, 1.32, 0.16, [0, 0.72, 0], [0, 0, 0], this.polarLarchMat);
+        add(group, 0.36, 0.08, 0.36, [0, 1.38, 0], [0, 0, 0], this.copperMat);
+        add(group, 0.26, 0.10, 0.26, [0, 1.44, 0], [0, 0, 0], this.amberCrystalMat);
+        // 4 copper lantern cage corner bars & pitched pagoda cap
+        for (const [cx, cz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]] as [number, number][]) {
+          add(group, 0.035, 0.30, 0.035, [cx, 1.59, cz], [0, 0, 0], this.copperMat);
+        }
+        add(group, 0.38, 0.06, 0.38, [0, 1.75, 0], [0, 0, 0], this.copperMat);
+        add(group, 0.22, 0.07, 0.22, [0, 1.81, 0], [0, 0, 0], this.ironMat);
+      });
+      lightBulbMesh = this.addBox(group, 0.18, 0.22, 0.18, [0, 1.58, 0], [0, 0, 0], isGhost ? this.ghostValidMat : this.bulbWarmOnMat, false);
+      if (!isGhost) {
+        lightHaloMesh = this.addBox(group, 0.34, 0.30, 0.34, [0, 1.58, 0], [0, 0.4, 0], this.lightHaloWarmMat, false);
+      }
+    } else if (type === 'conifer_curing_rack') {
+      // A-frame larch drying rack with hanging cedar shingle bundles & copper ginkgo-oil press trough (castShadow=false)
+      this.buildOrCloneCachedProp(`prop_${type}`, group, isGhost, false, () => {
+        // Base skids & A-frame larch legs
+        add(group, 1.48, 0.10, 0.92, [0, 0.05, 0], [0, 0, 0], this.darkTimberMat);
+        for (const sx of [-0.62, 0.62]) {
+          add(group, 0.10, 1.44, 0.10, [sx, 0.72, 0.20], [-0.24, 0, 0], this.polarLarchMat);
+          add(group, 0.10, 1.44, 0.10, [sx, 0.72, -0.20], [0.24, 0, 0], this.polarLarchMat);
+        }
+        add(group, 1.48, 0.10, 0.12, [0, 1.38, 0], [0, 0, 0], this.redwoodTimberMat);
+        // Hanging cedar bark shakes & Czekanowskia thatch sheaves
+        for (const bx of [-0.36, 0.0]) {
+          add(group, 0.26, 0.56, 0.14, [bx, 1.05, 0.06], [0.06, 0, 0], this.cedarShingleMat);
+        }
+        add(group, 0.28, 0.52, 0.18, [0.36, 1.06, 0], [0, 0, 0.08], this.wovenFiberMat);
+        // Lower copper ginkgo-seed press trough & golden oil pool
+        add(group, 0.96, 0.22, 0.42, [-0.12, 0.52, 0], [0, 0, 0], this.copperMat);
+        add(group, 0.84, 0.08, 0.32, [-0.12, 0.62, 0], [0, 0, 0], this.ginkgoGoldMat);
+        add(group, 0.24, 0.24, 0.24, [0.44, 0.56, 0.16], [0, 0.3, 0], this.amberCrystalMat);
+      });
+    } else if (type === 'boreal_sapling_planter') {
+      // Cold-frame insulated larch & redwood nursery bed with angled glass sash & peat soil (castShadow=false)
+      this.buildOrCloneCachedProp(`prop_${type}_body`, group, isGhost, false, () => {
+        add(group, 1.84, 0.22, 1.84, [0, 0.11, 0], [0, 0, 0], this.redwoodTimberMat);
+        add(group, 1.80, 0.38, 0.16, [0, 0.38, 0.81], [0, 0, 0], this.polarLarchMat);
+        add(group, 1.80, 0.46, 0.16, [0, 0.42, -0.81], [0, 0, 0], this.polarLarchMat);
+        add(group, 0.16, 0.42, 1.48, [0.81, 0.40, 0], [0, 0, 0], this.polarLarchMat);
+        add(group, 0.16, 0.42, 1.48, [-0.81, 0.40, 0], [0, 0, 0], this.polarLarchMat);
+        for (const [cx, cz] of [[-0.86, -0.86], [0.86, -0.86], [-0.86, 0.86], [0.86, 0.86]] as [number, number][]) {
+          add(group, 0.22, 0.64, 0.22, [cx, 0.32, cz], [0, 0, 0], this.copperMat);
+        }
+        // Angled translucent cold-frame glass hood along back ledge
+        add(group, 1.66, 0.05, 0.56, [0, 0.72, -0.58], [0.35, 0, 0], this.glassMat);
+        add(group, 1.50, 0.34, 1.50, [0, 0.34, 0], [0, 0, 0], this.gardenSoilMat);
+      });
+      if (!isGhost) {
+        wetSoilMesh = this.addBox(group, 1.46, 0.04, 1.46, [0, 0.515, 0], [0, 0, 0], this.wetSoilMat, false);
+        wetSoilMesh.visible = false;
+        fertilizedSoilMesh = this.addBox(group, 1.48, 0.045, 1.48, [0, 0.522, 0], [0, 0, 0], this.fertilizedSoilMat, false);
+        fertilizedSoilMesh.visible = false;
+        cropMeshGroup = new THREE.Group();
+        cropMeshGroup.position.set(0, 0.53, 0);
+        group.add(cropMeshGroup);
+      }
     }
 
     // Apply tier styling override for standard walls/foundations/roofs when using Stone & Basalt or Lab Steel
@@ -3993,7 +4411,12 @@ export class BaseBuilderSystem {
         type === 'rebar_razor_barricade' ||
         type === 'rebar_snap_clamp_trap' ||
         type === 'crystal_thermal_pylon' ||
-        type === 'dna_sequencer_bench';
+        type === 'dna_sequencer_bench' ||
+        type === 'field_bunk' ||
+        type === 'apothecary_mortar' ||
+        type === 'bio_dome_greenhouse' ||
+        type === 'ginkgo_oil_lantern' ||
+        type === 'conifer_curing_rack';
 
       const countUnsharedMeshes = (rootObj: THREE.Object3D, skip?: Set<THREE.Object3D>): number => {
         let count = 0;
@@ -4322,6 +4745,7 @@ export class BaseBuilderSystem {
       p.type === 'log_wall' ||
       p.type === 'doorway' ||
       p.type === 'window_wall' ||
+      p.type === 'polar_larch_cabin_wall' ||
       isFortWallLikePiece(p.type) ||
       isCastleWallLikePiece(p.type) ||
       isRebarWallLikePiece(p.type) ||
@@ -4347,7 +4771,8 @@ export class BaseBuilderSystem {
       p.type === 'timber_foundation' ||
       p.type === 'stone_foundation' ||
       p.type === 'castle_flagstone_floor' ||
-      p.type === 'rebar_foundation_slab'
+      p.type === 'rebar_foundation_slab' ||
+      p.type === 'redwood_swamp_stilt_deck'
     ) {
       return {
         minX: p.x - 1.02,
@@ -4372,7 +4797,7 @@ export class BaseBuilderSystem {
         maxZ: p.z + 1.08,
       };
     }
-    if (p.type === 'sloped_roof') {
+    if (p.type === 'sloped_roof' || p.type === 'cedar_shingle_pitched_roof') {
       return {
         minX: p.x - 1.12,
         maxX: p.x + 1.12,
@@ -4562,7 +4987,8 @@ export class BaseBuilderSystem {
       p.type === 'solar_tripod_floodlight' ||
       p.type === 'weather_radio_mast' ||
       p.type === 'stone_gabion_banner' ||
-      p.type === 'dna_sequencer_bench'
+      p.type === 'dna_sequencer_bench' ||
+      p.type === 'ginkgo_oil_lantern'
     ) {
       return {
         minX: p.x - 0.52,
@@ -4571,6 +4997,16 @@ export class BaseBuilderSystem {
         maxY: p.y + 2.65,
         minZ: p.z - 0.52,
         maxZ: p.z + 0.52,
+      };
+    }
+    if (p.type === 'boreal_sapling_planter') {
+      return {
+        minX: p.x - 0.94,
+        maxX: p.x + 0.94,
+        minY: p.y,
+        maxY: p.y + 0.92,
+        minZ: p.z - 0.94,
+        maxZ: p.z + 0.94,
       };
     }
     if (p.type === 'spike_barricade' || p.type === 'rebar_razor_barricade') {
@@ -4658,6 +5094,7 @@ export class BaseBuilderSystem {
       type === 'stone_foundation' ||
       type === 'castle_flagstone_floor' ||
       type === 'rebar_foundation_slab' ||
+      type === 'redwood_swamp_stilt_deck' ||
       type === 'floating_pontoon' ||
       type === 'pier_piling_ramp' ||
       type === 'observation_deck' ||
@@ -4673,6 +5110,7 @@ export class BaseBuilderSystem {
       type === 'log_wall' ||
       type === 'doorway' ||
       type === 'window_wall' ||
+      type === 'polar_larch_cabin_wall' ||
       type === 'perimeter_fence' ||
       type === 'double_paddock_gate' ||
       type === 'fort_gatehouse' ||
@@ -4688,6 +5126,7 @@ export class BaseBuilderSystem {
     }
     if (
       type === 'sloped_roof' ||
+      type === 'cedar_shingle_pitched_roof' ||
       type === 'flat_deck_roof' ||
       type === 'roof_gable_ridge' ||
       type === 'castle_timber_vault_ceiling' ||
@@ -4750,17 +5189,20 @@ export class BaseBuilderSystem {
       type === 'timber_foundation' ||
       type === 'stone_foundation' ||
       type === 'castle_flagstone_floor' ||
-      type === 'rebar_foundation_slab';
+      type === 'rebar_foundation_slab' ||
+      type === 'redwood_swamp_stilt_deck';
     const isWall =
       type === 'log_wall' ||
       type === 'doorway' ||
       type === 'window_wall' ||
+      type === 'polar_larch_cabin_wall' ||
       isFortWallLikePiece(type) ||
       isCastleWallLikePiece(type) ||
       isRebarWallLikePiece(type) ||
       type === 'castle_stone_archway';
     const isRoof =
       type === 'sloped_roof' ||
+      type === 'cedar_shingle_pitched_roof' ||
       type === 'flat_deck_roof' ||
       type === 'roof_gable_ridge' ||
       type === 'castle_timber_vault_ceiling' ||
@@ -4793,6 +5235,7 @@ export class BaseBuilderSystem {
       type === 'timber_garden_plot' ||
       type === 'deep_orchard_planter' ||
       type === 'aquatic_hydro_trough' ||
+      type === 'boreal_sapling_planter' ||
       type === 'timber_compost_bin' ||
       type === 'rainwater_catcher_barrel' ||
       type === 'solar_drip_sprinkler' ||
@@ -4820,10 +5263,15 @@ export class BaseBuilderSystem {
       type === 'rebar_razor_barricade' ||
       type === 'rebar_snap_clamp_trap' ||
       type === 'crystal_thermal_pylon' ||
-      type === 'dna_sequencer_bench';
+      type === 'dna_sequencer_bench' ||
+      type === 'field_bunk' ||
+      type === 'apothecary_mortar' ||
+      type === 'bio_dome_greenhouse' ||
+      type === 'ginkgo_oil_lantern' ||
+      type === 'conifer_curing_rack';
 
     if (isFoundation) {
-      // Snap edge-to-edge to nearest Foundation / Flagstone / Rebar Slab within 2.85m at exact matching elevation!
+      // Snap edge-to-edge to nearest Foundation / Flagstone / Rebar Slab / Swamp Stilt Deck within 2.85m at exact matching elevation!
       let bestAnchor: PlacedBuildPiece | null = null;
       let bestDist = 2.85;
       for (const p of this.pieces.values()) {
@@ -4831,7 +5279,8 @@ export class BaseBuilderSystem {
           p.type !== 'timber_foundation' &&
           p.type !== 'stone_foundation' &&
           p.type !== 'castle_flagstone_floor' &&
-          p.type !== 'rebar_foundation_slab'
+          p.type !== 'rebar_foundation_slab' &&
+          p.type !== 'redwood_swamp_stilt_deck'
         ) {
           continue;
         }
@@ -4856,15 +5305,16 @@ export class BaseBuilderSystem {
         snapLabel = 'Snapped Edge-to-Edge';
       } else {
         y = this.computeTerrainFoundationY(x, z);
-        snapLabel = 'Terrain Grid + Stilts';
+        snapLabel = type === 'redwood_swamp_stilt_deck' ? 'Swamp Pilings + Grid' : 'Terrain Grid + Stilts';
       }
 
-      // Shallow Pier auto-elevation vs Deep Water block
+      // Shallow Pier auto-elevation vs Deep Water block (Redwood Swamp Stilt Deck reaches up to 2.15m peat/bog depth)
       const localWaterY = AquaticBoundaryAI.getEffectiveWaterLevelAt(x, z);
       const groundAtCenter = RealTerrainDEM.getTerrainHeight(x, z);
       const waterDepthAtTile = localWaterY - groundAtCenter;
-      if (waterDepthAtTile > 0.05 && waterDepthAtTile <= 1.85) {
-        y = Math.max(y, localWaterY + 0.38);
+      const maxDepth = type === 'redwood_swamp_stilt_deck' ? 2.15 : 1.85;
+      if (waterDepthAtTile > 0.05 && waterDepthAtTile <= maxDepth) {
+        y = Math.max(y, localWaterY + (type === 'redwood_swamp_stilt_deck' ? 0.42 : 0.38));
         snapLabel = snapped ? 'Snapped Pier (Auto-Pilings)' : 'Shallow Pier (Auto-Pilings)';
       }
     } else if (isWall) {
@@ -4876,6 +5326,7 @@ export class BaseBuilderSystem {
           p.type === 'log_wall' ||
           p.type === 'doorway' ||
           p.type === 'window_wall' ||
+          p.type === 'polar_larch_cabin_wall' ||
           isFortWallLikePiece(p.type) ||
           isCastleWallLikePiece(p.type) ||
           isRebarWallLikePiece(p.type) ||
@@ -4902,6 +5353,7 @@ export class BaseBuilderSystem {
           p.type === 'stone_foundation' ||
           p.type === 'castle_flagstone_floor' ||
           p.type === 'rebar_foundation_slab' ||
+          p.type === 'redwood_swamp_stilt_deck' ||
           p.type === 'flat_deck_roof' ||
           p.type === 'castle_timber_vault_ceiling' ||
           p.type === 'rebar_sandstone_roof'
@@ -4958,6 +5410,7 @@ export class BaseBuilderSystem {
       for (const p of this.pieces.values()) {
         if (
           p.type === 'sloped_roof' ||
+          p.type === 'cedar_shingle_pitched_roof' ||
           p.type === 'flat_deck_roof' ||
           p.type === 'roof_gable_ridge' ||
           p.type === 'castle_timber_vault_ceiling' ||
@@ -4979,6 +5432,7 @@ export class BaseBuilderSystem {
           p.type === 'log_wall' ||
           p.type === 'doorway' ||
           p.type === 'window_wall' ||
+          p.type === 'polar_larch_cabin_wall' ||
           isFortWallLikePiece(p.type) ||
           isCastleWallLikePiece(p.type) ||
           isRebarWallLikePiece(p.type) ||
@@ -4998,6 +5452,7 @@ export class BaseBuilderSystem {
                   f.type === 'stone_foundation' ||
                   f.type === 'castle_flagstone_floor' ||
                   f.type === 'rebar_foundation_slab' ||
+                  f.type === 'redwood_swamp_stilt_deck' ||
                   f.type === 'flat_deck_roof' ||
                   f.type === 'castle_timber_vault_ceiling' ||
                   f.type === 'rebar_sandstone_roof') &&
@@ -5513,7 +5968,8 @@ export class BaseBuilderSystem {
       for (const [ox, oz] of [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]] as [number, number][]) {
         minG = Math.min(minG, RealTerrainDEM.getTerrainHeight(x + ox, z + oz));
       }
-      if (localWaterY - minG > 1.85) {
+      const maxWaterDepth = type === 'redwood_swamp_stilt_deck' ? 2.15 : 1.85;
+      if (localWaterY - minG > maxWaterDepth) {
         valid = false;
         reason = 'Too Deep — Use Floating Pontoon or Pier Ramp';
       }
@@ -5610,6 +6066,7 @@ export class BaseBuilderSystem {
       (def.id === 'log_wall' ||
         def.id === 'window_wall' ||
         def.id === 'doorway' ||
+        def.id === 'polar_larch_cabin_wall' ||
         def.id === 'perimeter_fence' ||
         def.id === 'double_paddock_gate' ||
         def.id === 'fort_gatehouse' ||
@@ -5888,6 +6345,7 @@ export class BaseBuilderSystem {
       solarBatteryPct?: number;
       trapArmed?: boolean;
       caughtFishItems?: Record<string, number>;
+      categoryTag?: ChestCategoryTag;
     },
     ownerId?: string
   ): PlacedBuildPiece {
@@ -5966,6 +6424,7 @@ export class BaseBuilderSystem {
       trophyId: type === 'fossil_trophy_pedestal' ? trophyId : undefined,
       trophyMount: built.trophyMount,
       label: cleanLabel,
+      categoryTag: isContainer ? (extraState?.categoryTag ?? 'all') : undefined,
       storageItems: cleanStorage,
       cropType: isPlot ? (extraState?.cropType ?? null) : undefined,
       growthStage: isPlot ? Math.max(0, Math.min(3, Math.floor(extraState?.growthStage ?? 0))) : undefined,
@@ -6041,6 +6500,7 @@ export class BaseBuilderSystem {
     if (
       piece.type === 'log_wall' ||
       piece.type === 'window_wall' ||
+      piece.type === 'polar_larch_cabin_wall' ||
       isFortWallLikePiece(piece.type) ||
       isCastleWallLikePiece(piece.type) ||
       piece.type === 'rebar_sandstone_wall' ||
@@ -6141,6 +6601,7 @@ export class BaseBuilderSystem {
       piece.type === 'stone_foundation' ||
       piece.type === 'castle_flagstone_floor' ||
       piece.type === 'rebar_foundation_slab' ||
+      piece.type === 'redwood_swamp_stilt_deck' ||
       piece.type === 'stairs_ramp' ||
       piece.type === 'castle_stone_staircase'
     ) {
@@ -6261,7 +6722,9 @@ export class BaseBuilderSystem {
       piece.type === 'weather_radio_mast' ||
       piece.type === 'stone_gabion_banner' ||
       piece.type === 'sonic_repellent_beacon' ||
-      piece.type === 'crystal_thermal_pylon'
+      piece.type === 'crystal_thermal_pylon' ||
+      piece.type === 'conifer_curing_rack' ||
+      piece.type === 'ginkgo_oil_lantern'
     ) {
       const cid = `${piece.id}_stn`;
       CollisionSystem.setGlobalStaticCollider(cid, {
@@ -6275,7 +6738,8 @@ export class BaseBuilderSystem {
             ? 0.72
             : piece.type === 'woven_fiber_basket' ||
                 piece.type === 'potted_fern_planter' ||
-                piece.type === 'solar_drip_sprinkler'
+                piece.type === 'solar_drip_sprinkler' ||
+                piece.type === 'ginkgo_oil_lantern'
               ? 0.36
               : 0.48,
         kind: 'camp_prop',
@@ -6328,7 +6792,10 @@ export class BaseBuilderSystem {
       | 'toggle_light'
       | 'rearm_trap'
       | 'collect_fish_trap'
-      | 'dna_sequencer';
+      | 'dna_sequencer'
+      | 'conifer_curing_rack'
+      | 'rest_bunk'
+      | 'open_apothecary';
   } | null {
     let best: {
       piece: PlacedBuildPiece;
@@ -6352,7 +6819,10 @@ export class BaseBuilderSystem {
         | 'toggle_light'
         | 'rearm_trap'
         | 'collect_fish_trap'
-        | 'dna_sequencer';
+        | 'dna_sequencer'
+        | 'conifer_curing_rack'
+        | 'rest_bunk'
+        | 'open_apothecary';
       dist: number;
     } | null = null;
 
@@ -6399,7 +6869,10 @@ export class BaseBuilderSystem {
           | 'toggle_light'
           | 'rearm_trap'
           | 'collect_fish_trap'
-          | 'dna_sequencer';
+          | 'dna_sequencer'
+          | 'conifer_curing_rack'
+          | 'rest_bunk'
+          | 'open_apothecary';
       } | null = null;
 
       if (p.type === 'doorway') {
@@ -6542,15 +7015,17 @@ export class BaseBuilderSystem {
       } else if (isFarmPlotPiece(p.type)) {
         const stage = p.growthStage ?? 0;
         const plotName =
-          p.type === 'deep_orchard_planter'
-            ? 'Orchard Planter'
-            : p.type === 'aquatic_hydro_trough'
-              ? 'Hydro-Trough'
-              : 'Garden Plot';
+          p.type === 'boreal_sapling_planter'
+            ? 'Boreal Sapling Planter'
+            : p.type === 'deep_orchard_planter'
+              ? 'Orchard Planter'
+              : p.type === 'aquatic_hydro_trough'
+                ? 'Hydro-Trough'
+                : 'Garden Plot';
         const cropLabel = p.cropType ? CROP_LABELS[p.cropType] : `Empty ${plotName}`;
         if (stage === 0 || !p.cropType) {
           const hint =
-            p.type === 'deep_orchard_planter'
+            p.type === 'deep_orchard_planter' || p.type === 'boreal_sapling_planter'
               ? 'Ginkgo / Cycad / Podocarp'
               : p.type === 'aquatic_hydro_trough'
                 ? 'Lotus Tuber / Horsetail'
@@ -6602,6 +7077,22 @@ export class BaseBuilderSystem {
         candidate = {
           prompt: '[E] Sequence Bio-Taming Kibble / Apex Scent Lure (2× Taming)',
           action: 'dna_sequencer',
+        };
+      } else if (p.type === 'conifer_curing_rack') {
+        candidate = {
+          prompt: '[E] Press Ginkgo Seeds -> Oil · Cure Cedar Bark -> Resin',
+          action: 'conifer_curing_rack',
+        };
+      } else if (p.type === 'field_bunk') {
+        candidate = {
+          prompt: '[E] Expedition Field Bunk (Time-of-Day Rest Dial)',
+          action: 'rest_bunk',
+        };
+      } else if (p.type === 'apothecary_mortar') {
+        const domeTag = this.isInsideBioDome(p.x, p.y, p.z) ? ' · Bio-Dome +35% Bonus' : '';
+        candidate = {
+          prompt: `[E] Open Apothecary Mortar (Brew Remedies${domeTag})`,
+          action: 'open_apothecary',
         };
       }
 
@@ -6851,11 +7342,11 @@ export class BaseBuilderSystem {
         label: string;
       };
       const priority: SeedChoice[] =
-        piece.type === 'deep_orchard_planter'
+        piece.type === 'deep_orchard_planter' || piece.type === 'boreal_sapling_planter'
           ? [
-              { crop: 'ginkgo', key: 'ginkgo_seeds', label: 'Ginkgo wintonensis Seeds' },
-              { crop: 'cycad', key: 'cycad_bulb', label: 'Cycad Bulb' },
+              { crop: 'ginkgo', key: 'ginkgo_seeds', label: 'Ginkgo Seeds' },
               { crop: 'podocarp', key: 'podocarp_cutting', label: 'Podocarp Cutting' },
+              { crop: 'cycad', key: 'cycad_bulb', label: 'Cycad Bulb' },
               { crop: 'lovellea', key: 'lovellea_seeds', label: 'Lovellea Berry Seeds' },
             ]
           : piece.type === 'aquatic_hydro_trough'
@@ -6879,8 +7370,8 @@ export class BaseBuilderSystem {
       }
       if (!chosen) {
         const hint =
-          piece.type === 'deep_orchard_planter'
-            ? 'Gather wild Ginkgo, Cycad, or Podocarp flora for Orchard seeds/bulbs!'
+          piece.type === 'deep_orchard_planter' || piece.type === 'boreal_sapling_planter'
+            ? 'Gather wild Ginkgo, Cycad, or Podocarp flora for Orchard/Boreal seeds!'
             : piece.type === 'aquatic_hydro_trough'
               ? 'Gather wetland Horsetails or aquatic flora for Lotus Tubers & Horsetail Shoots!'
               : 'Gather wild Cretaceous plants for Seeds, Spores, or Podocarp Cuttings!';
@@ -6910,7 +7401,8 @@ export class BaseBuilderSystem {
     // 2. Harvestable (Stage 3)
     if (stage >= 3) {
       const crop = piece.cropType;
-      const bonus = piece.fertilized ? 1 : 0;
+      const borealBonus = piece.type === 'boreal_sapling_planter' ? 1 : 0;
+      const bonus = (piece.fertilized ? 1 : 0) + borealBonus;
       const podoWeatherBonus = crop === 'podocarp' && (isRaining || isCoolOrWet) ? 1 : 0;
       piece.cropType = null;
       piece.growthStage = 0;
@@ -6922,7 +7414,14 @@ export class BaseBuilderSystem {
       RealAudioEngine.playAction('fossil_chime', 0);
       this.savePieces();
 
-      const fertNote = bonus > 0 ? ' (Fertilizer Bonus!)' : '';
+      const fertNote =
+        piece.fertilized && borealBonus > 0
+          ? ' (Fertilizer + Cold-Frame Bonus!)'
+          : borealBonus > 0
+            ? ' (Cold-Frame Bonus!)'
+            : bonus > 0
+              ? ' (Fertilizer Bonus!)'
+              : '';
       if (crop === 'ginkgo') {
         return {
           changed: true,
@@ -7006,13 +7505,15 @@ export class BaseBuilderSystem {
       };
     }
 
-    const stageDur = piece.fertilized ? 22.5 : 45;
+    const inDome = this.isInsideBioDome(piece.x, piece.y, piece.z);
+    const borealMult = piece.type === 'boreal_sapling_planter' ? 0.75 : 1.0;
+    const stageDur = (piece.fertilized ? 22.5 : 45) * (inDome ? 0.5 : 1.0) * borealMult;
     const secsLeft = piece.plantedAt
       ? Math.max(1, Math.ceil(stageDur - (Date.now() - piece.plantedAt) * 0.001))
       : Math.ceil(stageDur * 0.5);
     return {
       changed: false,
-      message: `Crop is thriving (Stage ${stage}/3${piece.fertilized ? ' · Fertilized 2×' : ''} · next stage in ~${secsLeft}s)`,
+      message: `Crop is thriving (Stage ${stage}/3${inDome ? ' · Bio-Dome 2×' : ''}${piece.type === 'boreal_sapling_planter' ? ' · Cold-Frame +25%' : ''}${piece.fertilized ? ' · Fertilized 2×' : ''} · next stage in ~${secsLeft}s)`,
     };
   }
 
@@ -7115,6 +7616,57 @@ export class BaseBuilderSystem {
     return {
       changed: false,
       message: 'Need 1 Amber Resin + 1 Fossil Bone + 1 Fiber (or 1 Venom + 1 Chitin + 1 Amber Resin) to sequence!',
+    };
+  }
+
+  public interactWithConiferCuringRack(
+    piece: PlacedBuildPiece,
+    inventory: Record<string, number>
+  ): { changed: boolean; message: string } {
+    if (piece.type !== 'conifer_curing_rack') return { changed: false, message: '' };
+    const seeds = inventory.ginkgo_seeds ?? 0;
+    const stick = inventory.stick ?? 0;
+    const bark = inventory.cedar_shingle_bark ?? 0;
+    const thatch = inventory.czekanowskia_thatch ?? 0;
+    const fiber = inventory.plant_fiber ?? 0;
+
+    if (seeds >= 2 && stick >= 1) {
+      inventory.ginkgo_seeds -= 2;
+      inventory.stick -= 1;
+      inventory.ginkgo_nut_oil = (inventory.ginkgo_nut_oil ?? 0) + 2;
+      RealAudioEngine.playAction('build_place', 0);
+      this.emitBuildDust(piece.x, piece.y + 0.75, piece.z, 8);
+      return {
+        changed: true,
+        message: 'Curing Rack pressed 2 Ginkgo Seeds + 1 Stick -> +2 Ginkgo Nut Oil!',
+      };
+    }
+    if (bark >= 2 && thatch >= 2) {
+      inventory.cedar_shingle_bark -= 2;
+      inventory.czekanowskia_thatch -= 2;
+      inventory.amber_resin = (inventory.amber_resin ?? 0) + 2;
+      inventory.ginkgo_nut_oil = (inventory.ginkgo_nut_oil ?? 0) + 1;
+      RealAudioEngine.playAction('fossil_chime', 0);
+      this.emitBuildDust(piece.x, piece.y + 0.75, piece.z, 8);
+      return {
+        changed: true,
+        message: 'Curing Rack rendered 2 Cedar Bark + 2 Thatch -> +2 Amber Resin & +1 Ginkgo Nut Oil!',
+      };
+    }
+    if (seeds >= 1 && fiber >= 1) {
+      inventory.ginkgo_seeds -= 1;
+      inventory.plant_fiber -= 1;
+      inventory.ginkgo_nut_oil = (inventory.ginkgo_nut_oil ?? 0) + 1;
+      RealAudioEngine.playAction('build_place', 0);
+      this.emitBuildDust(piece.x, piece.y + 0.75, piece.z, 6);
+      return {
+        changed: true,
+        message: 'Curing Rack cold-pressed 1 Ginkgo Seed + 1 Fiber -> +1 Ginkgo Nut Oil!',
+      };
+    }
+    return {
+      changed: false,
+      message: 'Need 2 Ginkgo Seeds + 1 Stick (or 2 Cedar Bark + 2 Czekanowskia Thatch) to press Oil & Resin!',
     };
   }
 
@@ -7314,6 +7866,7 @@ export class BaseBuilderSystem {
     type: BuildPieceId;
     containerName: string;
     label: string;
+    categoryTag: ChestCategoryTag;
     capacity: number;
     storageItems: Record<string, number>;
   } | null {
@@ -7324,6 +7877,7 @@ export class BaseBuilderSystem {
       type: p.type,
       containerName: getDefaultStorageLabel(p.type),
       label: p.label ?? '',
+      categoryTag: p.categoryTag ?? 'all',
       capacity: getStorageCapacity(p.type),
       storageItems: { ...(p.storageItems ?? {}) },
     };
@@ -7331,13 +7885,16 @@ export class BaseBuilderSystem {
 
   public updateStorageContainer(
     pieceId: string,
-    updates: { label?: string; storageItems?: Record<string, number> }
+    updates: { label?: string; categoryTag?: ChestCategoryTag; storageItems?: Record<string, number> }
   ): boolean {
     const p = this.pieces.get(pieceId);
     if (!p || !isStorageContainerPiece(p.type)) return false;
     if (updates.label !== undefined) {
       const cleaned = updates.label.trim().slice(0, 32);
       p.label = cleaned.length > 0 ? cleaned : undefined;
+    }
+    if (updates.categoryTag !== undefined) {
+      p.categoryTag = updates.categoryTag;
     }
     if (updates.storageItems !== undefined) {
       const next: Record<string, number> = {};
@@ -7350,6 +7907,226 @@ export class BaseBuilderSystem {
     }
     this.savePieces();
     return true;
+  }
+
+  /**
+   * Smart Base Storage Network (~18m radius):
+   * Aggregates all item quantities across nearby placed storage containers.
+   */
+  public getNearbyStorageTotals(
+    pos: { x: number; y: number; z: number },
+    radius = 18.0
+  ): { totals: Record<string, number>; chestCount: number } {
+    const totals: Record<string, number> = {};
+    let chestCount = 0;
+    const rSq = radius * radius;
+    for (const p of this.pieces.values()) {
+      if (!isStorageContainerPiece(p.type)) continue;
+      const dx = p.x - pos.x;
+      const dz = p.z - pos.z;
+      if (dx * dx + dz * dz > rSq) continue;
+      chestCount++;
+      if (p.storageItems) {
+        for (const [k, v] of Object.entries(p.storageItems)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+            totals[k] = (totals[k] || 0) + Math.floor(v);
+          }
+        }
+      }
+    }
+    return { totals, chestCount };
+  }
+
+  /**
+   * Deducts `amount` of `itemId` from nearby placed storage chests (~18m radius).
+   * Returns total units actually consumed and persists updated chests cleanly.
+   */
+  public consumeFromNearbyStorage(
+    pos: { x: number; y: number; z: number },
+    itemId: string,
+    amount: number,
+    radius = 18.0
+  ): number {
+    if (amount <= 0) return 0;
+    let remaining = amount;
+    let consumed = 0;
+    let dirty = false;
+    const rSq = radius * radius;
+    for (const p of this.pieces.values()) {
+      if (remaining <= 0) break;
+      if (!isStorageContainerPiece(p.type) || !p.storageItems) continue;
+      const dx = p.x - pos.x;
+      const dz = p.z - pos.z;
+      if (dx * dx + dz * dz > rSq) continue;
+      const have = Math.floor(p.storageItems[itemId] || 0);
+      if (have <= 0) continue;
+      const take = Math.min(have, remaining);
+      const next = have - take;
+      if (next <= 0) {
+        delete p.storageItems[itemId];
+      } else {
+        p.storageItems[itemId] = next;
+      }
+      remaining -= take;
+      consumed += take;
+      dirty = true;
+    }
+    if (dirty) {
+      this.savePieces();
+    }
+    return consumed;
+  }
+
+  /**
+   * 1-Click Quick-Stack to nearby Base Storage Chests (~18m radius).
+   * Routes items into chests that EITHER already contain a stack of that item OR have a matching Category Tag!
+   */
+  public quickStackToNearbyChests(
+    pos: { x: number; y: number; z: number },
+    sourceItems: Record<string, number>,
+    takeFromSource: (itemId: string, qty: number) => boolean,
+    radius = 18.0
+  ): { movedTotal: number; stacksMoved: number; chestsUsed: number } {
+    const rSq = radius * radius;
+    const chests: PlacedBuildPiece[] = [];
+    for (const p of this.pieces.values()) {
+      if (!isStorageContainerPiece(p.type)) continue;
+      const dx = p.x - pos.x;
+      const dz = p.z - pos.z;
+      if (dx * dx + dz * dz <= rSq) {
+        if (!p.storageItems) p.storageItems = {};
+        chests.push(p);
+      }
+    }
+    if (chests.length === 0) {
+      return { movedTotal: 0, stacksMoved: 0, chestsUsed: 0 };
+    }
+
+    let movedTotal = 0;
+    let stacksMoved = 0;
+    const touchedChests = new Set<string>();
+
+    // Pass 1: match existing stacks in chests first, Pass 2: match chests with a specific assigned Category Tag
+    for (const [itemId, rawQty] of Object.entries(sourceItems)) {
+      const qty = Math.floor(rawQty || 0);
+      if (qty <= 0) continue;
+
+      let targetChest: PlacedBuildPiece | null = null;
+      // Pass 1: existing stack
+      for (const c of chests) {
+        if ((c.storageItems?.[itemId] ?? 0) > 0) {
+          targetChest = c;
+          break;
+        }
+      }
+      // Pass 2: matching specific categoryTag with available slot
+      if (!targetChest) {
+        for (const c of chests) {
+          const tag = c.categoryTag ?? 'all';
+          if (tag === 'all') continue;
+          if (!itemMatchesChestCategory(itemId, tag)) continue;
+          const cap = getStorageCapacity(c.type);
+          const usedSlots = Object.values(c.storageItems ?? {}).filter((v) => v > 0).length;
+          if (usedSlots < cap) {
+            targetChest = c;
+            break;
+          }
+        }
+      }
+
+      if (targetChest && targetChest.storageItems) {
+        if (takeFromSource(itemId, qty)) {
+          targetChest.storageItems[itemId] = (targetChest.storageItems[itemId] ?? 0) + qty;
+          movedTotal += qty;
+          stacksMoved += 1;
+          touchedChests.add(targetChest.id);
+        }
+      }
+    }
+
+    if (movedTotal > 0) {
+      this.savePieces();
+    }
+    return { movedTotal, stacksMoved, chestsUsed: touchedChests.size };
+  }
+
+  /**
+   * Returns true if (x, y, z) sits inside a Bio-Dome Greenhouse enclosure or glass-lit lab-steel greenhouse room.
+   */
+  public isInsideBioDome(x: number, y: number, z: number): boolean {
+    let hasLabRoof = false;
+    let hasGlassWindow = false;
+    for (const p of this.pieces.values()) {
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (p.type === 'bio_dome_greenhouse' && d <= 4.8 && Math.abs(p.y - y) <= 3.4) {
+        return true;
+      }
+      if (
+        (p.type === 'flat_deck_roof' || p.type === 'sloped_roof' || p.type === 'rebar_sandstone_roof') &&
+        (p.tier === 'lab_steel' || p.type === 'rebar_sandstone_roof') &&
+        d <= 3.6 &&
+        p.y >= y + 1.0 &&
+        p.y <= y + 5.2
+      ) {
+        hasLabRoof = true;
+      }
+      if (
+        (p.type === 'window_wall' || p.type === 'rebar_reinforced_window' || p.type === 'castle_opal_lancet_window') &&
+        d <= 4.2 &&
+        Math.abs(p.y - y) <= 2.6
+      ) {
+        hasGlassWindow = true;
+      }
+    }
+    return hasLabRoof && hasGlassWindow;
+  }
+
+  /**
+   * Advances watered Farm Plots, Compost Bins, and Rain Barrels cleanly when the player rests on a Field Bunk.
+   */
+  public advanceCampAndFarmTimers(hoursAdvanced: number): { cropsAdvanced: number; compostCompleted: number } {
+    const safeHours = Math.max(0.5, hoursAdvanced);
+    const simulatedSec = safeHours * 18.0; // Each rested in-game hour meaningfully progresses crops & compost
+    let cropsAdvanced = 0;
+    let compostCompleted = 0;
+    let dirty = false;
+
+    for (const p of this.pieces.values()) {
+      if (isFarmPlotPiece(p.type) && p.cropType && (p.growthStage ?? 0) >= 1 && (p.growthStage ?? 0) < 3) {
+        if (p.watered || p.type === 'aquatic_hydro_trough') {
+          const inDome = this.isInsideBioDome(p.x, p.y, p.z);
+          const stageDur = (p.fertilized ? 22.5 : 45) * (inDome ? 0.5 : 1.0);
+          const stages = Math.floor(simulatedSec / stageDur);
+          if (stages > 0) {
+            const prev = p.growthStage ?? 1;
+            p.growthStage = Math.min(3, prev + stages);
+            p.plantedAt = Date.now();
+            this.refreshGardenPlotVisuals(p);
+            if (p.growthStage > prev) {
+              cropsAdvanced++;
+              dirty = true;
+            }
+          }
+        }
+      } else if (p.type === 'timber_compost_bin' && (p.compostCount ?? 0) > 0) {
+        const done = Math.min(p.compostCount ?? 0, Math.floor(simulatedSec / 35));
+        if (done > 0) {
+          p.compostCount = Math.max(0, (p.compostCount ?? 0) - done);
+          p.fertilizerReady = Math.min(12, (p.fertilizerReady ?? 0) + done);
+          p.compostStartedAt = p.compostCount > 0 ? Date.now() : undefined;
+          compostCompleted += done;
+          dirty = true;
+        }
+      } else if (p.type === 'rainwater_catcher_barrel' && (p.barrelWater ?? 0) < 10) {
+        p.barrelWater = Math.min(10, (p.barrelWater ?? 0) + safeHours * 0.45);
+        dirty = true;
+      }
+    }
+
+    if (dirty) {
+      this.savePieces();
+    }
+    return { cropsAdvanced, compostCompleted };
   }
 
   public toggleDoor(piece: PlacedBuildPiece): boolean {
@@ -7452,6 +8229,7 @@ export class BaseBuilderSystem {
         p.type === 'stone_foundation' ||
         p.type === 'castle_flagstone_floor' ||
         p.type === 'rebar_foundation_slab' ||
+        p.type === 'redwood_swamp_stilt_deck' ||
         p.type === 'flat_deck_roof' ||
         p.type === 'castle_timber_vault_ceiling' ||
         p.type === 'rebar_sandstone_roof' ||
@@ -7553,6 +8331,7 @@ export class BaseBuilderSystem {
         p.type === 'stone_foundation' ||
         p.type === 'castle_flagstone_floor' ||
         p.type === 'rebar_foundation_slab' ||
+        p.type === 'redwood_swamp_stilt_deck' ||
         p.type === 'flat_deck_roof' ||
         p.type === 'castle_timber_vault_ceiling' ||
         p.type === 'rebar_sandstone_roof' ||
@@ -7587,7 +8366,7 @@ export class BaseBuilderSystem {
             bestSurface = 'stone';
           }
         }
-      } else if (p.type === 'timber_garden_plot' || p.type === 'deep_orchard_planter') {
+      } else if (p.type === 'timber_garden_plot' || p.type === 'deep_orchard_planter' || p.type === 'boreal_sapling_planter') {
         if (Math.abs(x - p.x) <= 0.96 && Math.abs(z - p.z) <= 0.96) {
           const plotTop = p.y + 0.16;
           if (plotTop <= maxStepUp && (bestY === null || plotTop > bestY)) {
@@ -7672,6 +8451,7 @@ export class BaseBuilderSystem {
         p.type !== 'log_wall' &&
         p.type !== 'window_wall' &&
         p.type !== 'doorway' &&
+        p.type !== 'polar_larch_cabin_wall' &&
         !isFortWallLikePiece(p.type) &&
         !isCastleWallLikePiece(p.type) &&
         !isRebarWallLikePiece(p.type) &&
@@ -7729,6 +8509,9 @@ export class BaseBuilderSystem {
       if (
         p.type === 'floor_campfire' ||
         p.type === 'sleeping_cot' ||
+        p.type === 'field_bunk' ||
+        p.type === 'polar_larch_cabin_wall' ||
+        (p.type === 'ginkgo_oil_lantern' && p.lightOn !== false) ||
         (p.type === 'iron_fire_brazier' && p.lightOn !== false)
       ) {
         if (Math.hypot(p.x - pos.x, p.z - pos.z) < 8.5) return true;
@@ -7745,12 +8528,16 @@ export class BaseBuilderSystem {
 
     for (const p of this.pieces.values()) {
       const d = Math.hypot(p.x - pos.x, p.z - pos.z);
+      if (p.type === 'bio_dome_greenhouse' && d < 3.4 && Math.abs(p.y - pos.y) < 3.0) {
+        return { sheltered: true, tier: 'lab_steel' };
+      }
       const effectiveTier: BuildMaterialTier =
         isRebarWallLikePiece(p.type) || p.type === 'rebar_sandstone_roof' || p.type === 'rebar_foundation_slab'
           ? 'lab_steel'
           : p.tier;
       if (
         (p.type === 'sloped_roof' ||
+          p.type === 'cedar_shingle_pitched_roof' ||
           p.type === 'flat_deck_roof' ||
           p.type === 'roof_gable_ridge' ||
           p.type === 'castle_timber_vault_ceiling' ||
@@ -7766,6 +8553,7 @@ export class BaseBuilderSystem {
         (p.type === 'log_wall' ||
           p.type === 'window_wall' ||
           p.type === 'doorway' ||
+          p.type === 'polar_larch_cabin_wall' ||
           isFortWallLikePiece(p.type) ||
           isCastleWallLikePiece(p.type) ||
           isRebarWallLikePiece(p.type) ||
@@ -7788,11 +8576,11 @@ export class BaseBuilderSystem {
     const out: Array<{ id: string; name: string; x: number; z: number; sheltered: boolean }> = [];
     let idx = 1;
     for (const p of this.pieces.values()) {
-      if (p.type !== 'sleeping_cot') continue;
+      if (p.type !== 'sleeping_cot' && p.type !== 'field_bunk') continue;
       const status = this.getShelterStatus(new THREE.Vector3(p.x, p.y, p.z));
       out.push({
         id: p.id,
-        name: status.sheltered ? `Player Outpost #${idx} (Sheltered)` : `Field Camp Cot #${idx}`,
+        name: status.sheltered ? `Player Outpost #${idx} (Sheltered)` : `Field Camp Bunk #${idx}`,
         x: p.x,
         z: p.z,
         sheltered: status.sheltered,
@@ -7971,7 +8759,12 @@ export class BaseBuilderSystem {
       type === 'crystal_thermal_pylon' ||
       type === 'woven_fish_trap' ||
       type === 'iron_reef_trap' ||
-      type === 'dna_sequencer_bench';
+      type === 'dna_sequencer_bench' ||
+      type === 'field_bunk' ||
+      type === 'apothecary_mortar' ||
+      type === 'bio_dome_greenhouse' ||
+      type === 'ginkgo_oil_lantern' ||
+      type === 'conifer_curing_rack';
 
     for (const p of this.pieces.values()) {
       if (isPieceSmallClutter(p.type)) continue;
@@ -8064,6 +8857,7 @@ export class BaseBuilderSystem {
       if (!wantPieceVisible) continue;
       if (
         p.type === 'sloped_roof' ||
+        p.type === 'cedar_shingle_pitched_roof' ||
         p.type === 'flat_deck_roof' ||
         p.type === 'roof_gable_ridge' ||
         p.type === 'castle_timber_vault_ceiling' ||
@@ -8182,7 +8976,9 @@ export class BaseBuilderSystem {
                       ? p.y + 0.22
                       : p.type === 'cabin_lantern_sconce'
                         ? p.y - 0.05
-                        : p.y + 1.76;
+                        : p.type === 'ginkgo_oil_lantern'
+                          ? p.y + 1.58
+                          : p.y + 1.76;
           nearestLanterns.push({
             x: lx,
             y: ly,
@@ -8206,9 +9002,13 @@ export class BaseBuilderSystem {
                     ? 3.25 + Math.sin(time * 9.0 + p.x) * 0.24
                     : p.type === 'iron_candle_sconce'
                       ? 2.35 + Math.sin(time * 10.5 + p.z) * 0.20
-                      : isNightOrDusk
-                        ? 3.3
-                        : 1.05,
+                      : p.type === 'ginkgo_oil_lantern'
+                        ? isNightOrDusk
+                          ? 3.55
+                          : 1.25
+                        : isNightOrDusk
+                          ? 3.3
+                          : 1.05,
           });
         }
       }
@@ -8264,7 +9064,9 @@ export class BaseBuilderSystem {
             }
           }
           if (p.watered && p.plantedAt) {
-            const stageDur = p.fertilized ? 22.5 : 45;
+            const inDome = this.isInsideBioDome(p.x, p.y, p.z);
+            const borealMult = p.type === 'boreal_sapling_planter' ? 0.75 : 1.0;
+            const stageDur = (p.fertilized ? 22.5 : 45) * (inDome ? 0.5 : 1.0) * borealMult;
             const elapsedSec = (Date.now() - p.plantedAt) * 0.001;
             if (elapsedSec >= stageDur) {
               p.growthStage = Math.min(3, (p.growthStage ?? 1) + 1);
@@ -8275,7 +9077,11 @@ export class BaseBuilderSystem {
           }
         }
         if (p.cropType && (p.growthStage ?? 0) >= 3 && pieceDistSq < 36 * 36) {
-          maturePlots.push({ x: p.x, y: p.y + (p.type === 'deep_orchard_planter' ? 1.1 : 0.8), z: p.z });
+          maturePlots.push({
+            x: p.x,
+            y: p.y + (p.type === 'deep_orchard_planter' || p.type === 'boreal_sapling_planter' ? 1.1 : 0.8),
+            z: p.z,
+          });
         }
       }
       if (p.type === 'sonic_repellent_beacon' && p.sonicGlowMesh) {
@@ -8487,6 +9293,9 @@ export class BaseBuilderSystem {
         if (p.label && p.label.trim().length > 0) {
           obj.label = p.label.trim();
         }
+        if (p.categoryTag && p.categoryTag !== 'all') {
+          obj.categoryTag = p.categoryTag;
+        }
         const cleanStorage: Record<string, number> = {};
         if (p.storageItems) {
           for (const [k, v] of Object.entries(p.storageItems)) {
@@ -8560,6 +9369,7 @@ export class BaseBuilderSystem {
         solarBatteryPct: piece.solarBatteryPct,
         trapArmed: piece.trapArmed,
         caughtFishItems: piece.caughtFishItems,
+        categoryTag: piece.categoryTag,
       },
       piece.ownerId
     );
@@ -8600,20 +9410,27 @@ export class BaseBuilderSystem {
         s.type === 'timber_foundation' ||
         s.type === 'stone_foundation' ||
         s.type === 'castle_flagstone_floor' ||
-        s.type === 'rebar_foundation_slab'
+        s.type === 'rebar_foundation_slab' ||
+        s.type === 'redwood_swamp_stilt_deck'
     );
     const others = snapshots.filter(
       (s) =>
         s.type !== 'timber_foundation' &&
         s.type !== 'stone_foundation' &&
         s.type !== 'castle_flagstone_floor' &&
-        s.type !== 'rebar_foundation_slab'
+        s.type !== 'rebar_foundation_slab' &&
+        s.type !== 'redwood_swamp_stilt_deck'
     );
     const shiftedFoundations: { x: number; z: number; dy: number }[] = [];
     for (const item of foundations) {
       const groundY = RealTerrainDEM.getTerrainHeight(item.x, item.z);
-      const safeY =
+      const localWaterY = AquaticBoundaryAI.getEffectiveWaterLevelAt(item.x, item.z);
+      const baseSafeY =
         item.y > groundY + 0.85 || item.y < groundY + 0.14 ? groundY + 0.25 : item.y;
+      const safeY =
+        item.type === 'redwood_swamp_stilt_deck' && localWaterY > groundY + 0.05
+          ? Math.max(baseSafeY, localWaterY + 0.42)
+          : baseSafeY;
       shiftedFoundations.push({ x: item.x, z: item.z, dy: safeY - item.y });
       this.spawnPiece(
         item.type,
@@ -8890,6 +9707,7 @@ export class BaseBuilderSystem {
             solarBatteryPct: item.solarBatteryPct,
             trapArmed: item.trapArmed,
             caughtFishItems: item.caughtFishItems,
+            categoryTag: item.categoryTag,
           }
         );
       }

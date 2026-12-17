@@ -43,11 +43,20 @@ import {
   CloudDownload,
   LogOut,
   HardDrive,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { DemAttributionModal } from './DemAttributionModal';
 import { GoogleDrivePanel, OfficialGoogleSignInButton } from './GoogleDrivePanel';
+import { GoogleSheetsPanel } from './GoogleSheetsPanel';
+import type { ExpeditionSheetExportData } from '../engine/GoogleSheetsService';
 
-export type SettingsTabId = 'system' | 'save_load' | 'controls' | 'google_drive' | 'beta_lab';
+export type SettingsTabId =
+  | 'system'
+  | 'save_load'
+  | 'controls'
+  | 'google_drive'
+  | 'google_sheets'
+  | 'beta_lab';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -88,6 +97,7 @@ interface SettingsModalProps {
   onExportSaveJson: (slotId?: SaveSlotId) => void;
   onImportSaveJson: (rawJson: string) => { ok: boolean; message: string };
   onBuildDriveBackupJson?: () => { fileName: string; json: string } | null;
+  onBuildExpeditionSheetData?: () => ExpeditionSheetExportData | null;
   onResetSave?: () => void;
   // Cloud Sync (Firebase Auth + Firestore)
   cloudUser?: {
@@ -210,6 +220,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onExportSaveJson,
   onImportSaveJson,
   onBuildDriveBackupJson,
+  onBuildExpeditionSheetData,
   onResetSave,
   cloudUser = null,
   cloudAuthReady = true,
@@ -373,6 +384,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           >
             <HardDrive className="w-3.5 h-3.5" />
             Google Drive
+          </button>
+          <button
+            onClick={() => setActiveTab('google_sheets')}
+            className={`px-3 sm:px-3.5 py-2 rounded-t-lg text-xs font-bold uppercase tracking-wider font-['Chakra_Petch'] flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              activeTab === 'google_sheets'
+                ? 'bg-[#0c1014] text-emerald-300 border-emerald-400'
+                : 'text-stone-400 border-transparent hover:text-stone-200'
+            }`}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            Google Sheets
           </button>
           <button
             onClick={() => setActiveTab('beta_lab')}
@@ -1533,6 +1555,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }}
             />
           )}
+          {/* =============================================================== */}
+          {/* TAB 6: GOOGLE SHEETS (EXPEDITION LOGBOOKS & FIELD DATA SYNC)    */}
+          {/* =============================================================== */}
+          {activeTab === 'google_sheets' && (
+            <GoogleSheetsPanel
+              cloudUserEmail={cloudUser?.email}
+              cloudUserName={cloudUser?.displayName}
+              onBuildExpeditionSheetData={onBuildExpeditionSheetData}
+              onSignedInUser={() => {
+                if (onCloudRefresh) {
+                  void onCloudRefresh();
+                }
+              }}
+            />
+          )}
         </div>
 
         {/* Footer */}
@@ -1544,9 +1581,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ? 'Press [Esc] anytime to pause or adjust Sensitivity, Render Distance & Audio.'
                 : activeTab === 'google_drive'
                   ? 'Google Drive saves are stored in your STRATA Expedition Saves folder.'
-                  : activeTab === 'beta_lab'
-                    ? `${activeBetaCount} of ${BETA_FEATURE_META.length} experimental BETA modules active.`
-                    : 'Settings & Beta toggles persist automatically in browser storage.'}
+                  : activeTab === 'google_sheets'
+                    ? 'Google Sheets syncs your live STRATA discoveries, resources, and expedition logs.'
+                    : activeTab === 'beta_lab'
+                      ? `${activeBetaCount} of ${BETA_FEATURE_META.length} experimental BETA modules active.`
+                      : 'Settings & Beta toggles persist automatically in browser storage.'}
           </span>
           <button
             onClick={onClose}

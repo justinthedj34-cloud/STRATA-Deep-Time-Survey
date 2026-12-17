@@ -51,6 +51,7 @@ export type AtlasTerritoryFilterId =
   | 'canada_usa'
   | 'nordic_baltics'
   | 'eurasia_russia'
+  | 'africa_tethys'
   | 'south_america'
   | 'greenland_arctic'
   | 'offshore_islands';
@@ -94,6 +95,12 @@ const ATLAS_TERRITORY_FILTERS: readonly AtlasTerritoryFilterSpec[] = [
     defaultZoneId: 'kukmor_vyatka_kama_ru',
   },
   {
+    id: 'africa_tethys',
+    label: 'North Africa',
+    focusView: { centerLon: 12, centerLat: 24, zoom: 2.8 },
+    defaultZoneId: 'bahariya_farafra_eg',
+  },
+  {
     id: 'south_america',
     label: 'South America',
     focusView: { centerLon: -62, centerLat: -27, zoom: 3.5 },
@@ -121,10 +128,13 @@ const FEATURED_START_EXPEDITIONS: ReadonlyArray<{
 }> = [
   { zoneId: 'australia_winton_qld', label: 'Winton QLD Default', sublabel: '100 Ma · Australia', horizon: 'mesozoic' },
   { zoneId: 'greater_antilles_caribbean_seaway', label: 'Greater Antilles Seaway', sublabel: 'Jagua / San Sebastián · CU–PR', horizon: 'mesozoic' },
+  { zoneId: 'bahariya_farafra_eg', label: 'Bahariya–Farafra Egypt', sublabel: '98 Ma · Bahariya Fm', horizon: 'mesozoic' },
+  { zoneId: 'wadi_milk_humar_sd', label: 'Wadi Milk Basin Sudan', sublabel: '83–68 Ma · Fluvial Lakes', horizon: 'mesozoic' },
+  { zoneId: 'tarfaya_boujdour_ma', label: 'Tarfaya–Boujdour Margin', sublabel: '100–68 Ma · Atlantic Shelf', horizon: 'mesozoic' },
   { zoneId: 'montreal_lake_sk', label: 'Saskatchewan–Manitoba Seaway', sublabel: 'Multi-Era · SK–MB', horizon: 'mesozoic' },
   { zoneId: 'tallinn_baltic_klint_ee', label: 'Estonia Baltic Klint', sublabel: 'Baltic Shelf · EE', horizon: 'paleozoic' },
+  { zoneId: 'eyjafjordur_sprengisandur_is', label: 'Iceland Highlands (IS)', sublabel: 'Basalt Plateau · IS', horizon: 'cenozoic' },
   { zoneId: 'dicksonfjorden_spitsbergen_sj', label: 'Svalbard Multi-Era Fjords', sublabel: 'High Arctic · SJ', horizon: 'paleozoic' },
-  { zoneId: 'kukmor_vyatka_kama_ru', label: 'Vyatka Permian Russia', sublabel: 'Permian Basin · RU', horizon: 'paleozoic' },
   { zoneId: 'suncarved_canyons_desert', label: '600km Suncarved Canyons', sublabel: 'Arid Canyonlands', horizon: 'mesozoic' },
 ];
 
@@ -196,6 +206,17 @@ function zoneMatchesTerritoryFilter(zone: PuzzleZoneSpec, filterId: AtlasTerrito
         grp.includes('volga') ||
         grp.includes('siberian')
       );
+    case 'africa_tethys':
+      return (
+        id === 'kem_kem_morocco' ||
+        id === 'bahariya_farafra_eg' ||
+        id === 'wadi_milk_humar_sd' ||
+        id === 'tarfaya_boujdour_ma' ||
+        id === 'morocco' ||
+        id === 'egypt' ||
+        id === 'sudan' ||
+        grp.includes('africa')
+      );
     case 'south_america':
       return id.endsWith('_ar') || id.endsWith('_br') || id === 'argentina' || id === 'brazil' || grp.includes('south america');
     case 'greenland_arctic':
@@ -205,10 +226,7 @@ function zoneMatchesTerritoryFilter(zone: PuzzleZoneSpec, filterId: AtlasTerrito
         id.endsWith('_sj') ||
         id === 'svalbard' ||
         id.endsWith('_nu') ||
-        id.includes('arctic') ||
-        id.includes('antarctica') ||
-        grp.includes('arctic') ||
-        grp.includes('greenland')
+        (id !== 'eyjafjordur_sprengisandur_is' && (id.includes('arctic') || id.includes('antarctica') || grp.includes('arctic') || grp.includes('greenland')))
       );
     case 'offshore_islands':
       return (
@@ -816,12 +834,15 @@ export const PrehistoricEarthPuzzleMap: React.FC<PrehistoricEarthPuzzleMapProps>
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
-      // Suppress Mesozoic Western Interior Seaway text label when Cenozoic Ice Sheet/Agassiz overlays are active at low zoom
+      // Suppress Mesozoic Western Interior Seaway label when Cenozoic Ice Sheet/Agassiz overlays are active or at ultra-low zoom
       const suppressInCenozoic = activeHorizon === 'cenozoic' && sea.label.includes('WESTERN INTERIOR');
-      if (view.zoom <= 9.0 && !suppressInCenozoic) {
+      const skipLowZoomSeaway =
+        view.zoom < 1.55 &&
+        (sea.label === 'EROMANGA INLAND SEA' || sea.label === 'CARIBBEAN SEAWAY');
+      if (view.zoom <= 9.0 && !suppressInCenozoic && !skipLowZoomSeaway) {
         const lp = project(sea.labelCoord[0], sea.labelCoord[1]);
         deferredRegionLabels.push({
-          text: view.zoom < 1.5 && sea.label === 'WESTERN INTERIOR & HUDSON SEAWAY' ? 'WESTERN INTERIOR SEAWAY' : sea.label,
+          text: view.zoom < 1.55 && sea.label === 'WESTERN INTERIOR & HUDSON SEAWAY' ? 'WESTERN INTERIOR SEAWAY' : sea.label,
           x: lp.x,
           y: lp.y,
           font: 'italic bold 9px ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -880,11 +901,12 @@ export const PrehistoricEarthPuzzleMap: React.FC<PrehistoricEarthPuzzleMapProps>
         ctx.strokeStyle = glacial.stroke;
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        // Only display Lake Agassiz Basin label when zoomed >= 1.7 so it never collides with Laurentide Ice Sheet in All Globe!
-        if (glacial.label.includes('AGASSIZ') && view.zoom < 1.7) continue;
+        // Suppress Agassiz label below zoom 2.0 and keep Laurentide concise in All Globe so labels never overlap!
+        if (glacial.label.includes('AGASSIZ') && view.zoom < 2.05) continue;
+        if (glacial.label.includes('LAURENTIDE') && view.zoom < 1.35) continue;
         const lp = project(glacial.labelCoord[0], glacial.labelCoord[1]);
         deferredRegionLabels.push({
-          text: view.zoom < 1.7 && glacial.label.includes('LAURENTIDE') ? 'LAURENTIDE ICE SHEET' : glacial.label,
+          text: view.zoom < 1.9 && glacial.label.includes('LAURENTIDE') ? 'LAURENTIDE ICE SHEET' : glacial.label,
           x: lp.x,
           y: lp.y,
           font: 'bold 9px ui-monospace, SFMono-Regular, Menlo, monospace',
@@ -1004,8 +1026,8 @@ export const PrehistoricEarthPuzzleMap: React.FC<PrehistoricEarthPuzzleMapProps>
       ctx.setLineDash([]);
       ctx.restore();
 
-      // Defer territory box labels with zoom threshold (prevents CHINA/MONGOLIA/AUSTRALIA overlap in All Globe view!)
-      if ((isTerritoryActive && tw >= 36) || (view.zoom >= 2.15 && tw >= 76 && view.zoom <= 8.5)) {
+      // Defer territory box labels with strict zoom threshold (prevents CHINA/MONGOLIA/AUSTRALIA overlap in All Globe view!)
+      if ((isTerritoryActive && tw >= 52) || (view.zoom >= 2.35 && tw >= 88 && view.zoom <= 8.5)) {
         deferredRegionLabels.push({
           text: territory.name.toUpperCase(),
           x: tl.x + 6,
@@ -1069,6 +1091,10 @@ export const PrehistoricEarthPuzzleMap: React.FC<PrehistoricEarthPuzzleMapProps>
       const isGlobalAnchor =
         zone.id === 'australia_winton_qld' ||
         zone.id === 'greater_antilles_caribbean_seaway' ||
+        zone.id === 'bahariya_farafra_eg' ||
+        zone.id === 'wadi_milk_humar_sd' ||
+        zone.id === 'tarfaya_boujdour_ma' ||
+        zone.id === 'eyjafjordur_sprengisandur_is' ||
         zone.id === 'patagonia_neuquen_ar' ||
         zone.id === 'antarctica_james_ross' ||
         zone.id === 'folkestone_chalk_uk' ||
